@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   description:
     'Write and run Malayalam programming language code directly in your browser. A modern playground for the MalayalamLang transpiler.',
   keywords: ['malayalam', 'programming', 'language', 'playground', 'compiler'],
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/icon.svg',
+    apple: '/icon.svg',
+  },
   openGraph: {
     title: 'MalayalamLang Playground',
     description: 'Write code in Malayalam and run it in the browser',

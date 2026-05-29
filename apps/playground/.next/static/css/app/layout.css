@@ -1190,6 +1190,9 @@ video {
 .rounded-xl {
   border-radius: 0.75rem;
 }
+.rounded-\[0\.7rem\] {
+  border-radius: 0.7rem;
+}
 .border {
   border-width: 1px;
 }
@@ -1230,6 +1233,9 @@ video {
 }
 .border-primary {
   border-color: hsl(var(--primary));
+}
+.border-primary\/35 {
+  border-color: hsl(var(--primary) / 0.35);
 }
 .border-t-transparent {
   border-top-color: transparent;
@@ -1312,11 +1318,19 @@ video {
   --tw-gradient-to: rgb(99 102 241 / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
+.from-sky-500 {
+  --tw-gradient-from: #0ea5e9 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(14 165 233 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
 .to-purple-500 {
   --tw-gradient-to: #a855f7 var(--tw-gradient-to-position);
 }
 .to-purple-600 {
   --tw-gradient-to: #9333ea var(--tw-gradient-to-position);
+}
+.to-blue-700 {
+  --tw-gradient-to: #1d4ed8 var(--tw-gradient-to-position);
 }
 .fill-current {
   fill: currentColor;

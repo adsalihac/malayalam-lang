@@ -9,12 +9,12 @@ import {
   Moon,
   Zap,
   ChevronDown,
-  Code2,
 } from 'lucide-react';
 import { EXAMPLES } from '@/lib/examples';
 import { usePlaygroundStore } from '@/store/usePlaygroundStore';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { ProductLogo } from '@/components/ProductLogo';
 
 const THEME_OPTIONS = [
   { value: 'dark', label: 'VSCode Dark', icon: Moon },
@@ -58,9 +58,7 @@ export function Header() {
           className="flex items-center gap-2"
           whileHover={{ scale: 1.02 }}
         >
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-            <Code2 className="w-4 h-4 text-primary-foreground" />
-          </div>
+          <ProductLogo className="h-8 w-8" />
           <div className="flex flex-col leading-tight">
             <span className="font-semibold text-sm tracking-tight text-foreground">
               MalayalamLang

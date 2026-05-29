@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import {
-  Github,
+  SquareArrowOutUpRight,
   BookOpen,
   Sun,
   Moon,
@@ -38,13 +38,19 @@ export function Header() {
   };
 
   const currentExample = EXAMPLES.find((e) => e.id === selectedExample);
+  const getThemeIcon = () => {
+    if (theme === 'light') return Sun;
+    if (theme === 'amoled') return Zap;
+    return Moon;
+  };
+  const ThemeIcon = getThemeIcon();
 
   return (
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50"
+      className="flex items-center justify-between px-4 py-3 border-b border-border/80 bg-background/95 backdrop-blur sticky top-0 z-50"
     >
       {/* Logo */}
       <div className="flex items-center gap-3">
@@ -53,10 +59,10 @@ export function Header() {
           whileHover={{ scale: 1.02 }}
         >
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-            <Code2 className="w-4 h-4 text-white" />
+            <Code2 className="w-4 h-4 text-primary-foreground" />
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="font-bold text-sm text-gradient">
+            <span className="font-semibold text-sm tracking-tight text-foreground">
               MalayalamLang
             </span>
             <span className="text-[10px] text-muted-foreground hidden sm:block">
@@ -66,7 +72,7 @@ export function Header() {
         </motion.div>
 
         {/* Malayalam badge */}
-        <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+        <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-muted text-muted-foreground border border-border">
           മലയാളം
         </span>
       </div>
@@ -82,7 +88,7 @@ export function Header() {
           }}
           className={cn(
             'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-            'bg-secondary hover:bg-secondary/80 text-foreground border border-border'
+            'bg-card hover:bg-accent text-foreground border border-border'
           )}
         >
           <span>{currentExample?.icon}</span>
@@ -100,7 +106,7 @@ export function Header() {
             initial={{ opacity: 0, y: -8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8 }}
-            className="absolute top-full mt-2 left-0 w-64 bg-card border border-border rounded-xl shadow-2xl shadow-black/40 z-50 overflow-hidden"
+            className="absolute top-full mt-2 left-0 w-64 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden"
           >
             <div className="p-2 space-y-0.5">
               {EXAMPLES.map((ex) => (
@@ -140,20 +146,14 @@ export function Header() {
             className="p-2 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
             title="Change theme"
           >
-            {theme === 'light' ? (
-              <Sun className="w-4 h-4" />
-            ) : theme === 'amoled' ? (
-              <Zap className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
+            <ThemeIcon className="w-4 h-4" />
           </motion.button>
 
           {themeOpen && (
             <motion.div
               initial={{ opacity: 0, y: -8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="absolute top-full mt-2 right-0 w-44 bg-card border border-border rounded-xl shadow-2xl shadow-black/40 z-50 overflow-hidden"
+              className="absolute top-full mt-2 right-0 w-44 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden"
             >
               <div className="p-2 space-y-0.5">
                 {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
@@ -197,16 +197,18 @@ export function Header() {
           href="https://github.com/adsalihac/malayalam-lang"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-sm font-medium hover:bg-accent transition-colors"
         >
-          <Github className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">GitHub</span>
+          <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Repository</span>
         </motion.a>
       </div>
 
       {/* Close dropdowns on outside click */}
       {(examplesOpen || themeOpen) && (
-        <div
+        <button
+          type="button"
+          aria-label="Close menus"
           className="fixed inset-0 z-40"
           onClick={() => {
             setExamplesOpen(false);

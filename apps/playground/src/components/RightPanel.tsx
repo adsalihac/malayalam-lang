@@ -18,7 +18,7 @@ export function RightPanel() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Tab bar */}
-      <div className="flex items-center border-b border-border bg-card/50 shrink-0">
+      <div className="flex items-center border-b border-border bg-card/60 shrink-0">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -35,7 +35,7 @@ export function RightPanel() {
             {activeTab === id && (
               <motion.div
                 layoutId="tab-indicator"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-500 rounded-full"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               />
             )}

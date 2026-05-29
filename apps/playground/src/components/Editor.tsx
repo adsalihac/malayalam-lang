@@ -12,11 +12,11 @@ import { FileCode2 } from 'lucide-react';
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
-    <div className="flex-1 flex items-center justify-center bg-[#0F111A]">
+    <div className="flex-1 flex items-center justify-center bg-card">
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-        className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full"
+        className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full"
       />
     </div>
   ),
@@ -34,6 +34,41 @@ export function Editor() {
   const editorInstanceRef = useRef<any>(null);
 
   const appTheme = resolvedTheme ?? theme ?? 'dark';
+
+  const clearEditorMarkers = useCallback(() => {
+    if (monacoInstanceRef.current && editorInstanceRef.current) {
+      monacoInstanceRef.current.editor.setModelMarkers(
+        editorInstanceRef.current.getModel(),
+        'malayalamlang',
+        []
+      );
+    }
+  }, []);
+
+  const setEditorMarkerFromError = useCallback((errMsg: string) => {
+    if (monacoInstanceRef.current && editorInstanceRef.current) {
+      const lineMatch = /line (\d+)/i.exec(errMsg);
+      const colMatch = /column (\d+)/i.exec(errMsg);
+      const line = lineMatch ? Number.parseInt(lineMatch[1], 10) : 1;
+      const col = colMatch ? Number.parseInt(colMatch[1], 10) : 1;
+
+      monacoInstanceRef.current.editor.setModelMarkers(
+        editorInstanceRef.current.getModel(),
+        'malayalamlang',
+        [
+          {
+            severity:
+              monacoInstanceRef.current.MarkerSeverity.Error,
+            message: errMsg,
+            startLineNumber: line,
+            startColumn: col,
+            endLineNumber: line,
+            endColumn: col + 1,
+          },
+        ]
+      );
+    }
+  }, []);
 
   const getMonacoTheme = useCallback(
     (t: string) => {
@@ -63,43 +98,15 @@ export function Editor() {
       if (result.success && result.code) {
         setCompiledJS(result.code);
         setCompileErrors([]);
-        // Clear editor markers
-        if (monacoInstanceRef.current && editorInstanceRef.current) {
-          monacoInstanceRef.current.editor.setModelMarkers(
-            editorInstanceRef.current.getModel(),
-            'malayalamlang',
-            []
-          );
-        }
+        clearEditorMarkers();
       } else {
         setCompiledJS('');
         const errMsg = result.error ?? 'Unknown error';
         setCompileErrors([{ message: errMsg }]);
-        // Try to extract line info and set editor marker
-        if (monacoInstanceRef.current && editorInstanceRef.current) {
-          const lineMatch = errMsg.match(/line (\d+)/i);
-          const colMatch = errMsg.match(/column (\d+)/i);
-          const line = lineMatch ? parseInt(lineMatch[1], 10) : 1;
-          const col = colMatch ? parseInt(colMatch[1], 10) : 1;
-          monacoInstanceRef.current.editor.setModelMarkers(
-            editorInstanceRef.current.getModel(),
-            'malayalamlang',
-            [
-              {
-                severity:
-                  monacoInstanceRef.current.MarkerSeverity.Error,
-                message: errMsg,
-                startLineNumber: line,
-                startColumn: col,
-                endLineNumber: line,
-                endColumn: col + 1,
-              },
-            ]
-          );
-        }
+        setEditorMarkerFromError(errMsg);
       }
     }, 600),
-    [setCompiledJS, setCompileErrors, setIsCompiling]
+    [clearEditorMarkers, setCompiledJS, setCompileErrors, setEditorMarkerFromError, setIsCompiling]
   );
 
   useEffect(() => {
@@ -139,12 +146,12 @@ export function Editor() {
       className="flex flex-col h-full overflow-hidden"
     >
       {/* Editor header */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-card/50 shrink-0">
-        <FileCode2 className="w-3.5 h-3.5 text-indigo-400" />
+      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-card/60 shrink-0">
+        <FileCode2 className="w-3.5 h-3.5 text-primary" />
         <span className="text-xs font-medium text-muted-foreground">
           main.ml
         </span>
-        <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-mono">
+        <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded border border-border bg-muted text-muted-foreground font-mono">
           malayalamlang
         </span>
       </div>
@@ -160,7 +167,7 @@ export function Editor() {
           onMount={handleMount}
           options={{
             fontSize: 14,
-            fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+            fontFamily: "var(--font-mono), 'SFMono-Regular', ui-monospace, monospace",
             fontLigatures: true,
             lineHeight: 1.7,
             minimap: { enabled: true, scale: 0.8 },

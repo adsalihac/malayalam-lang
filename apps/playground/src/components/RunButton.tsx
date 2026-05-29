@@ -59,28 +59,22 @@ export function RunButton() {
     }
   };
 
+  const isIdle = isRunning === false;
+
   return (
     <motion.button
       onClick={handleRun}
       disabled={isRunning || !code.trim()}
-      whileHover={!isRunning ? { scale: 1.03, y: -1 } : {}}
-      whileTap={!isRunning ? { scale: 0.97 } : {}}
+      whileHover={isIdle ? { scale: 1.02, y: -1 } : {}}
+      whileTap={isIdle ? { scale: 0.97 } : {}}
       className={cn(
-        'relative flex items-center gap-2 px-5 py-2 rounded-xl font-semibold text-sm',
-        'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg',
-        'hover:shadow-indigo-500/30 hover:shadow-xl',
+        'relative flex items-center gap-2 px-4 py-2 rounded-lg border font-semibold text-sm',
+        'border-primary/80 bg-primary text-primary-foreground shadow-sm',
+        'hover:bg-primary/90 hover:shadow-md',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none',
-        'transition-shadow duration-200',
-        !isRunning && 'animate-pulse-glow'
+        'transition-all duration-200'
       )}
     >
-      {/* Glow overlay */}
-      <motion.div
-        className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-400 to-purple-500 opacity-0"
-        whileHover={{ opacity: 0.15 }}
-        transition={{ duration: 0.2 }}
-      />
-
       <AnimatePresence mode="wait">
         {isRunning ? (
           <motion.div

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 const LOG_STYLES: Record<LogType, { color: string; prefix: string; icon?: React.ReactNode }> = {
   log: {
-    color: 'text-emerald-400',
+    color: 'text-foreground',
     prefix: '>',
   },
   error: {
@@ -24,7 +24,7 @@ const LOG_STYLES: Record<LogType, { color: string; prefix: string; icon?: React.
     prefix: 'ℹ',
   },
   success: {
-    color: 'text-green-400',
+    color: 'text-emerald-600 dark:text-emerald-400',
     prefix: '✔',
   },
   system: {
@@ -33,7 +33,7 @@ const LOG_STYLES: Record<LogType, { color: string; prefix: string; icon?: React.
   },
 };
 
-function LogLine({ entry }: { entry: LogEntry }) {
+function LogLine({ entry }: Readonly<{ entry: LogEntry }>) {
   const style = LOG_STYLES[entry.type];
   return (
     <motion.div
@@ -42,9 +42,9 @@ function LogLine({ entry }: { entry: LogEntry }) {
       transition={{ duration: 0.15 }}
       className={cn(
         'flex items-start gap-2 py-0.5 px-2 rounded font-mono text-sm leading-relaxed',
-        entry.type === 'error' && 'bg-red-500/5',
-        entry.type === 'warn' && 'bg-amber-500/5',
-        entry.type === 'success' && 'bg-green-500/5'
+        entry.type === 'error' && 'bg-red-500/8',
+        entry.type === 'warn' && 'bg-amber-500/8',
+        entry.type === 'success' && 'bg-emerald-500/8'
       )}
     >
       <span className={cn('shrink-0 w-4 mt-0.5 text-center text-xs', style.color)}>
@@ -66,23 +66,24 @@ export function OutputPanel() {
   }, [logs]);
 
   const isEmpty = logs.length === 0 && compileErrors.length === 0;
+  const hasSingleLine = logs.length === 1;
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Panel header */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-card/50 shrink-0">
-        <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-card/60 shrink-0">
+        <Terminal className="w-3.5 h-3.5 text-primary" />
         <span className="text-xs font-medium text-muted-foreground">Output</span>
         {isRunning && (
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
-            className="ml-1 w-3 h-3 border border-indigo-500 border-t-transparent rounded-full"
+            className="ml-1 w-3 h-3 border border-primary border-t-transparent rounded-full"
           />
         )}
         <div className="ml-auto flex items-center gap-1.5">
           <span className="text-[10px] text-muted-foreground">
-            {logs.length} line{logs.length !== 1 ? 's' : ''}
+            {logs.length} line{hasSingleLine ? '' : 's'}
           </span>
           <motion.button
             whileHover={{ scale: 1.1 }}
@@ -106,8 +107,8 @@ export function OutputPanel() {
             exit={{ height: 0, opacity: 0 }}
             className="border-b border-red-500/20 bg-red-500/5 overflow-hidden"
           >
-            {compileErrors.map((err, i) => (
-              <div key={i} className="flex items-start gap-2 px-4 py-2">
+            {compileErrors.map((err) => (
+              <div key={`${err.message}-${err.line ?? 0}-${err.column ?? 0}`} className="flex items-start gap-2 px-4 py-2">
                 <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
                 <span className="text-xs font-mono text-red-400 break-all">
                   {err.message}
@@ -133,7 +134,7 @@ export function OutputPanel() {
               <p className="text-sm font-medium">No output yet</p>
               <p className="text-xs opacity-60 mt-1">
                 Press{' '}
-                <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono">
+                <kbd className="px-1.5 py-0.5 rounded border border-border bg-card text-xs font-mono">
                   Run
                 </kbd>{' '}
                 to execute your code
@@ -159,8 +160,8 @@ export function OutputPanel() {
           animate={{ opacity: 1, y: 0 }}
           className="shrink-0 flex items-center gap-1.5 px-4 py-2 border-t border-border bg-green-500/5"
         >
-          <CheckCircle2 className="w-3 h-3 text-green-400" />
-          <span className="text-xs text-green-400 font-medium">
+          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
             Program executed successfully
           </span>
         </motion.div>

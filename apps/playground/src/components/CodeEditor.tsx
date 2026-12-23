@@ -13,7 +13,7 @@ const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
 });
 
 function EditorLoading() {
-  return <p className="p-5 text-soft">Opening the editor…</p>;
+  return <p className="p-5 text-white/70">Opening the editor…</p>;
 }
 
 type EditorInstance = Parameters<OnMount>[0];
@@ -41,6 +41,7 @@ export function CodeEditor({
 }>) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState<{ editor: EditorInstance; monaco: MonacoInstance }>();
+  const [large] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
 
@@ -113,9 +114,9 @@ export function CodeEditor({
       onChange={(value) => onChange(value ?? '')}
       options={{
         ariaLabel: 'Code editor',
-        fontSize: 16,
+        fontSize: large ? 20 : 17,
         fontFamily: "var(--font-mono), var(--font-sans), monospace",
-        lineHeight: 1.75,
+        lineHeight: 1.9,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         wordWrap: 'on',
@@ -129,6 +130,8 @@ export function CodeEditor({
         wordBasedSuggestions: 'currentDocument',
         lineNumbersMinChars: 3,
         folding: false,
+        bracketPairColorization: { enabled: false },
+        guides: { indentation: false },
         padding: { top: 14, bottom: 14 },
         overviewRulerLanes: 0,
         overviewRulerBorder: false,

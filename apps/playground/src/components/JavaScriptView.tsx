@@ -27,7 +27,7 @@ export function JavaScriptView({ compiled }: Readonly<{ compiled: Compiled }>) {
       <div className="mb-3 flex items-center gap-3">
         <p className="mr-auto text-soft">This is what the browser runs.</p>
         <span role="status" className="text-soft">{message}</span>
-        <button type="button" className="button button-plain h-9" onClick={copy} disabled={!compiled.code}>
+        <button type="button" className="button button-plain" onClick={copy} disabled={!compiled.code}>
           <Copy className="h-4 w-4" /> Copy
         </button>
       </div>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function GamesLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-[calc(100dvh-var(--tabs))] flex-col">
       <SiteHeader />
       {children}
     </div>

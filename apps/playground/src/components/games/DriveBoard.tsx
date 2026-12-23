@@ -139,7 +139,7 @@ export function DriveBoard({
   );
 }
 
-export function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
+function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
   return (
     <>
       <path className="game-night" d="M26-10L92-30V30L26 10Z" fill="#ffe9a8" opacity=".32" />
@@ -170,7 +170,7 @@ export function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
   );
 }
 
-export function Passenger({ look }: Readonly<{ look: number }>) {
+function Passenger({ look }: Readonly<{ look: number }>) {
   const [dark, light] = UMBRELLAS[look % UMBRELLAS.length];
   return (
     <g transform="translate(0 6)">
@@ -204,7 +204,7 @@ function Crash({ x, y }: Readonly<{ x: number; y: number }>) {
   );
 }
 
-export function Celebration({ x, y }: Readonly<{ x: number; y: number }>) {
+function Celebration({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <g transform={`translate(${x} ${y})`}>
       {Array.from({ length: 26 }, (_, i) => {

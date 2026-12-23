@@ -137,13 +137,12 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
 
 function defineMalayalamThemes(monaco: typeof Monaco) {
   const theme = (
-    base: 'vs' | 'vs-dark',
     c: Record<'bg' | 'fg' | 'line' | 'gutter' | 'select' | 'keyword' | 'string' | 'number' | 'comment', string>
   ): Monaco.editor.IStandaloneThemeData => ({
-    base,
+    base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: c.keyword, fontStyle: 'bold' },
+      { token: 'keyword', foreground: c.keyword },
       { token: 'string', foreground: c.string },
       { token: 'number', foreground: c.number },
       { token: 'comment', foreground: c.comment },
@@ -159,19 +158,19 @@ function defineMalayalamThemes(monaco: typeof Monaco) {
       'editorCursor.foreground': `#${c.keyword}`,
       'editorLineNumber.foreground': `#${c.gutter}`,
       'editorLineNumber.activeForeground': `#${c.fg}`,
+      // Brackets in plain text colour, not a rainbow by depth.
+      ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`editorBracketHighlight.foreground${n}`, `#${c.fg}`])),
     },
   });
 
-  const night = {
-    fg: 'EDF3EA', line: '1B3630', gutter: '5F7A71', select: '2F554B',
-    keyword: 'FFC629', string: '7FDCA6', number: 'FF9D92', comment: '8AA39A',
+  // Code areas stay dark in every theme; only their background follows it.
+  const board = {
+    fg: 'EAF3EE', line: '2B3423', gutter: '83A098', select: '2F554B',
+    keyword: 'FFCF45', string: '8FDFAE', number: 'F0A9A0', comment: '9AB3AA',
   };
-  monaco.editor.defineTheme('malayalam-light', theme('vs', {
-    bg: 'FFFFFF', fg: '12302A', line: 'F1F5EE', gutter: '8B9C93', select: 'FFE9A8',
-    keyword: 'B81D1A', string: '17693D', number: '1D5FA8', comment: '64776F',
-  }));
-  monaco.editor.defineTheme('malayalam-dark', theme('vs-dark', { ...night, bg: '142B26' }));
-  monaco.editor.defineTheme('malayalam-amoled', theme('vs-dark', { ...night, bg: '000000', line: '0C1512' }));
+  monaco.editor.defineTheme('malayalam-light', theme({ ...board, bg: '0F2823' }));
+  monaco.editor.defineTheme('malayalam-dark', theme({ ...board, bg: '0D1C18' }));
+  monaco.editor.defineTheme('malayalam-amoled', theme({ ...board, bg: '000000', line: '1A1A0C' }));
 }
 
 export function getEditorTheme(appTheme?: string): string {

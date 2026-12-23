@@ -20,7 +20,7 @@ export function Menu({
           align={align}
           sideOffset={6}
           collisionPadding={12}
-          className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[200px] overflow-y-auto rounded-lg border bg-surface p-1.5 text-ink shadow-lg"
+          className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[200px] overflow-y-auto rounded border bg-surface p-1.5 text-ink shadow-lg"
         >
           {children}
         </Dropdown.Content>
@@ -36,7 +36,7 @@ export function MenuItem({
   return (
     <Dropdown.Item
       className={cn(
-        'flex cursor-pointer items-center gap-2.5 rounded px-3 py-2 text-[15px] outline-none data-[highlighted]:bg-sunken',
+        'flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2.5 outline-none data-[highlighted]:bg-sunken',
         className
       )}
       {...props}

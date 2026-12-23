@@ -14,7 +14,7 @@ export function ScriptSwitch({
   className,
 }: Readonly<{ value: Script; onChange: (script: Script) => void; className?: string }>) {
   return (
-    <div role="group" aria-label="Script for keywords" className={cn('flex w-fit shrink-0 rounded border bg-sunken p-0.5', className)}>
+    <div role="group" aria-label="Script for keywords" className={cn('flex w-fit shrink-0 gap-[3px] rounded-[13px] bg-white/10 p-[3px]', className)}>
       {SCRIPTS.map((s) => (
         <button
           key={s.value}
@@ -23,8 +23,8 @@ export function ScriptSwitch({
           aria-pressed={value === s.value}
           onClick={() => onChange(s.value)}
           className={cn(
-            'h-[34px] rounded-[4px] px-3 text-[15px] font-semibold text-soft hover:text-ink',
-            value === s.value && 'bg-surface text-ink'
+            'h-10 rounded px-3 font-bold text-white/85 hover:text-white sm:px-4',
+            value === s.value && 'bg-sun text-paint hover:text-paint'
           )}
         >
           {s.label}

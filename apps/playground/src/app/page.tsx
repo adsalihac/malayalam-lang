@@ -1,52 +1,24 @@
 import Link from 'next/link';
-import { KEYWORDS } from '@malayalamlang/core';
-import { BusScene } from '@/components/Bus';
-import { BusFromAbove } from '@/components/games/DriveBoard';
-import { BusStop } from '@/components/home/BusStop';
+import { ArrowRight } from 'lucide-react';
+import { TaggedLuggage } from '@/components/art/Luggage';
+import { DriveBoard } from '@/components/games/DriveBoard';
+import { BusStand } from '@/components/home/BusStand';
 import { Command } from '@/components/home/Command';
-import { DriveDemo } from '@/components/home/DriveDemo';
-import { MistakeDemo } from '@/components/home/MistakeDemo';
+import { Hero } from '@/components/home/Hero';
 import { ProgramViews } from '@/components/home/ProgramViews';
-import { Sky } from '@/components/home/Scenery';
+import { RoadMap } from '@/components/home/RoadMap';
+import { Words } from '@/components/home/Words';
+import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
-import { MEANINGS } from '@/components/WordList';
-import { DRIVE_LEVELS } from '@/lib/games/drive';
-import { GUESS_QUESTIONS } from '@/lib/games/guess';
-import { ORDER_PUZZLES } from '@/lib/games/order';
-import { LESSONS } from '@/lib/lessons';
+import { DRIVE_LEVELS, startOf } from '@/lib/games/drive';
 
-const REPO = 'https://github.com/adsalihac/malayalam-lang';
+const FIRST_ROAD = DRIVE_LEVELS[0];
 
-const FOOTER_LINKS = [
-  { href: REPO, label: 'GitHub' },
-  { href: `${REPO}/blob/main/docs/SYNTAX.md`, label: 'Syntax guide' },
-  { href: `${REPO}/blob/main/CONTRIBUTING.md`, label: 'Contribute' },
-  { href: 'https://buymeacoffee.com/adsalihac', label: 'Buy me a coffee' },
-];
-
-/** Write, run, learn, fix, share. */
-const BUS_WORDS = ['എഴുതാം', 'ഓടിക്കാം', 'പഠിക്കാം', 'തിരുത്താം', 'പങ്കിടാം'];
-
-/** Grid places for the ten stops: the second row runs right to left. */
-const ROUTE_COLUMNS = [
-  'sm:col-start-1 sm:row-start-1',
-  'sm:col-start-2 sm:row-start-1',
-  'sm:col-start-3 sm:row-start-1',
-  'sm:col-start-4 sm:row-start-1',
-  'sm:col-start-5 sm:row-start-1',
-  'sm:col-start-5 sm:row-start-2',
-  'sm:col-start-4 sm:row-start-2',
-  'sm:col-start-3 sm:row-start-2',
-  'sm:col-start-2 sm:row-start-2',
-  'sm:col-start-1 sm:row-start-2',
-];
-
-const GAMES = [
-  { href: '/games/drive', title: 'Drive the bus', text: `${DRIVE_LEVELS.length} roads to steer through`, paper: '#ffd86b' },
-  { href: '/games/order', title: 'Put the lines in order', text: `${ORDER_PUZZLES.length} shuffled programs`, paper: '#f7b6cc' },
-  { href: '/games/guess', title: 'What will it show?', text: `${GUESS_QUESTIONS.length} programs to read`, paper: '#a9d9a0' },
-  { href: '/games/words', title: 'Match the words', text: 'Keywords against the clock', paper: '#9fd0e6' },
-];
+const BAGS = [
+  { kind: 'trunk', name: 'സീറ്റ്', value: '42', shown: '42' },
+  { kind: 'case', name: 'സ്ഥലം', value: 'ആലുവ', shown: <span className="tok-string">&quot;ആലുവ&quot;</span> },
+  { kind: 'sack', name: 'നിരക്ക്', value: '10', shown: '10' },
+] as const;
 
 const QUESTIONS = [
   {
@@ -55,7 +27,8 @@ const QUESTIONS = [
   },
   {
     q: 'Do I have to install anything?',
-    a: 'No. Lessons and the playground run in your browser, on a phone or a computer. A command line tool is there if you want one later.',
+    a: 'No. Lessons, games and the playground run in your browser, on a phone or a computer. If you want them later, there is a command line tool that runs any .ml file, and a VS Code extension that colours your code as you type.',
+    commands: ['npm install -g @malayalamlang/cli\nmalayalam run hello.ml', 'code --install-extension MalayalamLang.malayalam-language'],
   },
   {
     q: 'Can I type without a Malayalam keyboard?',
@@ -72,201 +45,62 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        {/* Fills the screen below the 4rem header */}
-        <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col bg-sky">
-          <Sky />
-          <div className="mx-auto my-auto max-w-6xl px-4 pb-4 pt-10 text-center sm:px-6 sm:pt-12">
-            <h1 lang="ml" className="painted text-[2.75rem] !leading-[1.25] sm:text-7xl">
-              മലയാളത്തിൽ കോഡ് എഴുതാം
-            </h1>
-            <p className="mx-auto mt-5 max-w-[54ch] text-balance text-xl leading-relaxed">
-              MalayalamLang is a small programming language with Malayalam keywords. Learn to
-              program in the language you think in, right in your browser.
+        <Hero />
+        <BusStand />
+        <RoadMap />
+
+        <section className="grid bg-sun text-paint md:grid-cols-2">
+          <div className="flex flex-col items-start justify-center gap-[18px] px-5 py-14 sm:px-6 md:pl-[max(1.5rem,calc(50vw-596px))]">
+            <h2 className="painted text-5xl sm:text-[64px]">Play four games</h2>
+            <p className="max-w-[30ch] text-xl leading-relaxed">
+              Steer the bus, fix shuffled programs, guess the output and match words against the clock.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/learn" className="button button-bus h-12 px-6 text-lg">
-                Start learning
-              </Link>
-              <Link href="/play" className="button button-plain h-12 px-6 text-lg">
-                Open the playground
-              </Link>
-            </div>
+            <Link href="/games" className="button button-ink h-[54px] px-6">
+              See the games <ArrowRight className="h-[18px] w-[18px]" />
+            </Link>
           </div>
-          <BusScene words={BUS_WORDS} />
+          <DriveBoard map={FIRST_ROAD.map} scene={FIRST_ROAD.scene} step={startOf(FIRST_ROAD)} className="block w-full" />
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <h2 className="painted max-w-[18ch] text-4xl sm:text-5xl">One program, three ways to read it</h2>
-          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-soft">
-            Write with Malayalam keywords, or with their Manglish spellings if you have no Malayalam
-            keyboard. Either way it becomes JavaScript, and prints the same tickets.
-          </p>
-          <div className="mt-9">
-            <ProgramViews />
-          </div>
-        </section>
+        <ProgramViews />
 
-        <section className="bg-[#12302a] text-white">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-            <h2 className="painted text-4xl sm:text-5xl">Learn by playing</h2>
-            <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-white/80">
-              This program is driving that bus. Write your own, pick everyone up, and get them to the
-              last stop.
-            </p>
-            <div className="mt-9">
-              <DriveDemo />
-            </div>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {GAMES.map((game) => (
-                <li key={game.href}>
-                  <Link
-                    href={game.href}
-                    className="flex h-full min-h-[92px] overflow-hidden rounded text-[#12302a] outline-white transition-transform hover:-translate-y-1"
-                    style={{ backgroundColor: game.paper }}
-                  >
-                    <span className="w-6 shrink-0 border-r-2 border-dashed border-[#12302a]/40" />
-                    <span className="self-center px-4 py-4">
-                      <span className="painted block text-xl">{game.title}</span>
-                      <span className="mt-1 block">{game.text}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <section className="bg-[#bfe6f1] text-paint">
+          <div className="page flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-9 pt-[72px]">
+            <h2 className="heading">A name is a luggage tag</h2>
+            <p className="max-w-[36ch] text-xl leading-relaxed">Give a value a name, and you can find it again at any stop.</p>
           </div>
-        </section>
-
-        <section className="bg-[#ffc629] text-[#12302a]">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <h2 className="painted text-4xl sm:text-5xl">Ten stops from hello to FizzBuzz</h2>
-                <p className="mt-3 max-w-[52ch] text-lg leading-relaxed">
-                  Each stop teaches one idea and ends with a small program to fix. Your progress is
-                  kept in this browser, so there is no account to make.
+          <ul className="grid gap-y-9 sm:grid-cols-3 sm:gap-y-0">
+            {BAGS.map(({ kind, name, value, shown }) => (
+              <li key={kind} className="flex flex-col items-center justify-end">
+                <div className="w-[min(300px,86%)]">
+                  <TaggedLuggage kind={kind} name={name} value={value} />
+                </div>
+                <p className="board w-full border-t-[14px] border-[#825c35] bg-board px-3 py-5 text-center font-mono text-[22px] text-[#eaf3ee]">
+                  {name} = {shown}
                 </p>
-              </div>
-              <Link href="/learn" className="button h-12 bg-[#12302a] px-6 text-lg text-white hover:bg-[#1c463d]">
-                Board at the first stop
-              </Link>
-            </div>
-            {/* On wide screens the route runs right, turns, and comes back. */}
-            <ol className="relative mt-12 sm:grid sm:auto-rows-fr sm:grid-cols-5">
-              <li aria-hidden="true" className="absolute right-0 top-[13px] hidden h-[calc(50%+6px)] w-10 rounded-r-[40px] border-[6px] border-l-0 border-[#c8231f] sm:block" />
-              <li aria-hidden="true" className="absolute left-[8%] top-[-4px] z-10 hidden sm:block">
-                <svg viewBox="-34 -20 68 40" className="h-10"><BusFromAbove moving={false} /></svg>
               </li>
-              {LESSONS.map((lesson, i) => (
-                <li key={lesson.id} className={`group relative pb-6 pl-12 sm:pb-9 sm:pl-0 sm:pr-4 sm:pt-12 ${ROUTE_COLUMNS[i]}`}>
-                  <span className={`absolute bottom-0 left-[13px] top-0 w-1.5 bg-[#c8231f] group-last:hidden sm:bottom-auto sm:left-0 sm:top-[13px] sm:h-1.5 sm:w-auto sm:group-last:block ${i === 4 || i === 5 ? 'sm:right-10' : 'sm:right-0'}`} />
-                  <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#c8231f] bg-white text-sm font-extrabold">
-                    {i + 1}
-                  </span>
-                  <Link href={`/learn#${lesson.id}`} className="block rounded hover:underline">
-                    <span lang="ml" className="block text-xl font-bold leading-tight">{lesson.ml}</span>
-                    <span>{lesson.en}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-6xl items-center gap-9 px-4 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div>
-            <h2 className="painted text-4xl sm:text-5xl">Mistakes explained in Malayalam</h2>
-            <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-soft">
-              You are told what went wrong, where it is, and how to fix it, in Malayalam and
-              English. Try it: this word is missing a letter.
-            </p>
-          </div>
-          <MistakeDemo />
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          {/* A painted route board, like the one in a bus stand */}
-          <div className="rounded-lg bg-[#12302a] p-1.5 text-white">
-            <div className="rounded border-2 border-[#ffc629] px-5 py-8 sm:px-10 sm:py-10">
-              <h2 className="painted text-4xl sm:text-5xl">The whole language, on one board</h2>
-              <div className="mt-6 columns-1 gap-14 md:columns-2">
-                {KEYWORDS.map((k) => (
-                  <div key={k.js} className="grid break-inside-avoid grid-cols-[1.3fr_1fr] items-baseline gap-x-3 border-b border-white/15 py-2.5 sm:grid-cols-[1.3fr_1fr_1.3fr]">
-                    <span lang="ml" className="text-xl font-bold text-[#ffc629]">{k.ml}</span>
-                    <span className="font-mono">{k.manglish}</span>
-                    <span className="col-span-2 text-white/75 sm:col-span-1">{MEANINGS[k.js]}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-20 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-14">
-          <h2 className="painted text-4xl sm:text-5xl">Before you board</h2>
-          <dl className="divide-y border-y">
-            {QUESTIONS.map(({ q, a }) => (
-              <div key={q} className="py-5">
-                <dt className="text-xl font-bold">{q}</dt>
-                <dd className="mt-1.5 max-w-[62ch] text-lg leading-relaxed text-soft">{a}</dd>
-              </div>
             ))}
-          </dl>
+          </ul>
         </section>
 
-        <section className="border-t bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2">
-            <Install
-              title="Run it on your computer"
-              text="Install the command line tool, then run any .ml file."
-              command={'npm install -g @malayalamlang/cli\nmalayalam run hello.ml'}
-            />
-            <Install
-              title="Write it in VS Code"
-              text="The extension colours your code as you type."
-              command="code --install-extension MalayalamLang.malayalam-language"
-            />
-          </div>
-        </section>
+        <Words />
 
-        <section className="relative isolate bg-sky pt-16 text-center sm:pt-20">
-          <Sky />
-          <h2 lang="ml" className="painted px-4 text-5xl !leading-tight sm:text-6xl">കയറിക്കോളൂ!</h2>
-          <p className="mt-3 px-4 text-xl">Hop on. The first stop takes about a minute.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3 px-4">
-            <Link href="/learn" className="button button-bus h-12 px-6 text-lg">Start learning</Link>
-            <Link href="/games" className="button button-plain h-12 px-6 text-lg">Play a game</Link>
+        <section className="page grid gap-x-16 gap-y-7 pb-10 pt-[88px] lg:grid-cols-[1fr_2fr]">
+          <h2 className="heading">Before you hop on</h2>
+          <div>
+            {QUESTIONS.map(({ q, a, commands }, i) => (
+              <details key={q} open={i === 0} className="border-t-2">
+                <summary className="cursor-pointer rounded py-5 text-xl font-bold">{q}</summary>
+                <div className="max-w-[62ch] pb-6 text-lg leading-relaxed text-soft">
+                  <p>{a}</p>
+                  {commands?.map((text) => <Command key={text} text={text} />)}
+                </div>
+              </details>
+            ))}
           </div>
-          <BusStop />
         </section>
       </main>
-
-      <footer className="bg-road text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-8 sm:px-6">
-          <div className="mr-auto flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="" width={44} height={44} />
-            <p>
-              <span className="painted block text-xl">MalayalamLang</span>
-              Free and open source
-            </p>
-          </div>
-          {FOOTER_LINKS.map((link) => (
-            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="rounded py-1 underline-offset-4 outline-white hover:underline">
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </footer>
+      <SiteFooter />
     </>
-  );
-}
-
-function Install({ title, text, command }: Readonly<{ title: string; text: string; command: string }>) {
-  return (
-    <div className="min-w-0">
-      <h2 className="text-2xl font-bold">{title}</h2>
-      <p className="mt-1 text-lg text-soft">{text}</p>
-      <Command text={command} />
-    </div>
   );
 }

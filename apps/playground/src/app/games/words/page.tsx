@@ -3,13 +3,12 @@
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { KEYWORDS, type Keyword } from '@malayalamlang/core';
-import { GameTop } from '@/components/games/GameTop';
-import { RouteStrip } from '@/components/games/RouteStrip';
-import { RoundTabs } from '@/components/games/RoundTabs';
-import { Ticket, WindowTile } from '@/components/games/Ticket';
+import { GameBar, RoundTabs } from '@/components/games/GameBar';
+import { RouteStrip } from '@/components/RouteStrip';
+import { Verdict } from '@/components/Verdict';
 import { useProgress } from '@/hooks/useProgress';
 import { shuffle } from '@/lib/games/shuffle';
-import { WORD_ROUNDS, type WordRound } from '@/lib/games/words';
+import { bestTimeKey, WORD_ROUNDS, type WordRound } from '@/lib/games/words';
 import { storage } from '@/lib/storage';
 import { cn } from '@/lib/utils';
 
@@ -32,9 +31,9 @@ export default function WordsPage() {
 
   return (
     <>
-      <GameTop title="Match the words">
+      <GameBar title="Match the words">
         <RoundTabs rounds={WORD_ROUNDS} current={currentId} done={done} onPick={setCurrentId} />
-      </GameTop>
+      </GameBar>
       <Matching
         key={currentId}
         kind={WORD_ROUNDS[index]}
@@ -52,7 +51,7 @@ function Matching({
   onComplete,
   onNext,
 }: Readonly<{ kind: WordRound; next?: WordRound; onComplete: (id: string) => void; onNext: (id: string) => void }>) {
-  const bestKey = `words-best:${kind.id}`;
+  const bestKey = bestTimeKey(kind.id);
   const [round, setRound] = useState<Pairs>();
   const [word, setWord] = useState<string>();
   const [meaning, setMeaning] = useState<string>();
@@ -120,67 +119,84 @@ function Matching({
     setSeconds(0);
   };
 
+  const isMatched = (js: string) => matched.indexOf(js) !== -1;
+  const tile = (js: string, chosen: boolean, paper: string) =>
+    cn(
+      'flex min-h-[64px] w-full items-center px-4 py-2.5 text-left text-paint !outline-paint -outline-offset-4 enabled:hover:brightness-95 sm:min-h-[70px] sm:px-6',
+      paper,
+      chosen && (wrong ? 'bg-[#f29b90]' : 'bg-white shadow-[inset_0_0_0_5px_#10231e]'),
+      isMatched(js) && 'bg-white/15 text-white line-through'
+    );
+
   return (
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
-        <RouteStrip total={PAIRS} at={matched.length} celebrate={finished} label={`${matched.length} of ${PAIRS} pairs matched`} />
-        <div className="mt-6 flex items-start justify-between gap-6 text-lg">
-          <p className="text-soft">
-            {finished ? 'All six matched.' : `Choose a word in a bus window, then ${kind.hint}. The clock starts with your first tap.`}
+    <main className="board flex flex-1 flex-col bg-[#cf2620] text-white">
+      <RouteStrip
+        stops={Array.from({ length: PAIRS }, (_, i) => ({ label: `Pair ${i + 1}`, state: i < matched.length ? 'done' : undefined }))}
+        at={matched.length}
+        label={`${matched.length} of ${PAIRS} pairs matched`}
+      />
+      <div className="mx-auto w-full max-w-4xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+        <div className="flex items-end justify-between gap-6">
+          <p className="max-w-[46ch] text-lg leading-relaxed sm:text-xl">
+            {finished ? 'All six matched.' : `Choose a Malayalam word, then ${kind.hint}. The clock starts with your first tap.`}
           </p>
-          <p className="shrink-0 text-right font-semibold tabular-nums">
-            {seconds} s
-            {best !== undefined && <span className="block text-base font-normal text-soft">best {best} s</span>}
+          <p className="shrink-0 text-right tabular-nums">
+            <span className="painted block text-5xl">{seconds} s</span>
+            {best !== undefined && <span className="text-lg">best {best} s</span>}
           </p>
         </div>
         {round && (
-          // One grid, so a word and the ticket beside it are always the same height.
-          <div className="mt-5 grid auto-rows-[minmax(68px,auto)] grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-8">
+          // One grid, so the two tiles in a row are always the same height.
+          <div className="mt-6 grid grid-cols-2 gap-0.5">
             {round.words.map((k, i) => {
               const other = round.meanings[i];
-              const isMatched = (js: string) => matched.indexOf(js) !== -1;
               return (
                 <Fragment key={k.js}>
-                  <WindowTile
+                  <button
+                    type="button"
+                    lang="ml"
                     disabled={wrong || isMatched(k.js)}
                     aria-pressed={word === k.js}
                     onClick={() => pick(k.js, meaning)}
-                    state={isMatched(k.js) ? 'shut' : word === k.js ? (wrong ? 'wrong' : 'chosen') : 'plain'}
+                    className={cn('painted text-[22px] sm:text-[28px]', tile(k.js, word === k.js, 'bg-paper-yellow'))}
                   >
                     {k.ml}
-                  </WindowTile>
-                  <Ticket
-                    n={i}
-                    stub={i + 1}
+                  </button>
+                  <button
+                    type="button"
                     disabled={wrong || isMatched(other.js)}
                     aria-pressed={meaning === other.js}
                     onClick={() => pick(word, other.js)}
-                    state={isMatched(other.js) ? 'faded' : meaning === other.js ? (wrong ? 'wrong' : 'chosen') : 'plain'}
-                    className={cn('text-lg leading-tight', kind.mono && 'font-mono')}
+                    className={cn('text-lg leading-tight sm:text-xl', kind.mono && 'font-mono', tile(other.js, meaning === other.js, 'bg-[#f2f5f3]'))}
                   >
                     <span className="min-w-0 break-words">{kind.match(other)}</span>
-                  </Ticket>
+                  </button>
                 </Fragment>
               );
             })}
           </div>
         )}
-        <div role="status">
-          {finished && (
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <p className="mr-auto text-xl font-bold">
-                {seconds} seconds, {slips === 0 ? 'no slips' : slips === 1 ? '1 slip' : `${slips} slips`}
-              </p>
-              <button type="button" className="button button-plain h-12 px-6 text-lg" onClick={again}>New words</button>
+      </div>
+      {finished && (
+        <Verdict
+          kind="good"
+          title={`${seconds} seconds`}
+          action={
+            <>
+              <button type="button" className="button button-quiet" onClick={again}>New words</button>
               {next ? (
-                <button type="button" className="button button-bus h-12 px-6 text-lg" onClick={() => onNext(next.id)}>
+                <button type="button" className="button button-bus h-14 px-6 text-[19px]" onClick={() => onNext(next.id)}>
                   Next round: {next.en}
                 </button>
               ) : (
-                <Link href="/games" className="button button-bus h-12 px-6 text-lg">More games</Link>
+                <Link href="/games" className="button button-bus h-14 px-6 text-[19px]">More games</Link>
               )}
-            </div>
-          )}
-        </div>
-      </main>
+            </>
+          }
+        >
+          {slips === 0 ? 'No slips.' : slips === 1 ? '1 slip.' : `${slips} slips.`}
+        </Verdict>
+      )}
+    </main>
   );
 }

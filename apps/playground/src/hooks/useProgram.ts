@@ -21,6 +21,7 @@ export function useProgram(initialCode = '', world?: World) {
   const [status, setStatus] = useState<RunStatus>('idle');
   const [runProblem, setRunProblem] = useState<Problem>();
   const [ms, setMs] = useState(0);
+  const [runs, setRuns] = useState(0);
   const stopRef = useRef<(() => void) | null>(null);
   const codeRef = useRef(code);
   codeRef.current = code;
@@ -57,6 +58,7 @@ export function useProgram(initialCode = '', world?: World) {
       }
 
       setStatus('running');
+      setRuns((n) => n + 1);
       const execution = runCompiled(fresh, (more) => setLines((all) => all.concat(more)), worldRef.current);
       stopRef.current = execution.stop;
       const result = await execution.finished;
@@ -80,6 +82,8 @@ export function useProgram(initialCode = '', world?: World) {
     lines,
     status,
     ms,
+    /** How many times it has been run. */
+    runs,
     /** What to show the user: a mistake in the code, or in the latest run. */
     problem: compiled.problem ?? runProblem,
     run,

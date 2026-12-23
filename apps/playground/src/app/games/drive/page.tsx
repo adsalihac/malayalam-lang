@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { UserRound } from 'lucide-react';
+import { ArrowRight, ArrowUp, CornerUpLeft, CornerUpRight, Flag, Lightbulb, RotateCcw, Search, UserRound } from 'lucide-react';
+import { DriverPicture } from '@/components/art/Crew';
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor';
 import { DriveBoard } from '@/components/games/DriveBoard';
-import { GameTop } from '@/components/games/GameTop';
-import { LevelPicker } from '@/components/games/LevelPicker';
-import { Verdict, VERDICT_BUTTON } from '@/components/games/Verdict';
+import { GameBar, LevelMenu } from '@/components/games/GameBar';
 import { ProblemCard } from '@/components/ProblemCard';
 import { RunButton } from '@/components/RunButton';
+import { Verdict } from '@/components/Verdict';
 import { useProgram } from '@/hooks/useProgram';
 import { useProgress } from '@/hooks/useProgress';
 import {
@@ -19,10 +19,12 @@ import {
   CRASH,
   DRIVE_LEVELS,
   driveWorld,
+  FARE,
   find,
   judge,
   readDrive,
   startOf,
+  type CommandId,
   type DriveLevel,
   type DriveOutcome,
   type DriveStep,
@@ -43,6 +45,14 @@ const MISSES: Record<Exclude<Ending, 'arrived'>, string> = {
   'did-not-move': 'The bus didn’t move. Try മുന്നോട്ട്()',
 };
 
+const TILES: Record<CommandId, { icon: typeof ArrowUp; colour: string }> = {
+  forward: { icon: ArrowUp, colour: 'bg-sun' },
+  left: { icon: CornerUpLeft, colour: 'bg-paper-blue' },
+  right: { icon: CornerUpRight, colour: 'bg-paper-pink' },
+  clear: { icon: Search, colour: 'bg-paper-green' },
+  arrived: { icon: Flag, colour: 'bg-white' },
+};
+
 export default function DrivePage() {
   const [done, complete] = useProgress('drive');
   const [currentId, setCurrentId] = useState<string>();
@@ -54,30 +64,25 @@ export default function DrivePage() {
   }, []);
 
   const index = DRIVE_LEVELS.findIndex((l) => l.id === currentId);
-  return (
-    <>
-      <GameTop title="Drive the bus">
-        <LevelPicker levels={DRIVE_LEVELS} current={currentId ?? ''} done={done} onPick={setCurrentId} />
-      </GameTop>
-      {index !== -1 && (
-        <Level
-          key={currentId}
-          level={DRIVE_LEVELS[index]}
-          next={DRIVE_LEVELS[index + 1]}
-          onComplete={complete}
-          onNext={setCurrentId}
-        />
-      )}
-    </>
+  return index === -1 ? null : (
+    <Level
+      key={currentId}
+      level={DRIVE_LEVELS[index]}
+      next={DRIVE_LEVELS[index + 1]}
+      done={done}
+      onComplete={complete}
+      onPick={setCurrentId}
+    />
   );
 }
 
 function Level({
   level,
   next,
+  done,
   onComplete,
-  onNext,
-}: Readonly<{ level: DriveLevel; next?: DriveLevel; onComplete: (id: string) => void; onNext: (id: string) => void }>) {
+  onPick,
+}: Readonly<{ level: DriveLevel; next?: DriveLevel; done: string[]; onComplete: (id: string) => void; onPick: (id: string) => void }>) {
   const saveKey = `drive:${level.id}`;
   const [world] = useState(() => driveWorld(level));
   const program = useProgram(storage.get(saveKey) ?? level.starter, world);
@@ -88,6 +93,7 @@ function Level({
   // A run is worked out at once, then played back a step at a time.
   const [trip, setTrip] = useState<{ steps: DriveStep[]; outcome: Ending; lines: number }>();
   const [shown, setShown] = useState(0);
+  const [hinting, setHinting] = useState(false);
   const stepMs = trip ? Math.max(40, Math.min(320, 9000 / trip.steps.length)) : 0;
   const playing = trip !== undefined && shown < trip.steps.length;
 
@@ -106,6 +112,7 @@ function Level({
     clear();
     setTrip(undefined);
     setShown(0);
+    setHinting(false);
   };
 
   const edit = (value: string) => {
@@ -138,6 +145,7 @@ function Level({
   const explained =
     playing || trip?.outcome === 'endless' || trip?.outcome === 'stopped' || program.problem?.en === CRASH;
   const problem = program.compiled.problem ?? (explained ? undefined : program.problem);
+  const commands = COMMANDS.filter((c) => level.commands.indexOf(c.id) !== -1);
   const { printed } = readDrive(program.lines.map((l) => l.text));
 
   let verdict: React.ReactNode;
@@ -145,76 +153,111 @@ function Level({
     const tidy = trip.lines <= level.par;
     verdict = (
       <Verdict
-        good
+        kind="good"
+        title={<span lang="ml">എത്തി!</span>}
         action={
           next ? (
-            <button type="button" className={VERDICT_BUTTON} onClick={() => onNext(next.id)}>
-              Next: {next.ml}
+            <button type="button" className="button button-bus h-14 px-6 text-[19px]" onClick={() => onPick(next.id)}>
+              Next road <ArrowRight className="h-[18px] w-[18px]" />
             </button>
           ) : (
-            <Link href="/games" className={VERDICT_BUTTON}>More games</Link>
+            <Link href="/games" className="button button-bus h-14 px-6 text-[19px]">More games</Link>
           )
         }
       >
-        <span lang="ml">എത്തി!</span>{' '}
         {tidy
           ? `Everyone is home, in ${trip.lines} lines. That’s as tidy as it gets.`
           : `Everyone is home, in ${trip.lines} lines. It can be done in ${level.par}.`}
       </Verdict>
     );
+  } else if (hinting) {
+    verdict = (
+      <Verdict
+        kind="hint"
+        title="Hint"
+        action={
+          <button type="button" className="button button-quiet" onClick={() => { reset(); edit(level.solution); }}>
+            Show the answer
+          </button>
+        }
+      >
+        {level.hint}
+      </Verdict>
+    );
   } else if (trip && !playing && !problem && trip.outcome !== 'arrived') {
-    verdict = <Verdict good={false}>{MISSES[trip.outcome]}</Verdict>;
+    verdict = <Verdict kind="hint" title="Not there yet">{MISSES[trip.outcome]}</Verdict>;
   }
 
   return (
-    <main className="grid flex-1 lg:grid-cols-2">
-      <div className="min-w-0 p-4 sm:p-6">
-        <h2 className="text-2xl font-bold">
-          <span lang="ml">{level.ml}</span> <span className="font-normal text-soft">{level.en}</span>
-        </h2>
-        <p className="mt-1 max-w-[60ch] text-lg leading-relaxed">{level.task}</p>
-        <div ref={board} className="mt-4 scroll-mt-4 overflow-hidden rounded-lg border">
+    <main className="grid min-h-0 flex-1 lg:h-[calc(100dvh-68px)] lg:flex-none lg:grid-cols-[5fr_4fr]">
+      <div className="flex min-w-0 flex-col bg-[#86bf6d] lg:overflow-y-auto">
+        <GameBar title="Drive the bus" hideTitle>
+          <LevelMenu noun="Road" levels={DRIVE_LEVELS} current={level.id} done={done} onPick={onPick} />
+          {riders > 0 && (
+            <p className="ml-auto flex items-center gap-x-2 font-bold tabular-nums sm:gap-x-4">
+              <span className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
+                <UserRound className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+                {step.riders.length} of {riders}<span className="sr-only sm:not-sr-only">on board</span>
+              </span>
+              <span className="whitespace-nowrap bg-sun px-2 py-1 sm:px-3 text-paint">
+                <span className="sr-only sm:not-sr-only">Fares </span>₹{step.riders.length * FARE} of ₹{riders * FARE}
+              </span>
+            </p>
+          )}
+        </GameBar>
+        <div ref={board} className="my-auto scroll-mt-4 overflow-hidden lg:grid lg:min-h-[260px] lg:flex-1">
           <DriveBoard
             map={level.map}
             scene={level.scene}
             moving={playing}
             arrived={arrived}
-            step={step} stepMs={shown === 0 ? 0 : stepMs} className="mx-auto block max-h-[50dvh] w-full" />
-          {riders > 0 && (
-            <p className="flex items-center gap-2 bg-[#12302a] px-4 py-2 font-semibold text-white sm:px-5">
-              On board
-              <span className="flex gap-1.5" aria-hidden="true">
-                {Array.from({ length: riders }, (_, i) => (
-                  <UserRound key={i} className={cn('h-5 w-5', i < step.riders.length ? 'fill-[#ffc629] text-[#ffc629]' : 'text-white/50')} />
-                ))}
-              </span>
-              <span className="ml-auto tabular-nums">{step.riders.length} of {riders}</span>
-            </p>
-          )}
-          {verdict}
+            step={step}
+            stepMs={shown === 0 ? 0 : stepMs}
+            className="block h-full max-h-[52dvh] w-full lg:max-h-none lg:min-h-0"
+          />
         </div>
+        {verdict ?? (
+          <div className="flex items-end gap-5 bg-surface px-5 sm:px-8">
+            <DriverPicture className="hidden w-[98px] shrink-0 pt-3 sm:block" />
+            <div className="flex-1 py-4">
+              <h2 className="painted text-[28px]">{level.en}</h2>
+              <p className="mt-0.5 text-pretty text-lg leading-relaxed sm:text-[19px]">{level.task}</p>
+            </div>
+          </div>
+        )}
       </div>
 
-      <div className="flex min-w-0 flex-col border-t bg-surface lg:border-l lg:border-t-0">
-        <div className="flex flex-wrap gap-2 border-b px-4 py-3">
-          {COMMANDS.filter((c) => level.commands.indexOf(c.id) !== -1).map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              // Questions belong inside a condition; actions get their own line.
-              onClick={() =>
-                c.id === 'clear' || c.id === 'arrived'
-                  ? editor.current?.insert(`${c.ml}()`)
-                  : editor.current?.insertLine(`${c.ml}()`)
-              }
-              className="rounded border px-3 py-1.5 text-left leading-tight hover:bg-sunken"
-            >
-              <span lang="ml" className="block font-bold">{c.ml}()</span>
-              <span className="text-sm text-soft">{c.en}</span>
-            </button>
-          ))}
+      <div className="board flex min-h-0 min-w-0 flex-col bg-board text-[#eaf3ee]">
+        <div className="grid grid-cols-2 text-paint">
+          {commands.map((c, i) => {
+            const { icon: Icon, colour } = TILES[c.id];
+            return (
+              <button
+                key={c.id}
+                type="button"
+                // Questions belong inside a condition; actions get their own line.
+                onClick={() =>
+                  c.id === 'clear' || c.id === 'arrived'
+                    ? editor.current?.insert(`${c.ml}()`)
+                    : editor.current?.insertLine(`${c.ml}()`)
+                }
+                className={cn(
+                  'flex min-h-[72px] items-center gap-3 px-3 py-2 text-left leading-tight -outline-offset-4 !outline-paint hover:brightness-95 sm:gap-3.5 sm:px-5',
+                  colour,
+                  // An odd one out fills its row.
+                  i === commands.length - 1 && i % 2 === 0 && 'col-span-2'
+                )}
+              >
+                <Icon className="h-[26px] w-[26px] shrink-0" strokeWidth={2.8} aria-hidden="true" />
+                <span className="min-w-0">
+                  <strong lang="ml" className="block text-[17px] sm:text-[19px]">{c.ml}()</strong>
+                  {c.en}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <div className="h-[300px] lg:h-auto lg:min-h-[260px] lg:flex-1">
+        <div className="h-[300px] lg:h-auto lg:min-h-[120px] lg:flex-1">
           <CodeEditor
             code={code}
             onChange={edit}
@@ -223,29 +266,27 @@ function Level({
             onReady={(handle) => (editor.current = handle)}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
-          <button type="button" className="button button-quiet -ml-3" onClick={() => { reset(); edit(level.starter); }}>
-            Start over
-          </button>
-          <button type="button" className="button button-quiet" onClick={() => { reset(); edit(level.solution); }}>
-            Show the answer
-          </button>
-          <RunButton className="ml-auto" running={program.status === 'running' || playing} onRun={start} onStop={halt} />
-        </div>
-        {(problem || printed.length > 0) && (
-          <div className="space-y-3 border-t bg-ground p-4">
-            {problem && (
-              <ProblemCard
-                problem={problem}
-                onGoTo={(line, column) => editor.current?.goTo(line, column)}
-                onFix={(from, to) => edit(replaceWord(code, from, to))}
-              />
-            )}
-            {printed.length > 0 && (
-              <pre className="max-h-48 overflow-auto font-mono leading-7">{printed.join('\n')}</pre>
-            )}
-          </div>
+        {printed.length > 0 && (
+          <pre className="max-h-40 shrink-0 overflow-auto border-t border-white/15 px-6 py-3 font-mono text-lg leading-7">{printed.join('\n')}</pre>
         )}
+        {problem && (
+          <ProblemCard
+            problem={problem}
+            onGoTo={(line, column) => editor.current?.goTo(line, column)}
+            onFix={(from, to) => edit(replaceWord(code, from, to))}
+          />
+        )}
+        <div className="flex items-center justify-between gap-2 px-3 pb-6 pt-3 sm:px-5">
+          <div className="flex">
+            <button type="button" className="icon-button px-2.5 text-[17px] font-semibold" onClick={() => { reset(); edit(level.starter); }}>
+              <RotateCcw className="h-[18px] w-[18px]" /> <span className="sr-only sm:not-sr-only">Start over</span>
+            </button>
+            <button type="button" className="icon-button px-2.5 text-[17px] font-semibold" aria-pressed={hinting} onClick={() => setHinting(!hinting)}>
+              <Lightbulb className="h-[18px] w-[18px]" /> Hint
+            </button>
+          </div>
+          <RunButton running={program.status === 'running' || playing} onRun={start} onStop={halt} />
+        </div>
       </div>
     </main>
   );

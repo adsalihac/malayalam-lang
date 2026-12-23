@@ -1,4 +1,5 @@
 import type { Problem } from '@/lib/errorHelp';
+import { Verdict } from './Verdict';
 
 export function ProblemCard({
   problem,
@@ -13,23 +14,27 @@ export function ProblemCard({
   const wrongWord = suggestion && /‘(.+?)’/.exec(en)?.[1];
 
   return (
-    <div role="alert" className="rounded-lg border border-bus bg-bus/[0.07] p-4">
-      <p lang="ml" className="text-lg font-semibold leading-snug">{ml}</p>
-      <p className="mt-1 text-soft">{en}</p>
-      {(line || wrongWord) && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {suggestion && wrongWord && (
-            <button type="button" className="button button-bus h-9" onClick={() => onFix(wrongWord, suggestion)}>
-              Change to {suggestion}
-            </button>
-          )}
-          {line && (
-            <button type="button" className="button button-plain h-9" onClick={() => onGoTo(line, column)}>
-              Go to line {line}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+    <Verdict
+      kind="bad"
+      title={<span lang="ml" className="text-[22px]">{ml}</span>}
+      action={
+        (line || wrongWord) && (
+          <>
+            {suggestion && wrongWord && (
+              <button type="button" className="button button-bus" onClick={() => onFix(wrongWord, suggestion)}>
+                Change to {suggestion}
+              </button>
+            )}
+            {line && (
+              <button type="button" className="button button-quiet" onClick={() => onGoTo(line, column)}>
+                Go to line {line}
+              </button>
+            )}
+          </>
+        )
+      }
+    >
+      {en}
+    </Verdict>
   );
 }

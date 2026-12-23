@@ -3,20 +3,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { storage } from '@/lib/storage';
 
-/** The ids finished in one game, kept in this browser. */
+const CHANGED = 'mlang-progress';
+
+const read = (key: string) => (storage.get(key) ?? '').split(',').filter(Boolean);
+
+/** The ids finished in one game or in the lessons, kept in this browser. */
 export function useProgress(key: string): [string[], (id: string) => void] {
   const [done, setDone] = useState<string[]>([]);
 
-  useEffect(() => setDone((storage.get(key) ?? '').split(',').filter(Boolean)), [key]);
+  // Everything on the page that shows progress hears about a change.
+  useEffect(() => {
+    const load = () => setDone(read(key));
+    load();
+    window.addEventListener(CHANGED, load);
+    return () => window.removeEventListener(CHANGED, load);
+  }, [key]);
 
   const complete = useCallback(
-    (id: string) =>
-      setDone((all) => {
-        if (all.indexOf(id) !== -1) return all;
-        const next = all.concat(id);
-        storage.set(key, next.join(','));
-        return next;
-      }),
+    (id: string) => {
+      const all = read(key);
+      if (all.indexOf(id) !== -1) return;
+      storage.set(key, all.concat(id).join(','));
+      window.dispatchEvent(new Event(CHANGED));
+    },
     [key]
   );
 

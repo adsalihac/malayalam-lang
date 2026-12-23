@@ -1,4 +1,4 @@
-import { Compiler, KEYWORDS, type CompileResult } from '@malayalamlang/core';
+import { Compiler, KEYWORDS, type CompileResult, type Script } from '@malayalamlang/core';
 import { explainCompileError, explainRuntimeError, type Problem } from './errorHelp';
 
 export type LineKind = 'log' | 'error' | 'warn' | 'info';
@@ -35,6 +35,12 @@ export function compile(source: string): Compiled {
   return result.success
     ? result
     : { ...result, problem: explainCompileError(result, source) };
+}
+
+/** The script a program's keywords are written in, if it has any. */
+export function scriptOf(compiled: Compiled): Script | undefined {
+  const first = compiled.tokens?.find((t) => t.keyword);
+  return first && (/[a-z]/i.test(first.value) ? 'manglish' : 'malayalam');
 }
 
 /** The set of concepts (`if`, `while`, …) a program uses. */

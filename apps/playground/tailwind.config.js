@@ -18,13 +18,22 @@ const config = {
         sun: color('sun'),
         leaf: color('leaf'),
         road: color('road'),
+        /** Code areas: dark in every theme. */
+        board: color('board'),
+        /** Lettering on yellow, paper and other painted colours that never change. */
+        paint: '#10231e',
+        cream: '#f6edd2',
+        paper: { yellow: '#ffe07a', pink: '#f9c3d4', green: '#b9e3ae', blue: '#b5def0' },
+        good: { DEFAULT: color('good'), ink: color('good-ink') },
+        bad: { DEFAULT: color('bad'), ink: color('bad-ink') },
+        hint: { DEFAULT: color('hint'), ink: color('hint-ink') },
         trim: color('trim'),
         sky: color('sky'),
         hill: { far: color('hill-far'), near: color('hill-near') },
         palm: { DEFAULT: color('palm'), light: color('palm-light') },
         trunk: color('trunk'),
       },
-      borderRadius: { DEFAULT: '6px', lg: '10px' },
+      borderRadius: { DEFAULT: '10px', lg: '12px' },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'var(--font-sans)', 'monospace'],

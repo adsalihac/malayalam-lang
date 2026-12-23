@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>MalayalamLang</title>
-  <path d="M11 4h33c10 0 17 7 17 17v27q0 5-5 5H8q-5 0-5-5V12q0-8 8-8Z" fill="#c8231f"/>
-  <path d="M3 41h58v4.5H3Z" fill="#ffc629"/>
-  <!-- മ, from Anek Malayalam ExtraBold (SIL Open Font License) -->
-  <path transform="translate(14.2 7.6) scale(.92)" d="M4.5 26.21H33.08L34.91 32.95H0.63ZM18 7.39Q13.06 7.39 10.91 9.6Q8.75 11.81 8.75 17.02V32.95H0V17.02Q0 8.59 4.49 4.3Q8.97 0 18 0Q27.05 0 31.53 4.3Q36 8.59 36 17.05V32.95H27.19V17.02Q27.19 11.86 24.86 9.63Q22.53 7.39 18 7.39ZM23.1 16.15V16.58Q23.1 18.85 22.46 20.88Q21.82 22.91 20.65 24.6Q19.47 26.29 17.86 27.55L10.28 26.26Q11.4 25.04 12.29 23.47Q13.17 21.9 13.69 20.13Q14.21 18.35 14.21 16.5V16.09Q14.21 14.4 13.53 13.24Q12.85 12.08 11.1 12.08Q10.36 12.08 9.64 12.3Q8.92 12.52 8.21 13.01L9.19 8.43Q10.36 7.88 11.55 7.66Q12.74 7.45 13.75 7.45Q18.27 7.45 20.69 9.74Q23.1 12.03 23.1 16.15Z" fill="#fff"/>
-  <circle cx="18" cy="52.5" r="7.5" fill="#12302a"/>
-  <circle cx="18" cy="52.5" r="3.4" fill="none" stroke="#ffc629" stroke-width="2"/>
-  <circle cx="46" cy="52.5" r="7.5" fill="#12302a"/>
-  <circle cx="46" cy="52.5" r="3.4" fill="none" stroke="#ffc629" stroke-width="2"/>
+  <!-- The letter മ as the front of a bus -->
+  <path d="M10 52H22V58.5Q22 62 18.5 62H13.5Q10 62 10 58.5ZM42 52H54V58.5Q54 62 50.5 62H45.5Q42 62 42 58.5Z" fill="#10231e"/>
+  <path d="M10 43V26.5Q10 9 32 9T54 26.5V43Z" fill="#fff"/>
+  <path d="M8 21Q14 15.5 21 15.5Q33 15.5 33 27Q33 35.5 24 45" fill="none" stroke="#cf2620" stroke-width="7.8"/>
+  <path fill-rule="evenodd" d="M4 27Q4 2 32 2T60 27V51Q60 57 54 57H10Q4 57 4 51ZM12 41.5H52V26.5Q52 11.5 32 11.5T12 26.5Z" fill="#cf2620"/>
+  <circle cx="13.5" cy="49.3" r="4" fill="#ffc629"/>
+  <circle cx="50.5" cy="49.3" r="4" fill="#ffc629"/>
 </svg>

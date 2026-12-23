@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, X } from 'lucide-react';
-import { RouteStrip } from '@/components/games/RouteStrip';
-import { RoundTabs } from '@/components/games/RoundTabs';
-import { Ticket } from '@/components/games/Ticket';
-import { GameTop } from '@/components/games/GameTop';
+import { ArrowRight, Check, X } from 'lucide-react';
+import { GameBar, RoundTabs } from '@/components/games/GameBar';
 import { HighlightedCode } from '@/components/HighlightedCode';
+import { RouteStrip } from '@/components/RouteStrip';
+import { Verdict } from '@/components/Verdict';
 import { useProgress } from '@/hooks/useProgress';
 import { GUESS_ROUNDS, type GuessQuestion, type GuessRound } from '@/lib/games/guess';
 import { shuffle } from '@/lib/games/shuffle';
+import { cn } from '@/lib/utils';
 
 type Shuffled = (GuessQuestion & { options: string[] })[];
 
@@ -24,9 +24,9 @@ export default function GuessPage() {
 
   return (
     <>
-      <GameTop title="What will it show?">
+      <GameBar title="What will it show?">
         <RoundTabs rounds={GUESS_ROUNDS} current={currentId} done={done} onPick={setCurrentId} />
-      </GameTop>
+      </GameBar>
       <Questions
         key={currentId}
         id={currentId}
@@ -75,82 +75,85 @@ function Questions({
   const question = round?.[index];
   const picked = answers[index];
 
+  const right = picked === question?.answer;
+
   return (
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
-        {round && (
-          <RouteStrip
-            total={round.length}
-            at={answers.length}
-            missed={answers.map((a, i) => (a === round[i].answer ? -1 : i))}
-            celebrate={finished && score * 2 >= round.length}
-            label={`${answers.length} of ${round.length} answered, ${score} right`}
-          />
-        )}
-        {question && (
-          <>
-            {/* Always lit like a destination board, whatever the theme */}
-            <div className="dark mt-5 rounded-lg bg-[#12302a] p-1.5">
-              <pre className="overflow-x-auto rounded border-2 border-[#ffc629] p-5 font-mono text-lg leading-9 text-white sm:p-6">
-                <HighlightedCode code={question.code} />
-              </pre>
-            </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {question.options.map((option, i) => {
+    <main className="board flex flex-1 flex-col bg-board text-[#eaf3ee]">
+      {round && (
+        <RouteStrip
+          stops={round.map((q, i) => ({
+            label: `Question ${i + 1}`,
+            state: answers[i] === undefined ? undefined : answers[i] === q.answer ? 'done' : 'missed',
+          }))}
+          at={index}
+          label={`${answers.length} of ${round.length} answered, ${score} right`}
+        />
+      )}
+      {question && (
+        <>
+          <div className="mx-auto w-full max-w-4xl flex-1 px-5 py-9 sm:px-8 sm:py-12">
+            <pre className="min-h-[130px] overflow-x-auto font-mono text-xl leading-[1.9] sm:text-2xl sm:leading-[1.9]">
+              <HighlightedCode code={question.code} />
+            </pre>
+            <div className="mt-8 grid gap-0.5 sm:grid-cols-2">
+              {question.options.map((option) => {
                 const isAnswer = option === question.answer;
                 const answered = picked !== undefined;
                 return (
-                  <Ticket
+                  <button
                     key={option}
-                    n={i}
-                    stub={'ABCD'.charAt(i)}
+                    type="button"
                     disabled={answered}
                     onClick={() => setAnswers(answers.concat(option))}
-                    state={!answered ? 'plain' : isAnswer ? 'right' : picked === option ? 'wrong' : 'faded'}
-                    className="min-h-[60px] font-mono text-lg font-semibold"
+                    className={cn(
+                      'flex min-h-[72px] items-center justify-center gap-3 bg-white/15 px-5 py-3 font-mono text-xl font-semibold enabled:hover:bg-sun enabled:hover:text-paint',
+                      answered && (isAnswer ? 'bg-[#8fdfae] text-paint' : picked === option ? 'bg-[#f29b90] text-paint' : 'text-white/60')
+                    )}
                   >
                     {option}
-                    {answered && isAnswer && <Check className="ml-auto h-6 w-6 text-leaf" strokeWidth={3} aria-label="Right answer" />}
-                    {picked === option && !isAnswer && <X className="ml-auto h-6 w-6 text-bus-text" strokeWidth={3} aria-label="Your answer" />}
-                  </Ticket>
+                    {answered && isAnswer && <Check className="h-6 w-6 shrink-0" strokeWidth={3} aria-label="Right answer" />}
+                    {picked === option && !isAnswer && <X className="h-6 w-6 shrink-0" strokeWidth={3} aria-label="Your answer" />}
+                  </button>
                 );
               })}
             </div>
-            <div role="status" className="mt-6 min-h-[96px]">
-              {picked !== undefined && (
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                  <p className="min-w-[24ch] flex-1 text-lg leading-relaxed">
-                    <strong>{picked === question.answer ? 'Right. ' : `It shows ${question.answer}. `}</strong>
-                    {question.why}
-                  </p>
-                  <button type="button" autoFocus className="button button-bus h-12 px-6 text-lg" onClick={() => setIndex(index + 1)}>
-                    {index + 1 === round.length ? 'See your score' : 'Next question'}
-                  </button>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {finished && (
-          <div className="py-10 text-center">
-            <p className="painted text-7xl">{score} / {round.length}</p>
-            <p className="mt-4 text-xl text-soft">
-              {score === round.length
-                ? 'Every one right. You read code like a timetable.'
-                : 'Play it again and the questions come in a different order.'}
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              {next ? (
-                <button type="button" className="button button-bus h-12 px-6 text-lg" onClick={() => onNext(next.id)}>
-                  Next round: {next.en}
-                </button>
-              ) : (
-                <Link href="/games" className="button button-bus h-12 px-6 text-lg">More games</Link>
-              )}
-              <button type="button" className="button button-plain h-12 px-6 text-lg" onClick={again}>Play again</button>
-            </div>
           </div>
-        )}
-      </main>
+          {picked !== undefined && (
+            <Verdict
+              kind={right ? 'good' : 'hint'}
+              title={right ? <span lang="ml">ശരിയാണ്!</span> : `It shows ${question.answer}`}
+              action={
+                <button type="button" autoFocus className="button button-bus h-14 px-6 text-[19px] !outline-current" onClick={() => setIndex(index + 1)}>
+                  {index + 1 === round.length ? 'See your score' : 'Next question'} <ArrowRight className="h-[18px] w-[18px]" />
+                </button>
+              }
+            >
+              {question.why}
+            </Verdict>
+          )}
+        </>
+      )}
+
+      {finished && (
+        <div className="my-auto px-5 py-14 text-center">
+          <p className="painted text-8xl">{score} / {round.length}</p>
+          <p className="mt-4 text-xl text-white/85">
+            {score === round.length
+              ? 'Every one right. You read code like a timetable.'
+              : 'Play it again and the questions come in a different order.'}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {next ? (
+              <button type="button" className="button button-bus h-14 px-6 text-[19px]" onClick={() => onNext(next.id)}>
+                Next round: {next.en}
+              </button>
+            ) : (
+              <Link href="/games" className="button button-bus h-14 px-6 text-[19px]">More games</Link>
+            )}
+            <button type="button" className="button button-white h-14 px-6 text-[19px]" onClick={again}>Play again</button>
+          </div>
+        </div>
+      )}
+    </main>
   );
 }

@@ -15,6 +15,7 @@ import { useProgress } from '@/hooks/useProgress';
 import {
   COMMANDS,
   countLines,
+  cutEndless,
   CRASH,
   DRIVE_LEVELS,
   driveWorld,
@@ -30,7 +31,12 @@ import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
 import { cn } from '@/lib/utils';
 
-const MISSES: Record<Exclude<DriveOutcome, 'arrived'>, string> = {
+/** How a trip ended: as the road judges it, or cut short. */
+type Ending = DriveOutcome | 'endless' | 'stopped';
+
+const MISSES: Record<Exclude<Ending, 'arrived'>, string> = {
+  endless: 'This loop never ends, so the bus keeps repeating itself. Change the loop so it can finish.',
+  stopped: 'You stopped the bus. Change your program, or run it again.',
   crashed: 'The bus left the road here. Turn sooner, or drive fewer squares.',
   'missed-riders': 'You arrived, but someone is still waiting at the roadside.',
   'not-there': 'The bus stopped before the last stop. Keep going.',
@@ -80,7 +86,7 @@ function Level({
   const board = useRef<HTMLDivElement>(null);
 
   // A run is worked out at once, then played back a step at a time.
-  const [trip, setTrip] = useState<{ steps: DriveStep[]; outcome: DriveOutcome; lines: number }>();
+  const [trip, setTrip] = useState<{ steps: DriveStep[]; outcome: Ending; lines: number }>();
   const [shown, setShown] = useState(0);
   const stepMs = trip ? Math.max(40, Math.min(320, 9000 / trip.steps.length)) : 0;
   const playing = trip !== undefined && shown < trip.steps.length;
@@ -113,14 +119,25 @@ function Level({
     const ran = await run();
     if (!ran || ran.result.stopped) return;
     const { steps } = readDrive(ran.result.lines.map((l) => l.text));
-    setTrip({ steps, outcome: judge(level, steps), lines: countLines(source) });
+    const cut = cutEndless(steps);
+    setTrip({ steps: cut ?? steps, outcome: cut ? 'endless' : judge(level, steps), lines: countLines(source) });
     // On a phone the map is above the editor, often out of sight.
     board.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
+  /** Stops the program, or parks the bus where it is now. */
+  const halt = () => {
+    if (!playing || !trip) stop();
+    else if (shown === 0) reset();
+    else setTrip({ ...trip, steps: trip.steps.slice(0, shown), outcome: 'stopped' });
+  };
+
   const step = (trip && shown > 0 && trip.steps[shown - 1]) || startOf(level);
   const riders = find(level.map, 'P').length;
-  const problem = program.problem?.en === CRASH ? undefined : program.problem;
+  // The map explains these endings itself, and nothing is said before the bus gets there.
+  const explained =
+    playing || trip?.outcome === 'endless' || trip?.outcome === 'stopped' || program.problem?.en === CRASH;
+  const problem = program.compiled.problem ?? (explained ? undefined : program.problem);
   const { printed } = readDrive(program.lines.map((l) => l.text));
 
   let verdict: React.ReactNode;
@@ -213,7 +230,7 @@ function Level({
           <button type="button" className="button button-quiet" onClick={() => { reset(); edit(level.solution); }}>
             Show the answer
           </button>
-          <RunButton className="ml-auto" running={program.status === 'running'} onRun={start} onStop={stop} />
+          <RunButton className="ml-auto" running={program.status === 'running' || playing} onRun={start} onStop={halt} />
         </div>
         {(problem || printed.length > 0) && (
           <div className="space-y-3 border-t bg-ground p-4">

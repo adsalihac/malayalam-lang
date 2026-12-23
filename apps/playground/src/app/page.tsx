@@ -72,9 +72,10 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <section className="relative isolate bg-sky">
+        {/* Fills the screen below the 4rem header */}
+        <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col bg-sky">
           <Sky />
-          <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-16">
+          <div className="mx-auto my-auto max-w-6xl px-4 pb-4 pt-10 text-center sm:px-6 sm:pt-12">
             <h1 lang="ml" className="painted text-[2.75rem] !leading-[1.25] sm:text-7xl">
               മലയാളത്തിൽ കോഡ് എഴുതാം
             </h1>

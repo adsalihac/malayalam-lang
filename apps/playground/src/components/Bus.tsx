@@ -6,10 +6,10 @@ const WINDOW_STEP = 164;
 /** The home page scene: a line bus pulls in, with a word in each window. */
 export function BusScene({ words }: Readonly<{ words: string[] }>) {
   return (
-    <div className="relative isolate overflow-hidden pt-6 sm:pt-14" aria-hidden="true">
+    <div className="relative isolate shrink-0 overflow-hidden pt-6 sm:pt-14" aria-hidden="true">
       <Scenery />
-      {/* Shrinks on short screens so the whole bus is in view with the heading. */}
-      <div className="relative mx-auto max-w-[clamp(40rem,calc((100dvh-33rem)*3.2),72rem)] px-3 pb-3 sm:px-6 sm:pb-5">
+      {/* Sized by the screen height, so the whole bus is in view with the heading. */}
+      <div className="relative mx-auto max-w-[clamp(34rem,calc((100svh-33rem)*3.2),92rem)] px-3 pb-3 sm:px-6 sm:pb-5">
         <Bus words={words.slice(0, 3)} className="sm:hidden" />
         <Bus words={words} className="hidden sm:block" />
       </div>
@@ -30,6 +30,8 @@ function Bus({ words, className }: Readonly<{ words: string[]; className: string
     <svg viewBox={`-2 -6 ${width + 22} 312`} className={cn('bus-arrive w-full overflow-visible', className)}>
       <g className="bus-body">
         <Luggage end={door} />
+        {/* Underside, so nothing behind shows below the body */}
+        <path d={`M12 256H${width - 12}L${width - 34} 284H34Z`} fill="#0b1a17" />
 
         <path
           d={`M22 40H${width - 72}C${width - 30} 40 ${width - 18} 74 ${width - 10} 132L${width} 196V250Q${width} 264 ${width - 14} 264H14Q0 264 0 250V62Q0 40 22 40Z`}

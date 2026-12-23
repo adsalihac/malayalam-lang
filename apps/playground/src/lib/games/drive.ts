@@ -145,6 +145,24 @@ export function startOf(level: DriveLevel): DriveStep {
   return { ...find(level.map, 'S')[0], turn: 0, riders: [] };
 }
 
+/**
+ * Cuts an endless trip down to two laps of the part that repeats, or returns
+ * undefined if the bus did not run out of moves.
+ */
+export function cutEndless(steps: DriveStep[]): DriveStep[] | undefined {
+  if (steps.length < MOVE_LIMIT) return undefined;
+  const key = (s: DriveStep) => [s.x, s.y, ((s.turn % 4) + 4) % 4, s.riders.length].join();
+  const keys = steps.map(key);
+  const end = keys.length;
+  for (let lap = 1; lap * 2 <= end; lap++) {
+    let from = end - lap;
+    while (from > 0 && keys[from - 1] === keys[from - 1 + lap]) from -= 1;
+    // At least two whole laps have to match.
+    if (end - from >= lap * 2) return steps.slice(0, from + lap * 2);
+  }
+  return steps.slice(0, 60);
+}
+
 export type DriveOutcome = 'arrived' | 'crashed' | 'missed-riders' | 'not-there' | 'did-not-move';
 
 export function judge(level: DriveLevel, steps: DriveStep[]): DriveOutcome {

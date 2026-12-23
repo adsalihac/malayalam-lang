@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Compiler } from '../../../../../packages/core/src/index';
 import { convertScript } from '../../../../../packages/core/src/index';
-import { COMMANDS, countLines, CRASH, DRIVE_LEVELS, driveWorld, judge, readDrive, type DriveLevel } from './drive';
+import { COMMANDS, countLines, CRASH, cutEndless, DRIVE_LEVELS, driveWorld, judge, readDrive, type DriveLevel } from './drive';
 import { GUESS_QUESTIONS } from './guess';
 import { ORDER_PUZZLES, toProgram } from './order';
 
@@ -25,6 +25,16 @@ const drive = (level: DriveLevel, code: string) => {
 };
 
 describe('drive the bus', () => {
+  it('cuts an endless loop to two laps, and leaves other trips alone', () => {
+    const spin = drive(DRIVE_LEVELS[0], 'എന്ത് (സത്യം) {\n  ഇടത്തോട്ട്()\n}');
+    expect(cutEndless(spin.steps)).toHaveLength(8);
+    DRIVE_LEVELS.forEach((level) => {
+      expect(cutEndless(drive(level, level.solution).steps)).toBeUndefined();
+      const { steps } = drive(level, level.starter);
+      expect((cutEndless(steps) ?? []).length).toBeLessThan(80);
+    });
+  });
+
   it.each(DRIVE_LEVELS)('$id can be solved within par, and is not solved already', (level) => {
     expect(drive(level, level.solution)).toMatchObject({ outcome: 'arrived', error: undefined });
     expect(countLines(level.solution)).toBe(level.par);

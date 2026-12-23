@@ -53,9 +53,9 @@ export default function HomePage() {
               <DriverPicture className="hidden w-[150px] shrink-0 pt-6 sm:block" />
               <div className="flex flex-1 flex-wrap items-end justify-between gap-x-10 gap-y-5 py-10 sm:py-12">
                 <div>
-                  <h2 id="games-title" className="painted text-5xl sm:text-[64px]">Play four games</h2>
+                  <h2 id="games-title" className="painted text-5xl sm:text-[64px]">Play five games</h2>
                   <p className="mt-3 max-w-[44ch] text-xl leading-relaxed">
-                    Steer the bus, fix shuffled programs, guess the output and match words against the clock.
+                    Steer the bus, fix shuffled programs, guess the output, match words against the clock and mend a broken-down bus.
                   </p>
                 </div>
                 <Link href="/games" className="button button-ink h-[54px] px-6">

@@ -1,8 +1,9 @@
 {
   "/page": "app/page.js",
+  "/icon.svg/route": "app/icon.svg/route.js",
   "/games/page": "app/games/page.js",
-  "/games/words/page": "app/games/words/page.js",
   "/games/drive/page": "app/games/drive/page.js",
   "/games/order/page": "app/games/order/page.js",
-  "/games/guess/page": "app/games/guess/page.js"
+  "/games/guess/page": "app/games/guess/page.js",
+  "/games/words/page": "app/games/words/page.js"
 }

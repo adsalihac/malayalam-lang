@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
+import { RouteStrip } from '@/components/games/RouteStrip';
+import { Ticket } from '@/components/games/Ticket';
 import { GameTop } from '@/components/games/GameTop';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { GUESS_QUESTIONS, type GuessQuestion } from '@/lib/games/guess';
 import { shuffle } from '@/lib/games/shuffle';
 import { storage } from '@/lib/storage';
-import { cn } from '@/lib/utils';
 
 type Round = (GuessQuestion & { options: string[] })[];
 
@@ -42,48 +43,45 @@ export default function GuessPage() {
   return (
     <>
       <GameTop title="What will it show?">
-        {round && (
-          <div className="flex items-center gap-1.5" role="img" aria-label={`${score} right out of ${answers.length} answered`}>
-            {round.map((q, i) => (
-              <span
-                key={q.code}
-                className={cn(
-                  'h-3.5 w-3.5 rounded-full border-2',
-                  i === index && 'border-ink',
-                  answers[i] !== undefined && (answers[i] === q.answer ? 'border-leaf bg-leaf' : 'border-bus bg-bus')
-                )}
-              />
-            ))}
-          </div>
-        )}
+        {round && <p className="text-lg font-semibold tabular-nums">{score} right</p>}
       </GameTop>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+        {round && (
+          <RouteStrip
+            total={round.length}
+            at={answers.length}
+            missed={answers.map((a, i) => (a === round[i].answer ? -1 : i))}
+            celebrate={finished}
+            label={`${answers.length} of ${round.length} answered, ${score} right`}
+          />
+        )}
         {question && (
           <>
-            <pre className="overflow-x-auto rounded-lg border bg-surface p-5 font-mono text-lg leading-9 sm:p-7">
-              <HighlightedCode code={question.code} />
-            </pre>
+            {/* Always lit like a destination board, whatever the theme */}
+            <div className="dark mt-5 rounded-lg bg-[#12302a] p-1.5">
+              <pre className="overflow-x-auto rounded border-2 border-[#ffc629] p-5 font-mono text-lg leading-9 text-white sm:p-6">
+                <HighlightedCode code={question.code} />
+              </pre>
+            </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {question.options.map((option) => {
+              {question.options.map((option, i) => {
                 const isAnswer = option === question.answer;
+                const answered = picked !== undefined;
                 return (
-                  <button
+                  <Ticket
                     key={option}
-                    type="button"
-                    disabled={picked !== undefined}
+                    n={i}
+                    stub={'ABCD'.charAt(i)}
+                    disabled={answered}
                     onClick={() => setAnswers(answers.concat(option))}
-                    className={cn(
-                      'flex min-h-[56px] items-center gap-3 rounded border-2 bg-surface px-5 py-2.5 text-left font-mono text-lg font-semibold enabled:hover:border-ink',
-                      picked !== undefined && isAnswer && 'border-leaf text-leaf',
-                      picked === option && !isAnswer && 'border-bus text-bus-text',
-                      picked !== undefined && !isAnswer && picked !== option && 'opacity-50'
-                    )}
+                    state={!answered ? 'plain' : isAnswer ? 'right' : picked === option ? 'wrong' : 'faded'}
+                    className="min-h-[60px] font-mono text-lg font-semibold"
                   >
                     {option}
-                    {picked !== undefined && isAnswer && <Check className="ml-auto h-5 w-5" strokeWidth={3} aria-label="Right answer" />}
-                    {picked === option && !isAnswer && <X className="ml-auto h-5 w-5" strokeWidth={3} aria-label="Your answer" />}
-                  </button>
+                    {answered && isAnswer && <Check className="ml-auto h-6 w-6 text-leaf" strokeWidth={3} aria-label="Right answer" />}
+                    {picked === option && !isAnswer && <X className="ml-auto h-6 w-6 text-bus-text" strokeWidth={3} aria-label="Your answer" />}
+                  </Ticket>
                 );
               })}
             </div>

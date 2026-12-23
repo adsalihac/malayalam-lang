@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { GameTop } from '@/components/games/GameTop';
 import { LevelPicker } from '@/components/games/LevelPicker';
+import { RouteStrip } from '@/components/games/RouteStrip';
 import { Verdict, VERDICT_BUTTON } from '@/components/games/Verdict';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { RunButton } from '@/components/RunButton';
@@ -34,6 +35,7 @@ export default function OrderPage() {
           key={currentId}
           puzzle={ORDER_PUZZLES[index]}
           next={ORDER_PUZZLES[index + 1]}
+          doneCount={done.length}
           onComplete={complete}
           onNext={setCurrentId}
         />
@@ -45,9 +47,10 @@ export default function OrderPage() {
 function Puzzle({
   puzzle,
   next,
+  doneCount,
   onComplete,
   onNext,
-}: Readonly<{ puzzle: OrderPuzzle; next?: OrderPuzzle; onComplete: (id: string) => void; onNext: (id: string) => void }>) {
+}: Readonly<{ puzzle: OrderPuzzle; next?: OrderPuzzle; doneCount: number; onComplete: (id: string) => void; onNext: (id: string) => void }>) {
   const all = puzzle.lines.concat(puzzle.extra ?? []);
   // Lines are tracked by number, since a program can hold the same line twice.
   const [mixed] = useState(() => {
@@ -98,7 +101,15 @@ function Puzzle({
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 sm:px-6">
-      <h2 className="text-3xl font-bold">
+      <div className="max-w-3xl">
+        <RouteStrip
+          total={ORDER_PUZZLES.length}
+          at={doneCount}
+          celebrate={verdict?.good}
+          label={`${doneCount} of ${ORDER_PUZZLES.length} puzzles done`}
+        />
+      </div>
+      <h2 className="mt-7 text-3xl font-bold">
         <span lang="ml">{puzzle.ml}</span> <span className="font-normal text-soft">{puzzle.en}</span>
       </h2>
       <p className="mt-2 max-w-[60ch] text-lg leading-relaxed">{puzzle.goal}</p>
@@ -153,7 +164,7 @@ function Puzzle({
                   <button
                     type="button"
                     onClick={() => change(placed.concat(n))}
-                    className="w-full overflow-x-auto whitespace-pre rounded border bg-surface px-4 py-2.5 text-left font-mono hover:border-ink"
+                    className="w-full overflow-x-auto whitespace-pre rounded border border-l-[10px] border-l-[#ffc629] bg-surface px-4 py-3 text-left font-mono hover:border-ink"
                   >
                     <HighlightedCode code={all[n]} />
                   </button>

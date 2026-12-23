@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { KEYWORDS, type Keyword } from '@malayalamlang/core';
 import { GameTop } from '@/components/games/GameTop';
+import { RouteStrip } from '@/components/games/RouteStrip';
+import { Ticket, WindowTile } from '@/components/games/Ticket';
 import { MEANINGS } from '@/components/WordList';
 import { shuffle } from '@/lib/games/shuffle';
 import { storage } from '@/lib/storage';
-import { cn } from '@/lib/utils';
 
 const PAIRS = 6;
 
@@ -88,14 +89,6 @@ export default function WordsPage() {
     setSeconds(0);
   };
 
-  const tile = (js: string, chosen: boolean) =>
-    cn(
-      'flex min-h-[60px] w-full items-center rounded border-2 bg-surface px-3 py-2 text-left text-lg leading-tight enabled:hover:border-ink sm:px-5',
-      chosen && 'border-ink bg-sunken',
-      chosen && wrong && 'border-bus bg-bus/10',
-      matched.indexOf(js) !== -1 && 'border-leaf bg-transparent opacity-50'
-    );
-
   return (
     <>
       <GameTop title="Match the words">
@@ -104,42 +97,41 @@ export default function WordsPage() {
           {best !== undefined && <span className="font-normal text-soft"> (best {best} s)</span>}
         </p>
       </GameTop>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-        <p className="text-lg text-soft">
-          {finished ? 'All six matched.' : 'Choose a word, then what it does. The clock starts with your first tap.'}
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+        <RouteStrip total={PAIRS} at={matched.length} celebrate={finished} label={`${matched.length} of ${PAIRS} pairs matched`} />
+        <p className="mt-6 text-lg text-soft">
+          {finished ? 'All six matched.' : 'Choose a word in a bus window, then the ticket that says what it does. The clock starts with your first tap.'}
         </p>
         {round && (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5">
-            <ul className="space-y-3">
-              {round.words.map((k) => (
-                <li key={k.js}>
-                  <button
-                    type="button"
-                    disabled={wrong || matched.indexOf(k.js) !== -1}
+          // One grid, so a word and the ticket beside it are always the same height.
+          <div className="mt-5 grid auto-rows-[minmax(68px,auto)] grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-8">
+            {round.words.map((k, i) => {
+              const other = round.meanings[i];
+              const isMatched = (js: string) => matched.indexOf(js) !== -1;
+              return (
+                <Fragment key={k.js}>
+                  <WindowTile
+                    disabled={wrong || isMatched(k.js)}
                     aria-pressed={word === k.js}
                     onClick={() => pick(k.js, meaning)}
-                    className={tile(k.js, word === k.js)}
+                    state={isMatched(k.js) ? 'shut' : word === k.js ? (wrong ? 'wrong' : 'chosen') : 'plain'}
                   >
-                    <span lang="ml" className="tok-keyword font-bold">{k.ml}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <ul className="space-y-3">
-              {round.meanings.map((k) => (
-                <li key={k.js}>
-                  <button
-                    type="button"
-                    disabled={wrong || matched.indexOf(k.js) !== -1}
-                    aria-pressed={meaning === k.js}
-                    onClick={() => pick(word, k.js)}
-                    className={tile(k.js, meaning === k.js)}
+                    {k.ml}
+                  </WindowTile>
+                  <Ticket
+                    n={i}
+                    stub={i + 1}
+                    disabled={wrong || isMatched(other.js)}
+                    aria-pressed={meaning === other.js}
+                    onClick={() => pick(word, other.js)}
+                    state={isMatched(other.js) ? 'faded' : meaning === other.js ? (wrong ? 'wrong' : 'chosen') : 'plain'}
+                    className="text-lg leading-tight"
                   >
-                    {MEANINGS[k.js]}
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    {MEANINGS[other.js]}
+                  </Ticket>
+                </Fragment>
+              );
+            })}
           </div>
         )}
         <div role="status">

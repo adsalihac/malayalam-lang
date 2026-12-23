@@ -1,5 +1,5 @@
 import { find, type DriveStep, type SceneName } from '@/lib/games/drive';
-import { CELL, Landscape, MARGIN } from './Landscape';
+import { CELL, Landscape, MARGIN, OUTSIDE } from './Landscape';
 
 const middle = (n: number) => (n + 0.5) * CELL;
 const SIDES = [[0, -1], [1, 0], [-1, 0], [0, 1]];
@@ -89,7 +89,7 @@ export function DriveBoard({
         <path d="M-15-3L-3-15M-15 9L9-15M-9 15L15-9M3 15L15 3" stroke="#c8231f" strokeWidth="3" strokeLinecap="round" opacity=".8" />
       </g>
 
-      <rect className="game-night" x={-MARGIN} y={-MARGIN} width={width + MARGIN * 2} height={height + MARGIN * 2} fill="#0a1b38" opacity=".42" />
+      <rect className="game-night" x={-OUTSIDE} y={-OUTSIDE} width={width + OUTSIDE * 2} height={height + OUTSIDE * 2} fill="#0a1b38" opacity=".42" />
 
       {find(map, 'P').map(({ x, y }, i) => {
         // Wait on the verge if there is one, clear of the bus.
@@ -139,7 +139,7 @@ export function DriveBoard({
   );
 }
 
-function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
+export function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
   return (
     <>
       <path className="game-night" d="M26-10L92-30V30L26 10Z" fill="#ffe9a8" opacity=".32" />
@@ -204,7 +204,7 @@ function Crash({ x, y }: Readonly<{ x: number; y: number }>) {
   );
 }
 
-function Celebration({ x, y }: Readonly<{ x: number; y: number }>) {
+export function Celebration({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <g transform={`translate(${x} ${y})`}>
       {Array.from({ length: 26 }, (_, i) => {

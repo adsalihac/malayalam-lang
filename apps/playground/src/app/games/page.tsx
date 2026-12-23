@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DriveBoard } from '@/components/games/DriveBoard';
 import { HighlightedCode } from '@/components/HighlightedCode';
@@ -55,7 +55,7 @@ export default function GamesPage() {
         >
           <div className="space-y-2 font-mono text-[15px]">
             {['n = n - 1', 'n = 3', 'എന്ത് (n > 0) {'].map((line, i) => (
-              <p key={line} className="w-fit rounded border bg-surface px-3 py-1.5" style={{ marginLeft: [36, 0, 18][i] }}>
+              <p key={line} className="w-fit rounded border border-l-8 border-l-[#ffc629] bg-surface px-3 py-1.5" style={{ marginLeft: [36, 0, 18][i] }}>
                 <HighlightedCode code={line} />
               </p>
             ))}
@@ -67,10 +67,15 @@ export default function GamesPage() {
           text="Read a short program and choose its output."
           progress={best.guess ? `Best score ${best.guess} of ${GUESS_QUESTIONS.length}` : `${GUESS_QUESTIONS.length} questions`}
         >
-          <pre className="font-mono text-lg"><HighlightedCode code="കാണിക്കുക(17 % 5)" /></pre>
-          <div className="mt-4 flex gap-2 font-mono font-semibold">
-            {['3', '2', '3.4', '12'].map((option) => (
-              <span key={option} className="rounded border bg-surface px-3.5 py-1.5">{option}</span>
+          <div className="dark rounded bg-[#12302a] p-1">
+            <pre className="rounded-sm border-2 border-[#ffc629] px-4 py-2 font-mono text-lg text-white"><HighlightedCode code="കാണിക്കുക(17 % 5)" /></pre>
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-2 font-mono font-bold">
+            {['3', '2', '3.4', '12'].map((option, i) => (
+              <span key={option} className="flex overflow-hidden rounded border bg-surface">
+                <span className="w-3.5 border-r border-dashed border-[#12302a]/40" style={{ backgroundColor: ['#f7b6cc', '#ffd86b', '#a9d9a0', '#9fd0e6'][i] }} />
+                <span className="flex-1 py-1.5 text-center">{option}</span>
+              </span>
             ))}
           </div>
         </GameCard>
@@ -80,11 +85,16 @@ export default function GamesPage() {
           text="Pair each Malayalam keyword with what it does, against the clock."
           progress={best.words ? `Best time ${best.words} seconds` : 'Six pairs a round'}
         >
-          <div className="grid grid-cols-2 gap-2">
-            <span lang="ml" className="tok-keyword rounded border bg-surface px-3 py-2 font-bold">എങ്കിൽ</span>
-            <span className="rounded border bg-surface px-3 py-2">both are true</span>
-            <span lang="ml" className="tok-keyword rounded border bg-surface px-3 py-2 font-bold">കൂടെ</span>
-            <span className="rounded border bg-surface px-3 py-2">when this is true</span>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[['എങ്കിൽ', 'both are true', '#ffd86b'], ['കൂടെ', 'when this is true', '#f7b6cc']].map(([word, meaning, paper]) => (
+              <Fragment key={word}>
+                <span lang="ml" className="painted flex items-center justify-center rounded border-4 border-t-[10px] border-[#12302a] border-t-[#1b7143] bg-[#fff3cf] py-1.5 text-lg text-[#12302a]">{word}</span>
+                <span className="flex overflow-hidden rounded border bg-surface leading-tight">
+                  <span className="w-3.5 shrink-0 border-r border-dashed border-[#12302a]/40" style={{ backgroundColor: paper }} />
+                  <span className="self-center px-2.5 py-1.5">{meaning}</span>
+                </span>
+              </Fragment>
+            ))}
           </div>
         </GameCard>
       </div>

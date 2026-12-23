@@ -4,16 +4,18 @@ import type { SceneName } from '@/lib/games/drive';
 export const CELL = 60;
 /** Land shown around the edge of the grid, so roads never touch the frame. */
 export const MARGIN = 26;
+/** The land carries on this far past the map, for frames of another shape. */
+export const OUTSIDE = 420;
 
 type Feature = 'paddy' | 'lake' | 'tea' | 'houses' | 'blocks';
-type Prop = 'palm' | 'bush' | 'house' | 'rock' | 'building' | 'parasol' | 'flowers';
+type Prop = 'palm' | 'bush' | 'house' | 'rock' | 'building' | 'parasol' | 'flowers' | 'teaPatch';
 
 const SCENES: Record<SceneName, { ground: string; patch: string; tuft: string; features: Feature[]; props: Prop[] }> = {
   village: { ground: '#8fc46c', patch: '#9ccd78', tuft: '#6fa850', features: ['paddy', 'houses'], props: ['palm', 'house', 'palm', 'flowers', 'bush'] },
   beach: { ground: '#f0d9a0', patch: '#f6e3b4', tuft: '#d8b975', features: ['paddy'], props: ['palm', 'parasol', 'palm', 'palm', 'rock'] },
   backwater: { ground: '#86bf6d', patch: '#94ca79', tuft: '#64a04f', features: ['lake', 'paddy'], props: ['palm', 'palm', 'house', 'bush'] },
   town: { ground: '#c9cfa8', patch: '#d4d9b6', tuft: '#a9b184', features: ['blocks', 'houses'], props: ['building', 'palm', 'building', 'bush'] },
-  hills: { ground: '#6fae5c', patch: '#7dba68', tuft: '#4f8d43', features: ['tea', 'lake', 'tea'], props: ['bush', 'rock', 'flowers', 'palm'] },
+  hills: { ground: '#6fae5c', patch: '#7dba68', tuft: '#4f8d43', features: ['tea', 'lake', 'tea'], props: ['teaPatch', 'teaPatch', 'palm', 'teaPatch', 'rock', 'bush'] },
 };
 
 interface Box {
@@ -52,10 +54,14 @@ function plan(map: string[], skipLastRow: boolean): { blocks: Box[]; singles: Bo
   return { blocks, singles };
 }
 
-/** A fixed "random" number from 0 to 1, so a map looks the same every time. */
+/**
+ * A fixed "random" number from 0 to 1, so a map looks the same every time.
+ * Whole-number maths only: Math.sin can differ between the server and browsers.
+ */
 const chance = (a: number, b: number) => {
-  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return n - Math.floor(n);
+  let n = Math.imul(a + 101, 374761393) ^ Math.imul(b + 57, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) % 1000 / 1000;
 };
 
 /** Everything that never moves: land, water, buildings and trees. */
@@ -66,20 +72,31 @@ export const Landscape = memo(function Landscape({ map, scene }: Readonly<{ map:
   const { blocks, singles } = plan(map, scene === 'beach');
 
   const tufts: React.ReactNode[] = [];
-  for (let i = 0; i < map[0].length * map.length * 1.6; i++) {
-    const x = chance(i, 1) * (width + 40) - 20;
-    const y = chance(i, 2) * (height + 40) - 20;
+  const spread = { w: width + OUTSIDE * 2, h: height + OUTSIDE * 2 };
+  for (let i = 0; i < (spread.w * spread.h) / 5000; i++) {
+    const x = Math.round(chance(i, 1) * spread.w) - OUTSIDE;
+    const y = Math.round(chance(i, 2) * spread.h) - OUTSIDE;
     tufts.push(<path key={i} d={`M${x} ${y}q-1-5-4-6M${x} ${y}v-8M${x} ${y}q1-5 4-6`} />);
+  }
+
+  // Past the margin, scattered trees and homes.
+  const beyond: { x: number; y: number }[] = [];
+  for (let y = -6; y < map.length + 6; y++) {
+    for (let x = -6; x < map[0].length + 6; x++) {
+      const outside = x < -1 || y < -1 || x > map[0].length || y > map.length;
+      const inSea = scene === 'beach' && y >= map.length - 1;
+      if (outside && !inSea && chance(x, y + 50) < 0.55) beyond.push({ x, y });
+    }
   }
 
   return (
     <g>
-      <rect x={-MARGIN} y={-MARGIN} width={width + MARGIN * 2} height={height + MARGIN * 2} fill={ground} />
-      {[0, 1, 2, 3, 4, 5].map((i) => (
+      <rect x={-OUTSIDE} y={-OUTSIDE} width={spread.w} height={spread.h} fill={ground} />
+      {Array.from({ length: 16 }, (_, i) => (
         <ellipse
           key={i}
-          cx={chance(i, 5) * width}
-          cy={chance(i, 6) * height}
+          cx={chance(i, 5) * spread.w - OUTSIDE}
+          cy={chance(i, 6) * spread.h - OUTSIDE}
           rx={50 + chance(i, 7) * 60}
           ry={28 + chance(i, 8) * 30}
           fill={patch}
@@ -90,6 +107,11 @@ export const Landscape = memo(function Landscape({ map, scene }: Readonly<{ map:
       {blocks.map((box, i) => (
         <g key={`${box.x},${box.y}`} transform={`translate(${box.x * CELL + 9} ${box.y * CELL + 9})`}>
           <Sight kind={features[i % features.length]} w={box.w * CELL - 18} h={box.h * CELL - 18} seed={i} />
+        </g>
+      ))}
+      {beyond.map(({ x, y }, i) => (
+        <g key={`${x},${y}`} transform={`translate(${(x + 0.5) * CELL} ${(y + 0.5) * CELL})`}>
+          <Single kind={props[i % props.length]} seed={x * 7 + y + 90} />
         </g>
       ))}
       {singles.map(({ x, y }, i) =>
@@ -202,11 +224,11 @@ function Tea({ w, h }: Readonly<{ w: number; h: number }>) {
 
 function Sea({ y, width }: Readonly<{ y: number; width: number }>) {
   const wave = (offset: number) => {
-    let d = `M${-MARGIN - 40} ${y + offset}`;
-    for (let x = -MARGIN - 40; x < width + MARGIN + 40; x += 40) d += 'q10-7 20 0t20 0';
+    let d = `M${-OUTSIDE - 40} ${y + offset}`;
+    for (let x = -OUTSIDE - 40; x < width + OUTSIDE + 40; x += 40) d += 'q10-7 20 0t20 0';
     return d;
   };
-  const fill = `V${y + 120}H${-MARGIN - 40}Z`;
+  const fill = `V${y + OUTSIDE + CELL}H${-OUTSIDE - 40}Z`;
   return (
     <g>
       <path d={wave(-6) + fill} fill="#d9bd7c" />
@@ -227,7 +249,7 @@ function Sea({ y, width }: Readonly<{ y: number; width: number }>) {
   );
 }
 
-function Single({ kind, seed }: Readonly<{ kind: Prop; seed: number }>) {
+export function Single({ kind, seed }: Readonly<{ kind: Prop; seed: number }>) {
   const size = 0.88 + chance(seed, 3) * 0.22;
   switch (kind) {
     case 'palm':
@@ -247,6 +269,8 @@ function Single({ kind, seed }: Readonly<{ kind: Prop; seed: number }>) {
           </g>
         </g>
       );
+    case 'teaPatch':
+      return <g transform="translate(-25 -24)"><Tea w={50} h={48} /></g>;
     case 'house': {
       const roof = [['#d9653b', '#c25230', '#a8421f'], ['#c9502f', '#b04226', '#92341c']][seed % 2];
       return (

@@ -1,11 +1,11 @@
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <rect x="8" y="50" width="11" height="10" rx="3" fill="#12302a"/>
-  <rect x="45" y="50" width="11" height="10" rx="3" fill="#12302a"/>
-  <rect x="4" y="4" width="56" height="50" rx="10" fill="#c8231f"/>
-  <rect x="14" y="9" width="36" height="8" rx="2" fill="#ffc629"/>
-  <rect x="10" y="21" width="44" height="17" rx="3" fill="#12302a"/>
-  <path d="M31 21h2v17h-2z" fill="#c8231f"/>
-  <circle cx="14" cy="46" r="3.5" fill="#ffc629"/>
-  <circle cx="50" cy="46" r="3.5" fill="#ffc629"/>
-  <path d="M23 44h18M23 48h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>MalayalamLang</title>
+  <path d="M11 4h33c10 0 17 7 17 17v27q0 5-5 5H8q-5 0-5-5V12q0-8 8-8Z" fill="#c8231f"/>
+  <path d="M3 41h58v4.5H3Z" fill="#ffc629"/>
+  <!-- മ, from Anek Malayalam ExtraBold (SIL Open Font License) -->
+  <path transform="translate(14.2 7.6) scale(.92)" d="M4.5 26.21H33.08L34.91 32.95H0.63ZM18 7.39Q13.06 7.39 10.91 9.6Q8.75 11.81 8.75 17.02V32.95H0V17.02Q0 8.59 4.49 4.3Q8.97 0 18 0Q27.05 0 31.53 4.3Q36 8.59 36 17.05V32.95H27.19V17.02Q27.19 11.86 24.86 9.63Q22.53 7.39 18 7.39ZM23.1 16.15V16.58Q23.1 18.85 22.46 20.88Q21.82 22.91 20.65 24.6Q19.47 26.29 17.86 27.55L10.28 26.26Q11.4 25.04 12.29 23.47Q13.17 21.9 13.69 20.13Q14.21 18.35 14.21 16.5V16.09Q14.21 14.4 13.53 13.24Q12.85 12.08 11.1 12.08Q10.36 12.08 9.64 12.3Q8.92 12.52 8.21 13.01L9.19 8.43Q10.36 7.88 11.55 7.66Q12.74 7.45 13.75 7.45Q18.27 7.45 20.69 9.74Q23.1 12.03 23.1 16.15Z" fill="#fff"/>
+  <circle cx="18" cy="52.5" r="7.5" fill="#12302a"/>
+  <circle cx="18" cy="52.5" r="3.4" fill="none" stroke="#ffc629" stroke-width="2"/>
+  <circle cx="46" cy="52.5" r="7.5" fill="#12302a"/>
+  <circle cx="46" cy="52.5" r="3.4" fill="none" stroke="#ffc629" stroke-width="2"/>
 </svg>

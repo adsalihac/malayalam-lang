@@ -27,8 +27,10 @@ export function SiteHeader() {
     <header className="flex h-16 shrink-0 items-center gap-1 border-b bg-surface px-4 sm:px-6">
       <Link href="/" className="mr-auto flex items-center gap-2.5 rounded">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="" width={32} height={32} />
-        <span className="painted hidden text-xl xs:block">MalayalamLang</span>
+        <img src="/logo.svg" alt="" width={38} height={38} />
+        <span className="painted hidden text-[22px] xs:block">
+          Malayalam<span className="text-bus-text">Lang</span>
+        </span>
         <span className="sr-only xs:hidden">MalayalamLang</span>
       </Link>
 

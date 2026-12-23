@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { KEYWORDS } from '@malayalamlang/core';
-import { Bus } from '@/components/Bus';
+import { BusScene } from '@/components/Bus';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { ScriptDemo } from '@/components/ScriptDemo';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -18,6 +18,20 @@ const FOOTER_LINKS = [
 
 /** Write, run, learn, fix, share. */
 const BUS_WORDS = ['എഴുതാം', 'ഓടിക്കാം', 'പഠിക്കാം', 'തിരുത്താം', 'പങ്കിടാം'];
+
+/** Grid places for the ten stops: the second row runs right to left. */
+const ROUTE_COLUMNS = [
+  'sm:col-start-1 sm:row-start-1',
+  'sm:col-start-2 sm:row-start-1',
+  'sm:col-start-3 sm:row-start-1',
+  'sm:col-start-4 sm:row-start-1',
+  'sm:col-start-5 sm:row-start-1',
+  'sm:col-start-5 sm:row-start-2',
+  'sm:col-start-4 sm:row-start-2',
+  'sm:col-start-3 sm:row-start-2',
+  'sm:col-start-2 sm:row-start-2',
+  'sm:col-start-1 sm:row-start-2',
+];
 
 const PREVIEW_CODE = `ഫങ്ക്ഷൻ സ്വാഗതം(പേര്) {
   കാണിക്കുക("നമസ്കാരം", പേര്)
@@ -52,7 +66,7 @@ export default function HomePage() {
       <SiteHeader />
       <main>
         <section>
-          <div className="mx-auto max-w-6xl px-4 pb-14 pt-14 text-center sm:px-6 sm:pb-16 sm:pt-20">
+          <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-16">
             <h1 lang="ml" className="painted text-[2.75rem] !leading-[1.25] sm:text-7xl">
               മലയാളത്തിൽ കോഡ് എഴുതാം
             </h1>
@@ -69,7 +83,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <Bus words={BUS_WORDS} />
+          <BusScene words={BUS_WORDS} />
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
@@ -146,11 +160,15 @@ export default function HomePage() {
                 Board at the first stop
               </Link>
             </div>
-            <ol className="mt-12 grid gap-y-0 sm:grid-cols-5 sm:gap-y-10">
-              {LESSONS.map((lesson) => (
-                <li key={lesson.id} className="group relative pb-6 pl-9 sm:pb-0 sm:pl-0 sm:pr-4 sm:pt-9">
-                  <span className="absolute bottom-0 left-[9px] top-0 w-1.5 bg-[#c8231f] sm:bottom-auto sm:left-0 sm:right-0 sm:top-[9px] sm:h-1.5 sm:w-auto group-last:hidden" />
-                  <span className="absolute left-0 top-0 h-6 w-6 rounded-full border-[5px] border-[#c8231f] bg-white" />
+            {/* On wide screens the route runs right, turns, and comes back. */}
+            <ol className="relative mt-12 sm:grid sm:auto-rows-fr sm:grid-cols-5">
+              <li aria-hidden="true" className="absolute right-0 top-[13px] hidden h-[calc(50%+6px)] w-10 rounded-r-[40px] border-[6px] border-l-0 border-[#c8231f] sm:block" />
+              {LESSONS.map((lesson, i) => (
+                <li key={lesson.id} className={`group relative pb-6 pl-12 sm:pb-9 sm:pl-0 sm:pr-4 sm:pt-12 ${ROUTE_COLUMNS[i]}`}>
+                  <span className={`absolute bottom-0 left-[13px] top-0 w-1.5 bg-[#c8231f] group-last:hidden sm:bottom-auto sm:left-0 sm:top-[13px] sm:h-1.5 sm:w-auto sm:group-last:block ${i === 4 || i === 5 ? 'sm:right-10' : 'sm:right-0'}`} />
+                  <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#c8231f] bg-white text-sm font-extrabold">
+                    {i + 1}
+                  </span>
                   <Link href={`/learn#${lesson.id}`} className="block rounded hover:underline">
                     <span lang="ml" className="block text-xl font-bold leading-tight">{lesson.ml}</span>
                     <span>{lesson.en}</span>
@@ -162,15 +180,20 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="painted text-4xl">The whole language, on one board</h2>
-          <div className="mt-8 columns-1 gap-14 md:columns-2">
-            {KEYWORDS.map((k) => (
-              <div key={k.js} className="grid break-inside-avoid grid-cols-[1.3fr_1fr] items-baseline gap-x-3 border-b py-2.5 sm:grid-cols-[1.3fr_1fr_1.3fr]">
-                <span lang="ml" className="text-xl font-bold">{k.ml}</span>
-                <span className="font-mono">{k.manglish}</span>
-                <span className="col-span-2 text-soft sm:col-span-1">{MEANINGS[k.js]}</span>
+          {/* A painted route board, like the one in a bus stand */}
+          <div className="rounded-lg bg-[#12302a] p-1.5 text-white">
+            <div className="rounded border-2 border-[#ffc629] px-5 py-8 sm:px-10 sm:py-10">
+              <h2 className="painted text-4xl">The whole language, on one board</h2>
+              <div className="mt-6 columns-1 gap-14 md:columns-2">
+                {KEYWORDS.map((k) => (
+                  <div key={k.js} className="grid break-inside-avoid grid-cols-[1.3fr_1fr] items-baseline gap-x-3 border-b border-white/15 py-2.5 sm:grid-cols-[1.3fr_1fr_1.3fr]">
+                    <span lang="ml" className="text-xl font-bold text-[#ffc629]">{k.ml}</span>
+                    <span className="font-mono">{k.manglish}</span>
+                    <span className="col-span-2 text-white/75 sm:col-span-1">{MEANINGS[k.js]}</span>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
@@ -204,7 +227,14 @@ export default function HomePage() {
 
       <footer className="bg-road text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-8 sm:px-6">
-          <p className="mr-auto">MalayalamLang is free and open source.</p>
+          <div className="mr-auto flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={44} height={44} />
+            <p>
+              <span className="painted block text-xl">MalayalamLang</span>
+              Free and open source
+            </p>
+          </div>
           {FOOTER_LINKS.map((link) => (
             <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="rounded py-1 underline-offset-4 outline-white hover:underline">
               {link.label}

@@ -20,10 +20,12 @@ const description =
   'A programming language with Malayalam and Manglish keywords. Learn it in ten short lessons and run your programs in the browser.';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://malayalam-lang-playground.vercel.app'),
   title: { default: title, template: '%s · MalayalamLang' },
   description,
   keywords: ['malayalam', 'manglish', 'programming', 'language', 'playground', 'compiler'],
   openGraph: { title, description, type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

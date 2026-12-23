@@ -84,15 +84,20 @@ export default function LearnPage() {
                       isCurrent ? 'font-bold' : 'text-soft hover:text-ink'
                     )}
                   >
-                    <span
-                      className={cn(
-                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 bg-surface text-sm font-bold',
-                        isDone && 'border-leaf bg-leaf text-surface',
-                        isCurrent && 'border-bus bg-bus text-white'
-                      )}
-                    >
-                      {isDone ? <Check className="h-4 w-4" strokeWidth={3} aria-label="Done" /> : i + 1}
-                    </span>
+                    {isCurrent ? (
+                      // The bus waits at the stop you are on.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src="/logo.svg" alt="" className="-mx-1 -my-1 h-9 w-9 shrink-0" />
+                    ) : (
+                      <span
+                        className={cn(
+                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 bg-surface text-sm font-bold',
+                          isDone && 'border-leaf bg-leaf text-surface'
+                        )}
+                      >
+                        {isDone ? <Check className="h-4 w-4" strokeWidth={3} aria-label="Done" /> : i + 1}
+                      </span>
+                    )}
                     <span className="leading-tight">
                       <span lang="ml" className="block">{lesson.ml}</span>
                       <span className="hidden text-sm font-normal text-soft lg:block">{lesson.en}</span>

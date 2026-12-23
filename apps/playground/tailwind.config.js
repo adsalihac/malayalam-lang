@@ -16,6 +16,7 @@ const config = {
         sun: color('sun'),
         leaf: color('leaf'),
         road: color('road'),
+        trim: color('trim'),
       },
       borderRadius: { DEFAULT: '6px', lg: '10px' },
       fontFamily: {

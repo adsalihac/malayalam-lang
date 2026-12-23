@@ -19,6 +19,13 @@
     --road: 168 30% 18%;
     /* Bus parts that stand out against the sky: roof rack, mirror, bumper. */
     --trim: 168 45% 13%;
+    /* The painted scene behind the bus */
+    --sky: 188 52% 87%;
+    --hill-far: 148 34% 68%;
+    --hill-near: 98 42% 58%;
+    --palm: 137 46% 34%;
+    --palm-light: 131 42% 43%;
+    --trunk: 29 42% 36%;
   }
 
   .dark {
@@ -34,6 +41,12 @@
     --leaf: 146 52% 58%;
     --road: 168 24% 16%;
     --trim: 158 14% 62%;
+    --sky: 200 52% 12%;
+    --hill-far: 180 38% 18%;
+    --hill-near: 162 38% 22%;
+    --palm: 155 40% 27%;
+    --palm-light: 152 36% 33%;
+    --trunk: 28 20% 26%;
   }
 
   .amoled {
@@ -49,6 +62,12 @@
     --leaf: 146 52% 58%;
     --road: 164 20% 14%;
     --trim: 158 14% 62%;
+    --sky: 0 0% 0%;
+    --hill-far: 180 30% 10%;
+    --hill-near: 162 30% 14%;
+    --palm: 155 40% 27%;
+    --palm-light: 152 36% 33%;
+    --trunk: 28 20% 26%;
   }
 
   * {
@@ -147,6 +166,28 @@
   from {
     transform: rotate(-1080deg);
   }
+}
+
+/* The sky on the home page */
+.cloud {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.stars,
+.dark .cloud,
+.amoled .cloud {
+  display: none;
+}
+.dark .stars,
+.amoled .stars {
+  display: block;
+  background-image: radial-gradient(#fff 1.2px, transparent 1.6px), radial-gradient(#fff 0.9px, transparent 1.3px),
+    radial-gradient(#ffe9a8 1.5px, transparent 1.9px);
+  background-size: 210px 170px, 130px 190px, 340px 260px;
+  background-position: 20px 30px, 70px 110px, 160px 60px;
+  opacity: 0.55;
+}
+@keyframes drift {
+  to { transform: translateX(34px); }
 }
 
 /* The games */

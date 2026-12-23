@@ -1,23 +1,23 @@
 'use client';
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { DriveBoard } from '@/components/games/DriveBoard';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { useProgress } from '@/hooks/useProgress';
-import { DRIVE_LEVELS, type DriveStep } from '@/lib/games/drive';
-import { GUESS_QUESTIONS } from '@/lib/games/guess';
+import { DRIVE_LEVELS, showcaseLevel, type DriveStep } from '@/lib/games/drive';
+import { GUESS_QUESTIONS, GUESS_ROUNDS } from '@/lib/games/guess';
 import { ORDER_PUZZLES } from '@/lib/games/order';
-import { storage } from '@/lib/storage';
+import { WORD_ROUNDS } from '@/lib/games/words';
 
-const SHOWN = DRIVE_LEVELS[4];
+const SHOWN = showcaseLevel();
 const PARKED: DriveStep = { x: 5, y: 0, turn: 0, riders: ['3,0'] };
 
 export default function GamesPage() {
   const [drives] = useProgress('drive');
   const [orders] = useProgress('order');
-  const [best, setBest] = useState<{ guess?: string | null; words?: string | null }>({});
-  useEffect(() => setBest({ guess: storage.get('guess-best'), words: storage.get('words-best') }), []);
+  const [guesses] = useProgress('guess');
+  const [words] = useProgress('words');
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
@@ -65,7 +65,7 @@ export default function GamesPage() {
           href="/games/guess"
           title="What will it show?"
           text="Read a short program and choose its output."
-          progress={best.guess ? `Best score ${best.guess} of ${GUESS_QUESTIONS.length}` : `${GUESS_QUESTIONS.length} questions`}
+          progress={guesses.length ? `${guesses.length} of ${GUESS_ROUNDS.length} rounds done` : `${GUESS_QUESTIONS.length} questions in ${GUESS_ROUNDS.length} rounds`}
         >
           <div className="dark rounded bg-[#12302a] p-1">
             <pre className="rounded-sm border-2 border-[#ffc629] px-4 py-2 font-mono text-lg text-white"><HighlightedCode code="കാണിക്കുക(17 % 5)" /></pre>
@@ -82,8 +82,8 @@ export default function GamesPage() {
         <GameCard
           href="/games/words"
           title="Match the words"
-          text="Pair each Malayalam keyword with what it does, against the clock."
-          progress={best.words ? `Best time ${best.words} seconds` : 'Six pairs a round'}
+          text="Pair Malayalam keywords with their meaning, Manglish and JavaScript, against the clock."
+          progress={`${words.length} of ${WORD_ROUNDS.length} rounds done`}
         >
           <div className="grid grid-cols-2 gap-2.5">
             {[['എങ്കിൽ', 'both are true', '#ffd86b'], ['കൂടെ', 'when this is true', '#f7b6cc']].map(([word, meaning, paper]) => (

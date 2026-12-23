@@ -170,7 +170,7 @@ export function BusFromAbove({ moving }: Readonly<{ moving: boolean }>) {
   );
 }
 
-function Passenger({ look }: Readonly<{ look: number }>) {
+export function Passenger({ look }: Readonly<{ look: number }>) {
   const [dark, light] = UMBRELLAS[look % UMBRELLAS.length];
   return (
     <g transform="translate(0 6)">

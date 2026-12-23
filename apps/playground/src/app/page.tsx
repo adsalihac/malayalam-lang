@@ -1,12 +1,18 @@
 import Link from 'next/link';
 import { KEYWORDS } from '@malayalamlang/core';
 import { BusScene } from '@/components/Bus';
-import { DriveBoard } from '@/components/games/DriveBoard';
-import { HighlightedCode } from '@/components/HighlightedCode';
-import { ScriptDemo } from '@/components/ScriptDemo';
+import { BusFromAbove } from '@/components/games/DriveBoard';
+import { BusStop } from '@/components/home/BusStop';
+import { Command } from '@/components/home/Command';
+import { DriveDemo } from '@/components/home/DriveDemo';
+import { MistakeDemo } from '@/components/home/MistakeDemo';
+import { ProgramViews } from '@/components/home/ProgramViews';
+import { Sky } from '@/components/home/Scenery';
 import { SiteHeader } from '@/components/SiteHeader';
 import { MEANINGS } from '@/components/WordList';
 import { DRIVE_LEVELS } from '@/lib/games/drive';
+import { GUESS_QUESTIONS } from '@/lib/games/guess';
+import { ORDER_PUZZLES } from '@/lib/games/order';
 import { LESSONS } from '@/lib/lessons';
 
 const REPO = 'https://github.com/adsalihac/malayalam-lang';
@@ -35,13 +41,12 @@ const ROUTE_COLUMNS = [
   'sm:col-start-1 sm:row-start-2',
 ];
 
-const PREVIEW_CODE = `ഫങ്ക്ഷൻ സ്വാഗതം(പേര്) {
-  കാണിക്കുക("നമസ്കാരം", പേര്)
-}
-
-സ്വാഗതം("മീര")
-സ്വാഗതം("അർജുൻ")`;
-const PREVIEW_OUTPUT = ['നമസ്കാരം മീര', 'നമസ്കാരം അർജുൻ'];
+const GAMES = [
+  { href: '/games/drive', title: 'Drive the bus', text: `${DRIVE_LEVELS.length} roads to steer through`, paper: '#ffd86b' },
+  { href: '/games/order', title: 'Put the lines in order', text: `${ORDER_PUZZLES.length} shuffled programs`, paper: '#f7b6cc' },
+  { href: '/games/guess', title: 'What will it show?', text: `${GUESS_QUESTIONS.length} programs to read`, paper: '#a9d9a0' },
+  { href: '/games/words', title: 'Match the words', text: 'Keywords against the clock', paper: '#9fd0e6' },
+];
 
 const QUESTIONS = [
   {
@@ -67,12 +72,13 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <section>
+        <section className="relative isolate bg-sky">
+          <Sky />
           <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-16">
             <h1 lang="ml" className="painted text-[2.75rem] !leading-[1.25] sm:text-7xl">
               മലയാളത്തിൽ കോഡ് എഴുതാം
             </h1>
-            <p className="mx-auto mt-5 max-w-[54ch] text-balance text-xl leading-relaxed text-soft">
+            <p className="mx-auto mt-5 max-w-[54ch] text-balance text-xl leading-relaxed">
               MalayalamLang is a small programming language with Malayalam keywords. Learn to
               program in the language you think in, right in your browser.
             </p>
@@ -88,71 +94,52 @@ export default function HomePage() {
           <BusScene words={BUS_WORDS} />
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <h2 className="painted text-4xl">Write it on one side, see it on the other</h2>
-              <p className="mt-3 max-w-[56ch] text-lg leading-relaxed text-soft">
-                The playground has its own page with room to work. It saves as you type, and one link
-                shares your whole program.
-              </p>
-            </div>
-            <Link href="/play" className="button button-plain h-12 px-6 text-lg">
-              Try it yourself
-            </Link>
-          </div>
-          <div className="mt-8 grid overflow-hidden rounded-lg border bg-surface md:grid-cols-[3fr_2fr]">
-            <pre className="overflow-x-auto p-5 font-mono text-base leading-8 sm:p-7 sm:text-lg sm:leading-9">
-              <HighlightedCode code={PREVIEW_CODE} />
-            </pre>
-            <div className="border-t bg-sunken p-5 sm:p-7 md:border-l md:border-t-0">
-              <p className="font-bold">Output</p>
-              <p lang="ml" className="mt-2 text-xl leading-9">
-                {PREVIEW_OUTPUT.map((line) => (
-                  <span key={line} className="block">{line}</span>
-                ))}
-              </p>
-            </div>
+        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+          <h2 className="painted max-w-[18ch] text-4xl sm:text-5xl">One program, three ways to read it</h2>
+          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-soft">
+            Write with Malayalam keywords, or with their Manglish spellings if you have no Malayalam
+            keyboard. Either way it becomes JavaScript, and prints the same tickets.
+          </p>
+          <div className="mt-9">
+            <ProgramViews />
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-20 sm:px-6 lg:grid-cols-[3fr_2fr] lg:gap-14">
-          <div className="rounded-lg border bg-surface p-5 sm:p-7">
-            <pre className="overflow-x-auto font-mono text-base leading-8 sm:text-lg">
-              <span className="underline decoration-bus decoration-wavy underline-offset-4">കാണികുക</span>
-              (<span className="tok-string">&quot;ഹലോ&quot;</span>)
-            </pre>
-            <div className="mt-5 rounded-lg border border-bus bg-bus/[0.07] p-4">
-              <p lang="ml" className="text-lg font-semibold">‘കാണികുക’ എന്നൊരു പേര് ഇല്ല.</p>
-              <p className="mt-1 text-soft">Nothing is named ‘കാണികുക’ yet.</p>
-              <p className="mt-3 font-semibold text-bus-text">Change to കാണിക്കുക</p>
+        <section className="bg-[#12302a] text-white">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+            <h2 className="painted text-4xl sm:text-5xl">Learn by playing</h2>
+            <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-white/80">
+              This program is driving that bus. Write your own, pick everyone up, and get them to the
+              last stop.
+            </p>
+            <div className="mt-9">
+              <DriveDemo />
             </div>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {GAMES.map((game) => (
+                <li key={game.href}>
+                  <Link
+                    href={game.href}
+                    className="flex h-full min-h-[92px] overflow-hidden rounded text-[#12302a] outline-white transition-transform hover:-translate-y-1"
+                    style={{ backgroundColor: game.paper }}
+                  >
+                    <span className="w-6 shrink-0 border-r-2 border-dashed border-[#12302a]/40" />
+                    <span className="self-center px-4 py-4">
+                      <span className="painted block text-xl">{game.title}</span>
+                      <span className="mt-1 block">{game.text}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="order-first lg:order-none">
-            <h2 className="painted text-4xl">Mistakes explained in Malayalam</h2>
-            <p className="mt-4 max-w-[50ch] text-lg leading-relaxed text-soft">
-              You are told what went wrong, where it is, and how to fix it, in Malayalam and
-              English. A misspelt word is one click to put right.
-            </p>
-          </div>
-        </section>
-
-        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-14">
-          <div>
-            <h2 className="painted text-4xl">No Malayalam keyboard? Use Manglish.</h2>
-            <p className="mt-4 max-w-[50ch] text-lg leading-relaxed text-soft">
-              Every keyword has two spellings that mean exactly the same thing. Switch a whole
-              program between them at any time; your names and text stay as you wrote them.
-            </p>
-          </div>
-          <ScriptDemo />
         </section>
 
         <section className="bg-[#ffc629] text-[#12302a]">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <h2 className="painted text-4xl">Ten stops from hello to FizzBuzz</h2>
+                <h2 className="painted text-4xl sm:text-5xl">Ten stops from hello to FizzBuzz</h2>
                 <p className="mt-3 max-w-[52ch] text-lg leading-relaxed">
                   Each stop teaches one idea and ends with a small program to fix. Your progress is
                   kept in this browser, so there is no account to make.
@@ -165,6 +152,9 @@ export default function HomePage() {
             {/* On wide screens the route runs right, turns, and comes back. */}
             <ol className="relative mt-12 sm:grid sm:auto-rows-fr sm:grid-cols-5">
               <li aria-hidden="true" className="absolute right-0 top-[13px] hidden h-[calc(50%+6px)] w-10 rounded-r-[40px] border-[6px] border-l-0 border-[#c8231f] sm:block" />
+              <li aria-hidden="true" className="absolute left-[8%] top-[-4px] z-10 hidden sm:block">
+                <svg viewBox="-34 -20 68 40" className="h-10"><BusFromAbove moving={false} /></svg>
+              </li>
               {LESSONS.map((lesson, i) => (
                 <li key={lesson.id} className={`group relative pb-6 pl-12 sm:pb-9 sm:pl-0 sm:pr-4 sm:pt-12 ${ROUTE_COLUMNS[i]}`}>
                   <span className={`absolute bottom-0 left-[13px] top-0 w-1.5 bg-[#c8231f] group-last:hidden sm:bottom-auto sm:left-0 sm:top-[13px] sm:h-1.5 sm:w-auto sm:group-last:block ${i === 4 || i === 5 ? 'sm:right-10' : 'sm:right-0'}`} />
@@ -181,30 +171,22 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-14">
+        <section className="mx-auto grid max-w-6xl items-center gap-9 px-4 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
           <div>
-            <h2 className="painted text-4xl">Learn by playing</h2>
-            <p className="mt-4 max-w-[50ch] text-lg leading-relaxed text-soft">
-              Write a program that drives a bus to its last stop. Then rebuild shuffled code, guess
-              what a program shows, and race the clock to match keywords.
+            <h2 className="painted text-4xl sm:text-5xl">Mistakes explained in Malayalam</h2>
+            <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-soft">
+              You are told what went wrong, where it is, and how to fix it, in Malayalam and
+              English. Try it: this word is missing a letter.
             </p>
-            <Link href="/games" className="button button-bus mt-7 h-12 px-6 text-lg">
-              Play the games
-            </Link>
           </div>
-          <DriveBoard
-            map={DRIVE_LEVELS[4].map}
-            scene={DRIVE_LEVELS[4].scene}
-            step={{ x: 4, y: 0, turn: 0, riders: ['3,0'] }}
-            className="w-full rounded-lg"
-          />
+          <MistakeDemo />
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           {/* A painted route board, like the one in a bus stand */}
           <div className="rounded-lg bg-[#12302a] p-1.5 text-white">
             <div className="rounded border-2 border-[#ffc629] px-5 py-8 sm:px-10 sm:py-10">
-              <h2 className="painted text-4xl">The whole language, on one board</h2>
+              <h2 className="painted text-4xl sm:text-5xl">The whole language, on one board</h2>
               <div className="mt-6 columns-1 gap-14 md:columns-2">
                 {KEYWORDS.map((k) => (
                   <div key={k.js} className="grid break-inside-avoid grid-cols-[1.3fr_1fr] items-baseline gap-x-3 border-b border-white/15 py-2.5 sm:grid-cols-[1.3fr_1fr_1.3fr]">
@@ -219,7 +201,7 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-20 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-14">
-          <h2 className="painted text-4xl">Before you board</h2>
+          <h2 className="painted text-4xl sm:text-5xl">Before you board</h2>
           <dl className="divide-y border-y">
             {QUESTIONS.map(({ q, a }) => (
               <div key={q} className="py-5">
@@ -243,6 +225,17 @@ export default function HomePage() {
               command="code --install-extension MalayalamLang.malayalam-language"
             />
           </div>
+        </section>
+
+        <section className="relative isolate bg-sky pt-16 text-center sm:pt-20">
+          <Sky />
+          <h2 lang="ml" className="painted px-4 text-5xl !leading-tight sm:text-6xl">കയറിക്കോളൂ!</h2>
+          <p className="mt-3 px-4 text-xl">Hop on. The first stop takes about a minute.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3 px-4">
+            <Link href="/learn" className="button button-bus h-12 px-6 text-lg">Start learning</Link>
+            <Link href="/games" className="button button-plain h-12 px-6 text-lg">Play a game</Link>
+          </div>
+          <BusStop />
         </section>
       </main>
 
@@ -272,7 +265,7 @@ function Install({ title, text, command }: Readonly<{ title: string; text: strin
     <div className="min-w-0">
       <h2 className="text-2xl font-bold">{title}</h2>
       <p className="mt-1 text-lg text-soft">{text}</p>
-      <pre className="mt-4 overflow-x-auto rounded-lg bg-sunken p-4 font-mono text-[15px] leading-7">{command}</pre>
+      <Command text={command} />
     </div>
   );
 }

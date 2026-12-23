@@ -4,35 +4,70 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
 import { RouteStrip } from '@/components/games/RouteStrip';
+import { RoundTabs } from '@/components/games/RoundTabs';
 import { Ticket } from '@/components/games/Ticket';
 import { GameTop } from '@/components/games/GameTop';
 import { HighlightedCode } from '@/components/HighlightedCode';
-import { GUESS_QUESTIONS, type GuessQuestion } from '@/lib/games/guess';
+import { useProgress } from '@/hooks/useProgress';
+import { GUESS_ROUNDS, type GuessQuestion, type GuessRound } from '@/lib/games/guess';
 import { shuffle } from '@/lib/games/shuffle';
-import { storage } from '@/lib/storage';
 
-type Round = (GuessQuestion & { options: string[] })[];
+type Shuffled = (GuessQuestion & { options: string[] })[];
 
-const newRound = (): Round =>
-  shuffle(GUESS_QUESTIONS).map((q) => ({ ...q, options: shuffle([q.answer, ...q.wrong]) }));
+const mix = (questions: GuessQuestion[]): Shuffled =>
+  shuffle(questions).map((q) => ({ ...q, options: shuffle([q.answer, ...q.wrong]) }));
 
 export default function GuessPage() {
-  const [round, setRound] = useState<Round>();
+  const [done, complete] = useProgress('guess');
+  const [currentId, setCurrentId] = useState(GUESS_ROUNDS[0].id);
+  const index = GUESS_ROUNDS.findIndex((r) => r.id === currentId);
+
+  return (
+    <>
+      <GameTop title="What will it show?">
+        <RoundTabs rounds={GUESS_ROUNDS} current={currentId} done={done} onPick={setCurrentId} />
+      </GameTop>
+      <Questions
+        key={currentId}
+        id={currentId}
+        questions={GUESS_ROUNDS[index].questions}
+        next={GUESS_ROUNDS[index + 1]}
+        onComplete={complete}
+        onNext={setCurrentId}
+      />
+    </>
+  );
+}
+
+function Questions({
+  id,
+  questions,
+  next,
+  onComplete,
+  onNext,
+}: Readonly<{
+  id: string;
+  questions: GuessQuestion[];
+  next?: GuessRound;
+  onComplete: (id: string) => void;
+  onNext: (id: string) => void;
+}>) {
+  const [round, setRound] = useState<Shuffled>();
   const [answers, setAnswers] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
 
   // Shuffled in the browser only, so the page and the server agree at first.
-  useEffect(() => setRound(newRound()), []);
+  useEffect(() => setRound(mix(questions)), [questions]);
 
   const score = round ? answers.filter((a, i) => a === round[i].answer).length : 0;
   const finished = round !== undefined && index === round.length;
 
   useEffect(() => {
-    if (finished && score > Number(storage.get('guess-best') ?? 0)) storage.set('guess-best', String(score));
-  }, [finished, score]);
+    if (finished) onComplete(id);
+  }, [finished, id, onComplete]);
 
   const again = () => {
-    setRound(newRound());
+    setRound(mix(questions));
     setAnswers([]);
     setIndex(0);
   };
@@ -41,18 +76,13 @@ export default function GuessPage() {
   const picked = answers[index];
 
   return (
-    <>
-      <GameTop title="What will it show?">
-        {round && <p className="text-lg font-semibold tabular-nums">{score} right</p>}
-      </GameTop>
-
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {round && (
           <RouteStrip
             total={round.length}
             at={answers.length}
             missed={answers.map((a, i) => (a === round[i].answer ? -1 : i))}
-            celebrate={finished}
+            celebrate={finished && score * 2 >= round.length}
             label={`${answers.length} of ${round.length} answered, ${score} right`}
           />
         )}
@@ -107,17 +137,20 @@ export default function GuessPage() {
             <p className="mt-4 text-xl text-soft">
               {score === round.length
                 ? 'Every one right. You read code like a timetable.'
-                : 'Another round comes in a different order. The lessons cover every idea here.'}
+                : 'Play it again and the questions come in a different order.'}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button type="button" className="button button-bus h-12 px-6 text-lg" onClick={again}>Play again</button>
-              <Link href={score === round.length ? '/games' : '/learn'} className="button button-plain h-12 px-6 text-lg">
-                {score === round.length ? 'More games' : 'Go to the lessons'}
-              </Link>
+              {next ? (
+                <button type="button" className="button button-bus h-12 px-6 text-lg" onClick={() => onNext(next.id)}>
+                  Next round: {next.en}
+                </button>
+              ) : (
+                <Link href="/games" className="button button-bus h-12 px-6 text-lg">More games</Link>
+              )}
+              <button type="button" className="button button-plain h-12 px-6 text-lg" onClick={again}>Play again</button>
             </div>
           </div>
         )}
       </main>
-    </>
   );
 }

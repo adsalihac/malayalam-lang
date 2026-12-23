@@ -156,6 +156,9 @@ export function judge(level: DriveLevel, steps: DriveStep[]): DriveOutcome {
   return last.riders.length === find(level.map, 'P').length ? 'arrived' : 'missed-riders';
 }
 
+/** The road shown on the home and games pages. */
+export const showcaseLevel = (): DriveLevel => DRIVE_LEVELS.find((l) => l.id === 'look') ?? DRIVE_LEVELS[0];
+
 export function countLines(code: string): number {
   return code.split('\n').filter((line) => /[^\s{}()]/.test(line.replace(/\/\/.*/, ''))).length;
 }
@@ -186,6 +189,18 @@ export const DRIVE_LEVELS: DriveLevel[] = [
     commands: ['forward', 'left', 'right'],
   },
   {
+    id: 'climb',
+    scene: 'hills',
+    ml: 'കയറ്റം',
+    en: 'Up the hill',
+    task: 'Left first, then right. Turn with ഇടത്തോട്ട്() to climb, and straighten up at the top.',
+    map: ['..#PE', '..#..', 'S##..'],
+    starter: 'മുന്നോട്ട്()\nമുന്നോട്ട്()\nഇടത്തോട്ട്()\n',
+    solution: 'മുന്നോട്ട്()\nമുന്നോട്ട്()\nഇടത്തോട്ട്()\nമുന്നോട്ട്()\nമുന്നോട്ട്()\nവലത്തോട്ട്()\nമുന്നോട്ട്()\nമുന്നോട്ട്()\n',
+    par: 8,
+    commands: ['forward', 'left', 'right'],
+  },
+  {
     id: 'repeat',
     scene: 'beach',
     ml: 'നീണ്ട വഴി',
@@ -198,6 +213,18 @@ export const DRIVE_LEVELS: DriveLevel[] = [
     commands: ['forward'],
   },
   {
+    id: 'back',
+    scene: 'beach',
+    ml: 'മറന്നുപോയ ആൾ',
+    en: 'Someone left behind',
+    task: 'A passenger is waiting behind the bus. Two turns the same way face it backwards.',
+    map: ['......', 'P#S##E', '......'],
+    starter: 'വലത്തോട്ട്()\nവലത്തോട്ട്()\nഎതിരായ (i = 1; i <= 2; i++) {\n  മുന്നോട്ട്()\n}\n',
+    solution: 'വലത്തോട്ട്()\nവലത്തോട്ട്()\nഎതിരായ (i = 1; i <= 2; i++) {\n  മുന്നോട്ട്()\n}\nവലത്തോട്ട്()\nവലത്തോട്ട്()\nഎതിരായ (i = 1; i <= 5; i++) {\n  മുന്നോട്ട്()\n}\n',
+    par: 8,
+    commands: ['forward', 'left', 'right'],
+  },
+  {
     id: 'stairs',
     scene: 'village',
     ml: 'പടികൾ',
@@ -207,6 +234,30 @@ export const DRIVE_LEVELS: DriveLevel[] = [
     starter: 'മുന്നോട്ട്()\nവലത്തോട്ട്()\nമുന്നോട്ട്()\n',
     solution: 'എതിരായ (i = 1; i <= 5; i++) {\n  മുന്നോട്ട്()\n  വലത്തോട്ട്()\n  മുന്നോട്ട്()\n  ഇടത്തോട്ട്()\n}\n',
     par: 5,
+    commands: ['forward', 'left', 'right'],
+  },
+  {
+    id: 'square',
+    scene: 'town',
+    ml: 'ഒരു ചുറ്റ്',
+    en: 'Round the block',
+    task: 'Three sides, all the same length. Put a loop inside a loop: one for the sides, one for the squares.',
+    map: ['S##P', '...#', '...#', 'E#P#'],
+    starter: 'എതിരായ (n = 1; n <= 3; n++) {\n  മുന്നോട്ട്()\n  വലത്തോട്ട്()\n}\n',
+    solution: 'എതിരായ (n = 1; n <= 3; n++) {\n  എതിരായ (i = 1; i <= 3; i++) {\n    മുന്നോട്ട്()\n  }\n  വലത്തോട്ട്()\n}\n',
+    par: 4,
+    commands: ['forward', 'left', 'right'],
+  },
+  {
+    id: 'grow',
+    scene: 'village',
+    ml: 'വളരുന്ന വഴി',
+    en: 'Longer each time',
+    task: 'The sides are 1, 2, 3, 4 and 5 squares long. Let the inner loop count up to n.',
+    map: ['###P#E', '#.....', '#.S#..', '#..#..', '##P#..'],
+    starter: 'എതിരായ (n = 1; n <= 5; n++) {\n  എതിരായ (i = 1; i <= 2; i++) {\n    മുന്നോട്ട്()\n  }\n  വലത്തോട്ട്()\n}\n',
+    solution: 'എതിരായ (n = 1; n <= 5; n++) {\n  എതിരായ (i = 1; i <= n; i++) {\n    മുന്നോട്ട്()\n  }\n  വലത്തോട്ട്()\n}\n',
+    par: 4,
     commands: ['forward', 'left', 'right'],
   },
   {
@@ -234,6 +285,18 @@ export const DRIVE_LEVELS: DriveLevel[] = [
     commands: ['forward', 'left', 'right', 'clear'],
   },
   {
+    id: 'list',
+    scene: 'backwater',
+    ml: 'യാത്രാ പട്ടിക',
+    en: 'The trip sheet',
+    task: 'The driver has a list of distances, with a right turn after each. The list is wrong: fix it to match the road.',
+    map: ['S#P##', '....#', '..E.#', '..P##'],
+    starter: 'ദൂരം = [4, 4, 4]\nഎതിരായ (n = 0; n < length(ദൂരം); n++) {\n  എതിരായ (i = 1; i <= ദൂരം[n]; i++) {\n    മുന്നോട്ട്()\n  }\n  വലത്തോട്ട്()\n}\n',
+    solution: 'ദൂരം = [4, 3, 2, 1]\nഎതിരായ (n = 0; n < length(ദൂരം); n++) {\n  എതിരായ (i = 1; i <= ദൂരം[n]; i++) {\n    മുന്നോട്ട്()\n  }\n  വലത്തോട്ട്()\n}\n',
+    par: 5,
+    commands: ['forward', 'left', 'right'],
+  },
+  {
     id: 'spiral',
     scene: 'hills',
     ml: 'ചുരം',
@@ -242,6 +305,30 @@ export const DRIVE_LEVELS: DriveLevel[] = [
     map: ['S##P###', '......#', '##P##.#', '#...#.#', '#.E##.#', '#.....#', '###P###'],
     starter: 'എന്ത് (അല്ല എത്തിയോ()) {\n  മുന്നോട്ട്()\n}\n',
     solution: 'എന്ത് (അല്ല എത്തിയോ()) {\n  എങ്കിൽ (വഴിയുണ്ടോ()) {\n    മുന്നോട്ട്()\n  } അല്ലെങ്കിൽ {\n    വലത്തോട്ട്()\n  }\n}\n',
+    par: 5,
+    commands: ['forward', 'left', 'right', 'clear', 'arrived'],
+  },
+  {
+    id: 'choice',
+    scene: 'town',
+    ml: 'ഇടത്തോ വലത്തോ?',
+    en: 'Left or right?',
+    task: 'This road bends both ways. When it ends, turn right and look. If that is wrong, turn left twice.',
+    map: ['S##....', '..#..#E', '..#..P.', '..P###.'],
+    starter: 'എന്ത് (അല്ല എത്തിയോ()) {\n  എങ്കിൽ (വഴിയുണ്ടോ()) {\n    മുന്നോട്ട്()\n  } അല്ലെങ്കിൽ {\n    വലത്തോട്ട്()\n  }\n}\n',
+    solution: 'എന്ത് (അല്ല എത്തിയോ()) {\n  എങ്കിൽ (വഴിയുണ്ടോ()) {\n    മുന്നോട്ട്()\n  } അല്ലെങ്കിൽ {\n    വലത്തോട്ട്()\n    എങ്കിൽ (അല്ല വഴിയുണ്ടോ()) {\n      ഇടത്തോട്ട്()\n      ഇടത്തോട്ട്()\n    }\n  }\n}\n',
+    par: 8,
+    commands: ['forward', 'left', 'right', 'clear', 'arrived'],
+  },
+  {
+    id: 'maze',
+    scene: 'hills',
+    ml: 'വഴിതെറ്റിയോ?',
+    en: 'Side roads',
+    task: 'People wait down dead ends. Keep to the right: at every square turn right, then turn left until there is road.',
+    map: ['S######', '..#...#', '..P.P.#', '....#.#', 'E######'],
+    starter: 'എന്ത് (അല്ല എത്തിയോ()) {\n  എന്ത് (അല്ല വഴിയുണ്ടോ()) {\n    ഇടത്തോട്ട്()\n  }\n  മുന്നോട്ട്()\n}\n',
+    solution: 'എന്ത് (അല്ല എത്തിയോ()) {\n  വലത്തോട്ട്()\n  എന്ത് (അല്ല വഴിയുണ്ടോ()) {\n    ഇടത്തോട്ട്()\n  }\n  മുന്നോട്ട്()\n}\n',
     par: 5,
     commands: ['forward', 'left', 'right', 'clear', 'arrived'],
   },

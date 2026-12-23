@@ -1,3 +1,4 @@
+import { Scenery } from '@/components/home/Scenery';
 import { cn } from '@/lib/utils';
 
 const WINDOW_STEP = 164;
@@ -124,55 +125,6 @@ function Wheel({ x }: Readonly<{ x: number }>) {
           <circle key={angle} cy="-11" r="2.6" transform={`rotate(${angle})`} fill="#fff" />
         ))}
         <circle r="5" fill="#fff" />
-      </g>
-    </g>
-  );
-}
-
-/**
- * Low hills and coconut palms, in quiet tones of the page colour. The hills
- * stretch with the page; the palms are sized by the scene's height, so they are
- * whole at any width.
- */
-function Scenery() {
-  return (
-    <div className="absolute inset-x-0 bottom-8 top-0 -z-20 sm:bottom-14">
-      <svg viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-3/4 w-full">
-        <path
-          d="M0 142C150 56 300 70 440 126C600 40 780 30 930 112C1080 48 1260 40 1440 112V300H0Z"
-          className="fill-sunken"
-        />
-      </svg>
-      <svg viewBox="0 0 330 350" className="absolute bottom-0 left-0 h-full fill-line stroke-line">
-        <Palm x={92} height={262} lean={22} />
-        <Palm x={232} height={176} lean={-14} />
-      </svg>
-      <svg viewBox="0 0 330 350" className="absolute bottom-0 right-0 h-full fill-line stroke-line">
-        <Palm x={98} height={186} lean={14} />
-        <Palm x={240} height={270} lean={-22} />
-      </svg>
-    </div>
-  );
-}
-
-function Palm({ x, height, lean }: Readonly<{ x: number; height: number; lean: number }>) {
-  return (
-    <g transform={`translate(${x} 356)`}>
-      <path
-        d={`M0 0Q${lean * 0.1} ${-height * 0.6} ${lean} ${-height}`}
-        fill="none"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      <g transform={`translate(${lean} ${-height})`} stroke="none">
-        {[-62, -22, 18, 52].map((angle) => (
-          <g key={angle}>
-            <path d="M0 0C22-24 58-22 84 10C56-4 28-2 0 6Z" transform={`rotate(${angle})`} />
-            <path d="M0 0C22-24 58-22 84 10C56-4 28-2 0 6Z" transform={`scale(-1 1) rotate(${angle + 8})`} />
-          </g>
-        ))}
-        <circle cx="-7" cy="9" r="7" />
-        <circle cx="7" cy="10" r="7" />
       </g>
     </g>
   );

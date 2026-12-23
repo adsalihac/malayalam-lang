@@ -9,3 +9,4 @@ coverage/
 build/
 .nyc_output/
 *.tsbuildinfo
+.next/

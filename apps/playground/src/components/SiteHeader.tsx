@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 const LINKS = [
   { href: '/learn', label: 'Learn' },
+  { href: '/games', label: 'Games' },
   { href: '/play', label: 'Playground' },
 ];
 
@@ -22,6 +23,8 @@ const THEMES = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
+
+  const isHere = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-1 border-b bg-surface px-4 sm:px-6">
@@ -39,10 +42,10 @@ export function SiteHeader() {
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? 'page' : undefined}
+            aria-current={isHere(href) ? 'page' : undefined}
             className={cn(
-              'flex h-16 items-center border-y-[3px] border-transparent px-3 text-[15px] font-semibold text-soft hover:text-ink sm:px-4',
-              pathname === href && 'border-b-bus text-ink'
+              'flex h-16 items-center border-y-[3px] border-transparent px-2 text-[15px] font-semibold text-soft hover:text-ink xs:px-3 sm:px-4',
+              isHere(href) && 'border-b-bus text-ink'
             )}
           >
             {label}

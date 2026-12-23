@@ -65,7 +65,8 @@ export function explainCompileError(result: CompileResult, source: string): Prob
 export function explainRuntimeError(
   name: string,
   message: string,
-  compiled: CompileResult
+  compiled: CompileResult,
+  extraWords: string[] = []
 ): Problem {
   if (name === 'Timeout') {
     return {
@@ -95,7 +96,7 @@ export function explainRuntimeError(
   const missing = /^(?:Can't find variable: )?(\S+?)(?: is not defined)?$/.exec(message);
   if (name === 'ReferenceError' && missing) {
     const word = missing[1];
-    const suggestion = closestWord(word, tokens);
+    const suggestion = closestWord(word, tokens, extraWords);
     return {
       ...place(word),
       suggestion,
@@ -113,8 +114,9 @@ export function explainRuntimeError(
   return { ml: 'പ്രോഗ്രാം ഓടുന്നതിനിടെ ഒരു തെറ്റ് വന്നു.', en: message };
 }
 
-function closestWord(word: string, tokens: Token[]): string | undefined {
+function closestWord(word: string, tokens: Token[], extraWords: string[]): string | undefined {
   const candidates = KEYWORDS.reduce<string[]>((all, k) => all.concat(k.ml, k.manglish), []).concat(
+    extraWords,
     tokens.filter((t) => t.type === 'IDENTIFIER').map((t) => t.value)
   );
   // A missed double consonant (ക for ക്ക) already costs two characters.

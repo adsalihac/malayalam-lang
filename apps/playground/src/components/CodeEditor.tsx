@@ -21,6 +21,8 @@ type MonacoInstance = Parameters<OnMount>[1];
 
 export interface EditorHandle {
   insert: (text: string) => void;
+  /** Adds a line of code at the cursor, indented to match. */
+  insertLine: (text: string) => void;
   goTo: (line: number, column: number) => void;
 }
 
@@ -74,6 +76,21 @@ export function CodeEditor({
         const selection = editor.getSelection();
         if (selection) editor.executeEdits('insert', [{ range: selection, text, forceMoveMarkers: true }]);
         editor.focus();
+      },
+      insertLine: (text) => {
+        const model = editor.getModel();
+        const lineNumber = editor.getPosition()?.lineNumber;
+        if (!model || !lineNumber) return;
+        const line = model.getLineContent(lineNumber);
+        const end = line.length + 1;
+        const indent = /^\s*/.exec(line)?.[0] ?? '';
+        const added = line.trim() ? `\n${indent}${/\{\s*$/.test(line) ? '  ' : ''}${text}` : text;
+        editor.executeEdits('insert', [
+          { range: { startLineNumber: lineNumber, startColumn: end, endLineNumber: lineNumber, endColumn: end }, text: added },
+        ]);
+        const at = line.trim() ? lineNumber + 1 : lineNumber;
+        editor.setPosition({ lineNumber: at, column: model.getLineMaxColumn(at) });
+        editor.revealLineInCenterIfOutsideViewport(at);
       },
       goTo: (lineNumber, column) => {
         editor.setPosition({ lineNumber, column });

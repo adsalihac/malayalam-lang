@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { KEYWORDS } from '@malayalamlang/core';
 import { BusScene } from '@/components/Bus';
+import { DriveBoard } from '@/components/games/DriveBoard';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { ScriptDemo } from '@/components/ScriptDemo';
 import { SiteHeader } from '@/components/SiteHeader';
 import { MEANINGS } from '@/components/WordList';
+import { DRIVE_LEVELS } from '@/lib/games/drive';
 import { LESSONS } from '@/lib/lessons';
 
 const REPO = 'https://github.com/adsalihac/malayalam-lang';
@@ -177,6 +179,24 @@ export default function HomePage() {
               ))}
             </ol>
           </div>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-14">
+          <div>
+            <h2 className="painted text-4xl">Learn by playing</h2>
+            <p className="mt-4 max-w-[50ch] text-lg leading-relaxed text-soft">
+              Write a program that drives a bus to its last stop. Then rebuild shuffled code, guess
+              what a program shows, and race the clock to match keywords.
+            </p>
+            <Link href="/games" className="button button-bus mt-7 h-12 px-6 text-lg">
+              Play the games
+            </Link>
+          </div>
+          <DriveBoard
+            map={DRIVE_LEVELS[3].map}
+            step={{ x: 1, y: 1, turn: 0, riders: [] }}
+            className="max-h-[460px] w-full rounded-lg bg-[#a9cf8f]"
+          />
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">

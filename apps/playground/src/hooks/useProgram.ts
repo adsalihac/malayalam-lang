@@ -7,13 +7,14 @@ import {
   type Compiled,
   type OutputLine,
   type RunResult,
+  type World,
 } from '@/lib/program';
 import type { Problem } from '@/lib/errorHelp';
 
 export type RunStatus = 'idle' | 'running' | 'done' | 'failed' | 'stopped';
 
 /** One editable program: its code, its compiled form, and its latest run. */
-export function useProgram(initialCode = '') {
+export function useProgram(initialCode = '', world?: World) {
   const [code, setCode] = useState(initialCode);
   const [compiled, setCompiled] = useState<Compiled>(() => compile(initialCode));
   const [lines, setLines] = useState<OutputLine[]>([]);
@@ -23,6 +24,8 @@ export function useProgram(initialCode = '') {
   const stopRef = useRef<(() => void) | null>(null);
   const codeRef = useRef(code);
   codeRef.current = code;
+  const worldRef = useRef(world);
+  worldRef.current = world;
 
   useEffect(() => {
     const timer = setTimeout(() => setCompiled(compile(code)), 250);
@@ -54,7 +57,7 @@ export function useProgram(initialCode = '') {
       }
 
       setStatus('running');
-      const execution = runCompiled(fresh, (more) => setLines((all) => all.concat(more)));
+      const execution = runCompiled(fresh, (more) => setLines((all) => all.concat(more)), worldRef.current);
       stopRef.current = execution.stop;
       const result = await execution.finished;
       // A newer run has taken over; its state is the one to show.

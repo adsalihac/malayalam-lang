@@ -19,6 +19,14 @@ export interface RunResult {
   ms: number;
 }
 
+/** Extra commands a game gives to the programs it runs. */
+export interface World {
+  /** Wraps the compiled JavaScript with code that defines the commands. */
+  wrap: (js: string) => string;
+  /** Names of the commands, offered when one is misspelt. */
+  words: string[];
+}
+
 const TIME_LIMIT_MS = 5000;
 const LINE_LIMIT = 1000;
 
@@ -68,7 +76,8 @@ onmessage = (event) => {
 
 export function runCompiled(
   compiled: Compiled,
-  onLines: (lines: OutputLine[]) => void
+  onLines: (lines: OutputLine[]) => void,
+  world?: World
 ): { finished: Promise<RunResult>; stop: () => void } {
   const url = URL.createObjectURL(
     new Blob([WORKER_SOURCE], { type: 'text/javascript' })
@@ -88,7 +97,7 @@ export function runCompiled(
   });
 
   const fail = (name: string, message: string) =>
-    finish({ problem: explainRuntimeError(name, message, compiled) });
+    finish({ problem: explainRuntimeError(name, message, compiled, world?.words) });
   const timer = setTimeout(() => fail('Timeout', 'timeout'), TIME_LIMIT_MS);
 
   worker.onmessage = ({ data }) => {
@@ -102,7 +111,7 @@ export function runCompiled(
     }
   };
   worker.onerror = (event) => fail('Error', event.message);
-  worker.postMessage(compiled.code);
+  worker.postMessage(world ? world.wrap(compiled.code ?? '') : compiled.code);
 
   return { finished, stop: () => finish({ stopped: true }) };
 }

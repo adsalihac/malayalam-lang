@@ -6,6 +6,8 @@ A modern, browser-based playground for the [MalayalamLang](https://github.com/ad
 
 - **Home** (`/`): the landing page, led by a Kerala line bus
 - **Learn** (`/learn`): ten short lessons, each with a task that is checked when you run it
+- **Games** (`/games`): drive a bus with code, put shuffled lines in order, guess a program's
+  output, and match keywords to their meanings
 - **Playground** (`/play`): a full editor with
   - suggestions for keywords typed in Malayalam, Manglish or English
   - errors explained in Malayalam and English, with one-click fixes for misspelt words
@@ -29,7 +31,7 @@ cd apps/playground
 pnpm dev
 # → http://localhost:3001
 
-# Check that every lesson and example works
+# Check that every lesson, game level and example works
 pnpm test:run
 
 # Production build
@@ -40,14 +42,15 @@ pnpm build
 
 ```
 apps/playground/src/
-├── app/          # Pages: home, learn, play; colours and type in globals.css
-├── components/   # Bus, editor, output, menus
+├── app/          # Pages: home, learn, games, play; colours and type in globals.css
+├── components/   # Bus, editor, output, menus, game boards
 ├── hooks/
 │   └── useProgram.ts      # A program's code, compiled form and latest run
 └── lib/
     ├── program.ts         # Compiling, and running in a worker
     ├── errorHelp.ts       # Error explanations
     ├── lessons.ts         # Lesson content
+    ├── games/             # Levels, puzzles and questions, with tests
     ├── examples.ts        # Playground examples
     ├── monacoLanguage.ts  # Highlighting, suggestions, editor themes
     ├── share.ts           # Share links

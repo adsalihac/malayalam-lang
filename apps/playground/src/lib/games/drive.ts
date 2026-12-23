@@ -8,6 +8,7 @@ import type { World } from '../program';
  */
 export interface DriveLevel {
   id: string;
+  scene: SceneName;
   ml: string;
   en: string;
   task: string;
@@ -19,6 +20,9 @@ export interface DriveLevel {
   /** Commands this level introduces or needs. */
   commands: CommandId[];
 }
+
+/** The kind of country a road runs through. */
+export type SceneName = 'village' | 'beach' | 'backwater' | 'town' | 'hills';
 
 export type CommandId = 'forward' | 'left' | 'right' | 'clear' | 'arrived';
 
@@ -159,6 +163,7 @@ export function countLines(code: string): number {
 export const DRIVE_LEVELS: DriveLevel[] = [
   {
     id: 'start',
+    scene: 'village',
     ml: 'ആദ്യ യാത്ര',
     en: 'First trip',
     task: 'Each മുന്നോട്ട്() drives the bus one square. Get it to the last stop.',
@@ -170,6 +175,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'turn',
+    scene: 'backwater',
     ml: 'വളവ്',
     en: 'Round the corner',
     task: 'The road bends. Turn with വലത്തോട്ട്(), pick up the passenger, and carry on to the stop.',
@@ -181,6 +187,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'repeat',
+    scene: 'beach',
     ml: 'നീണ്ട വഴി',
     en: 'The long road',
     task: 'Seven squares is a lot of typing. Put one മുന്നോട്ട്() inside an എതിരായ loop.',
@@ -192,6 +199,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'stairs',
+    scene: 'village',
     ml: 'പടികൾ',
     en: 'Down the steps',
     task: 'This road repeats itself. Find the pattern and loop over it.',
@@ -203,6 +211,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'look',
+    scene: 'backwater',
     ml: 'വഴിയുണ്ടോ?',
     en: 'Look ahead',
     task: 'Stop counting squares. വഴിയുണ്ടോ() tells you if there is road ahead, so drive while there is.',
@@ -214,6 +223,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'function',
+    scene: 'town',
     ml: 'പുതിയ വാക്ക്',
     en: 'Your own command',
     task: 'പോകൂ() drives until the road ends. Use it with turns to follow every bend.',
@@ -225,6 +235,7 @@ export const DRIVE_LEVELS: DriveLevel[] = [
   },
   {
     id: 'spiral',
+    scene: 'hills',
     ml: 'ചുരം',
     en: 'The mountain pass',
     task: 'Let the bus decide. Until എത്തിയോ() is true: drive if there is road ahead, and turn right if there is not.',

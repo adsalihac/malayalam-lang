@@ -149,6 +149,103 @@
   }
 }
 
+/* The games */
+.game-night {
+  display: none;
+}
+.dark .game-night,
+.amoled .game-night {
+  display: inline;
+}
+.game-sway,
+.game-shake,
+.game-burst,
+.game-pulse,
+.game-puff,
+.game-confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.game-sway {
+  animation: game-sway 5s ease-in-out infinite alternate;
+}
+.game-float {
+  animation: game-float 4s ease-in-out infinite alternate;
+}
+.game-ripple {
+  animation: game-ripple 3.5s ease-in-out infinite alternate;
+}
+.game-tide {
+  animation: game-tide 4s ease-in-out infinite alternate;
+}
+.game-wave {
+  transform-origin: 0 12px;
+  animation: game-wave 1.1s ease-in-out infinite alternate;
+}
+.game-bob {
+  animation: game-bob 0.9s ease-in-out infinite alternate;
+}
+.game-pulse {
+  animation: game-pulse 1.8s ease-out infinite;
+}
+.game-puff {
+  animation: game-puff 0.5s ease-out infinite;
+}
+.game-shake {
+  animation: game-shake 0.4s linear;
+}
+.game-burst {
+  animation: game-burst 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.game-confetti {
+  animation: game-confetti 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+@keyframes game-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes game-float {
+  from { transform: translate(-4px, 0); }
+  to { transform: translate(4px, 2px); }
+}
+@keyframes game-ripple {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(5px); }
+}
+@keyframes game-tide {
+  from { transform: translate(-8px, 3px); }
+  to { transform: translate(8px, -3px); }
+}
+@keyframes game-wave {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg); }
+}
+@keyframes game-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+@keyframes game-pulse {
+  from { transform: scale(0.9); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes game-puff {
+  from { transform: none; opacity: 0.8; }
+  to { transform: translateX(-14px) scale(2); opacity: 0; }
+}
+@keyframes game-shake {
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(-5deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes game-burst {
+  from { transform: scale(0); }
+}
+@keyframes game-confetti {
+  from { transform: none; opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: var(--fly); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -156,6 +253,9 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .game-confetti {
+    display: none;
   }
 }
 

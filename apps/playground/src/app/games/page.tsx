@@ -43,7 +43,7 @@ export default function GamesPage() {
             {drives.length} of {DRIVE_LEVELS.length} roads done
           </p>
         </div>
-        <DriveBoard map={SHOWN.map} step={PARKED} className="order-first w-full md:order-none" />
+        <DriveBoard map={SHOWN.map} scene={SHOWN.scene} step={PARKED} className="order-first w-full md:order-none" />
       </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">

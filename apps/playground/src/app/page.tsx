@@ -193,9 +193,10 @@ export default function HomePage() {
             </Link>
           </div>
           <DriveBoard
-            map={DRIVE_LEVELS[3].map}
-            step={{ x: 1, y: 1, turn: 0, riders: [] }}
-            className="max-h-[460px] w-full rounded-lg bg-[#a9cf8f]"
+            map={DRIVE_LEVELS[4].map}
+            scene={DRIVE_LEVELS[4].scene}
+            step={{ x: 4, y: 0, turn: 0, riders: ['3,0'] }}
+            className="w-full rounded-lg"
           />
         </section>
 

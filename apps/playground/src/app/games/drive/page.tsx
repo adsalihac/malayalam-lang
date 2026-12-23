@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { UserRound } from 'lucide-react';
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor';
 import { DriveBoard } from '@/components/games/DriveBoard';
 import { GameTop } from '@/components/games/GameTop';
@@ -17,6 +18,7 @@ import {
   CRASH,
   DRIVE_LEVELS,
   driveWorld,
+  find,
   judge,
   readDrive,
   startOf,
@@ -26,6 +28,7 @@ import {
 } from '@/lib/games/drive';
 import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
+import { cn } from '@/lib/utils';
 
 const MISSES: Record<Exclude<DriveOutcome, 'arrived'>, string> = {
   crashed: 'The bus left the road here. Turn sooner, or drive fewer squares.',
@@ -116,6 +119,7 @@ function Level({
   };
 
   const step = (trip && shown > 0 && trip.steps[shown - 1]) || startOf(level);
+  const riders = find(level.map, 'P').length;
   const problem = program.problem?.en === CRASH ? undefined : program.problem;
   const { printed } = readDrive(program.lines.map((l) => l.text));
 
@@ -153,7 +157,23 @@ function Level({
         </h2>
         <p className="mt-1 max-w-[60ch] text-lg leading-relaxed">{level.task}</p>
         <div ref={board} className="mt-4 scroll-mt-4 overflow-hidden rounded-lg border">
-          <DriveBoard map={level.map} step={step} stepMs={shown === 0 ? 0 : stepMs} className="mx-auto block max-h-[50dvh] w-full bg-[#a9cf8f]" />
+          <DriveBoard
+            map={level.map}
+            scene={level.scene}
+            moving={playing}
+            arrived={arrived}
+            step={step} stepMs={shown === 0 ? 0 : stepMs} className="mx-auto block max-h-[50dvh] w-full" />
+          {riders > 0 && (
+            <p className="flex items-center gap-2 bg-[#12302a] px-4 py-2 font-semibold text-white sm:px-5">
+              On board
+              <span className="flex gap-1.5" aria-hidden="true">
+                {Array.from({ length: riders }, (_, i) => (
+                  <UserRound key={i} className={cn('h-5 w-5', i < step.riders.length ? 'fill-[#ffc629] text-[#ffc629]' : 'text-white/50')} />
+                ))}
+              </span>
+              <span className="ml-auto tabular-nums">{step.riders.length} of {riders}</span>
+            </p>
+          )}
           {verdict}
         </div>
       </div>

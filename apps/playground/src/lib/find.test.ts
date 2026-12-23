@@ -13,6 +13,7 @@ describe('findAnything', () => {
   it('finds lessons and games', () => {
     expect(titles('loops')).toEqual(['While loops', 'For loops']);
     expect(titles('drive')).toEqual(['Drive the bus']);
+    expect(findAnything('syntax')[0].href).toBe('/guide');
   });
 
   it('sends a word to the lesson that teaches it', () => {
@@ -22,6 +23,6 @@ describe('findAnything', () => {
 
   it('finds nothing for nonsense, and everything for nothing', () => {
     expect(findAnything('zzz')).toEqual([]);
-    expect(findAnything(' ').length).toBe(30);
+    expect(findAnything(' ').length).toBe(31);
   });
 });

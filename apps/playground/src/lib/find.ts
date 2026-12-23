@@ -3,7 +3,7 @@ import { MEANINGS } from './meanings';
 import { LESSONS } from './lessons';
 
 export interface Found {
-  kind: 'Word' | 'Lesson' | 'Game';
+  kind: 'Word' | 'Lesson' | 'Game' | 'Page';
   title: string;
   detail: string;
   href: string;
@@ -38,6 +38,7 @@ const EVERYTHING: Found[] = [
     { title: 'What will it show?', href: '/games/guess' },
     { title: 'Match the words', href: '/games/words' },
   ].map((game): Found => ({ kind: 'Game', detail: '', text: game.title, ...game })),
+  { kind: 'Page', title: 'Syntax guide', detail: 'The whole language on one page', href: '/guide', text: 'syntax guide reference docs manual' },
 ];
 
 /** Matches where a word starts with the query come before matches inside one. */

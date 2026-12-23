@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Book, Check, Code, Gamepad2, House, Monitor, Moon, MoonStar, Sun } from 'lucide-react';
+import { BookOpenText, GraduationCap, Check, Code, Gamepad2, House, Monitor, Moon, MoonStar, Sun } from 'lucide-react';
 import { LogoMark } from '@/components/art/Logo';
 import { useProgress } from '@/hooks/useProgress';
 import { LESSONS } from '@/lib/lessons';
@@ -12,9 +12,10 @@ import { FindWord } from './FindWord';
 import { Menu, MenuItem } from './Menu';
 
 const LINKS = [
-  { href: '/learn', label: 'Learn', short: 'Learn', icon: Book },
+  { href: '/learn', label: 'Learn', short: 'Learn', icon: GraduationCap },
   { href: '/games', label: 'Games', short: 'Games', icon: Gamepad2 },
   { href: '/play', label: 'Playground', short: 'Code', icon: Code },
+  { href: '/guide', label: 'Guide', short: 'Guide', icon: BookOpenText },
 ];
 
 const THEMES = [

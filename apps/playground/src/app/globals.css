@@ -227,6 +227,11 @@
   transform-origin: 0% 100%;
   animation: art-wave 1.2s ease-in-out infinite alternate;
 }
+.art-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-blink 4.6s infinite;
+}
 .ticket-print {
   animation: ticket-print 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
@@ -240,6 +245,10 @@
 @keyframes art-wave {
   from { transform: rotate(-10deg); }
   to { transform: rotate(12deg); }
+}
+@keyframes art-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
 }
 @keyframes bus-idle {
   from { transform: translateY(1px); }

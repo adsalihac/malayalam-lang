@@ -13,6 +13,7 @@ const GROUPS = [
       { href: '/learn#print', label: 'First stop' },
       { href: '/#stops', label: 'All ten stops' },
       { href: '/play', label: 'Playground' },
+      { href: '/guide', label: 'Syntax guide' },
     ],
   },
   {
@@ -28,7 +29,6 @@ const GROUPS = [
     title: 'Project',
     links: [
       { href: REPO, label: 'GitHub' },
-      { href: `${REPO}/blob/main/docs/SYNTAX.md`, label: 'Syntax guide' },
       { href: `${REPO}/blob/main/CONTRIBUTING.md`, label: 'Contribute' },
       { href: `${REPO}/blob/main/LICENSE`, label: 'License' },
       { href: 'https://buymeacoffee.com/adsalihac', label: 'Buy me a coffee' },
@@ -84,8 +84,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="page">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t-2 border-dashed border-white/30 pb-5 pt-3.5 text-[17px]">
-            <span className="text-white/80">Runs in your browser. Nothing to install.</span>
+          <div className="flex flex-wrap items-center justify-end border-t-2 border-dashed border-white/30 pb-5 pt-3.5 text-[17px]">
             <a href="#top" className="flex min-h-[44px] items-center gap-2 font-bold underline-offset-4 outline-white hover:underline">
               Back to top <ArrowUp className="h-[18px] w-[18px]" />
             </a>

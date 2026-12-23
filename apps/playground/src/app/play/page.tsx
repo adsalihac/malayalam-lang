@@ -14,6 +14,8 @@ import { RunButton } from '@/components/RunButton';
 import { ScriptSwitch } from '@/components/ScriptSwitch';
 import { SiteHeader } from '@/components/SiteHeader';
 import { StopScene } from '@/components/StopScene';
+import { TypingToggle } from '@/components/TypingToggle';
+import { WatchRun } from '@/components/WatchRun';
 import { WordList } from '@/components/WordList';
 import { useProgram } from '@/hooks/useProgram';
 import { noteRun } from '@/lib/pass';
@@ -27,6 +29,7 @@ const DRAFT = 'draft';
 
 const TABS = [
   { value: 'output', label: 'Output' },
+  { value: 'watch', label: 'Watch it run' },
   { value: 'javascript', label: 'JavaScript' },
   { value: 'journey', label: 'Steps' },
   { value: 'words', label: 'Words' },
@@ -37,6 +40,7 @@ export default function PlaygroundPage() {
   const { code, setCode, compiled, run, stop, clear, status } = program;
   const [tab, setTab] = useState('output');
   const [notice, setNotice] = useState('');
+  const [atLine, setAtLine] = useState<number>();
   const [script, setScript] = useState<Script>('malayalam');
   /** The shared program on screen; the user's own draft is safe until they edit it. */
   const [shared, setShared] = useState<string | null>(null);
@@ -179,7 +183,10 @@ export default function PlaygroundPage() {
                 </MenuItem>
               ))}
             </Menu>
-            <ScriptSwitch value={script} onChange={switchScript} />
+            <div className="flex items-center gap-1">
+              <TypingToggle />
+              <ScriptSwitch value={script} onChange={switchScript} />
+            </div>
           </div>
           <div className="h-[42dvh] lg:h-auto lg:min-h-0 lg:flex-1">
             <CodeEditor
@@ -187,6 +194,7 @@ export default function PlaygroundPage() {
               onChange={edit}
               onRun={start}
               problem={program.problem}
+              atLine={tab === 'watch' ? atLine : undefined}
               onReady={(handle) => (editor.current = handle)}
             />
           </div>
@@ -254,6 +262,9 @@ export default function PlaygroundPage() {
               <OutputTicket program={program} />
             </div>
             <StopScene className="mt-auto shrink-0 pt-6" />
+          </Tabs.Content>
+          <Tabs.Content value="watch" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+            {tab === 'watch' && <WatchRun code={code} onLine={setAtLine} className="flex-1" />}
           </Tabs.Content>
           <Tabs.Content value="javascript" className="min-h-0 flex-1 overflow-y-auto">
             <JavaScriptView compiled={compiled} />

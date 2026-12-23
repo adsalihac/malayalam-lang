@@ -1,12 +1,14 @@
 import { Passenger } from '@/components/art/Crew';
+import { Elephant } from '@/components/art/Elephant';
 import { Cloud } from '@/components/art/Scenery';
 import { cn } from '@/lib/utils';
 
 const WAITING = ['ammamma', 'student', 'kid'] as const;
 
 /** Three people at a bus stop, beside a sign for the lesson. Fills its box from the ground up. */
-export function BusStopScene({ sign, className }: Readonly<{ sign: string; className?: string }>) {
+export function BusStopScene({ sign, festival = false, className }: Readonly<{ sign: string; /** Adds a temple elephant beside the sign. */ festival?: boolean; className?: string }>) {
   const width = Math.max(120, sign.length * 13 + 44);
+  const at = festival ? 364 : 424;
   return (
     <svg viewBox="0 -14 560 164" preserveAspectRatio="xMidYMax meet" aria-hidden="true" className={cn('block w-full bg-sky', className)}>
       <Cloud x={300} y={-4} scale={0.38} />
@@ -19,9 +21,14 @@ export function BusStopScene({ sign, className }: Readonly<{ sign: string; class
           <Passenger who={who} />
         </g>
       ))}
-      <path d="M424 62V152" className="stroke-trim" strokeWidth="8" />
-      <rect x={424 - width / 2} y="22" width={width} height="58" rx="8" fill="#12302a" />
-      <text x="424" y="61" textAnchor="middle" fontSize="27" fill="#ffc629" className="painted">{sign}</text>
+      <path d={`M${at} 62V152`} className="stroke-trim" strokeWidth="8" />
+      <rect x={at - width / 2} y="22" width={width} height="58" rx="8" fill="#12302a" />
+      <text x={at} y="61" textAnchor="middle" fontSize="27" fill="#ffc629" className="painted">{sign}</text>
+      {festival && (
+        <g transform="translate(450 20) scale(0.43)">
+          <Elephant />
+        </g>
+      )}
     </svg>
   );
 }

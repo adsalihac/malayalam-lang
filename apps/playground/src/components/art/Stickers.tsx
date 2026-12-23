@@ -87,7 +87,7 @@ const ART: Record<StickerId, { ground: string; seal?: boolean; turn: number; pic
       <>
         <rect x="46" y="44" width="8" height="50" fill="#12302a" />
         <circle cx="50" cy="38" r="30" fill="#cf2620" stroke="#fff" strokeWidth="5" />
-        <text x="50" y="50" fontSize="32" fill="#fff" {...label}>10</text>
+        <text x="50" y="50" fontSize="32" fill="#fff" {...label}>14</text>
       </>
     ),
   },

@@ -84,6 +84,16 @@ export class Parser {
       // Continue
     }
 
+    // Each statement remembers the line it starts on, for tools that step
+    // through a program.
+    const { line } = this.currentToken();
+    const stmt = this.parseStatementBody();
+    if (stmt) stmt.line = line;
+    return stmt;
+  }
+
+  private parseStatementBody(): AST.Statement | null {
+
     // Nothing left after a trailing semicolon
     if (this.match('EOF') || (this.blockDepth > 0 && this.match('RBRACE'))) {
       return null;

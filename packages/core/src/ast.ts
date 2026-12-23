@@ -1,5 +1,7 @@
 export interface ASTNode {
   type: string;
+  /** The source line a statement starts on. */
+  line?: number;
 }
 
 export interface Program extends ASTNode {

@@ -16,7 +16,7 @@ export function BusStand() {
     {
       href: '/learn',
       title: 'Lessons',
-      note: lessons.length < LESSONS.length ? `Next stop: ${lessons.length + 1} of ${LESSONS.length}` : 'All ten stops done',
+      note: lessons.length < LESSONS.length ? `Next stop: ${lessons.length + 1} of ${LESSONS.length}` : 'All 14 stops done',
       bus: { colour: '#c8231f', shade: '#8d1410', sign: 'പഠിക്കാം', load: 'trunk' },
     },
     {

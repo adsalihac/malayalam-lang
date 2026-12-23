@@ -11,7 +11,7 @@ const GROUPS = [
     title: 'Learn',
     links: [
       { href: '/learn#print', label: 'First stop' },
-      { href: '/#stops', label: 'All ten stops' },
+      { href: '/#stops', label: 'All 14 stops' },
       { href: '/play', label: 'Playground' },
       { href: '/guide', label: 'Syntax guide' },
       { href: '/pass', label: 'Your pass' },
@@ -23,6 +23,7 @@ const GROUPS = [
       { href: '/games/drive', label: 'Drive the bus' },
       { href: '/games/order', label: 'Put the lines in order' },
       { href: '/games/guess', label: 'What will it show?' },
+      { href: '/games/breakdown', label: 'Breakdown' },
       { href: '/games/words', label: 'Match the words' },
     ],
   },

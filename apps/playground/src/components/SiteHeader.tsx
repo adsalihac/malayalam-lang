@@ -69,7 +69,7 @@ export function SiteHeader({ className }: Readonly<{ className?: string }>) {
               <RankPicture rank={rank.id} className={rank.id === 'conductor' ? 'mt-0.5 w-[140%] max-w-none shrink-0' : 'mt-1 w-[86%]'} />
             </span>
             <span className="flex flex-col items-start leading-none">
-              <span className="hidden text-[13px] font-bold lg:block">{rank.name}</span>
+              <span className="hidden text-[13px] font-bold xl:block">{rank.name}</span>
               <span className="painted text-lg tabular-nums">₹{pass ? wallet(pass) : 0}</span>
             </span>
           </Link>

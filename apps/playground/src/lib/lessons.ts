@@ -1,5 +1,12 @@
 export interface Lesson {
   id: string;
+  /** The district this stop is in, south to north. */
+  town: string;
+  townEn: string;
+  /** What is happening there, in a sentence or two. */
+  story: string;
+  /** A stop that mixes what came before and teaches no new word. */
+  practice?: boolean;
   /** Stop name on the route. */
   ml: string;
   en: string;
@@ -24,6 +31,9 @@ export interface Lesson {
 export const LESSONS: Lesson[] = [
   {
     id: 'print',
+    town: 'തിരുവനന്തപുരം',
+    townEn: 'Thiruvananthapuram',
+    story: 'The trip starts at the bus stand in the capital. Before the bus pulls out, it greets everyone on board.',
     ml: 'കാണിക്കുക',
     en: 'Show something',
     explain: 'കാണിക്കുക shows whatever you put inside its brackets. Text always goes between quote marks.',
@@ -38,6 +48,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'variables',
+    town: 'കൊല്ലം',
+    townEn: 'Kollam',
+    story: 'At Kollam the bus is sent on a new route, so the board on its front has to change.',
     ml: 'പേരുകൾ',
     en: 'Names for values',
     explain: 'Use = to give a value a name. After that, write the name wherever you want the value. Names can be in Malayalam or English.',
@@ -52,6 +65,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'numbers',
+    town: 'പത്തനംതിട്ട',
+    townEn: 'Pathanamthitta',
+    story: 'A family heading for the hills climbs on at Pathanamthitta and asks what their tickets cost.',
     ml: 'കണക്ക്',
     en: 'Arithmetic',
     explain: 'Numbers need no quote marks. Use + and - to add and subtract, * to multiply and / to divide.',
@@ -65,7 +81,29 @@ export const LESSONS: Lesson[] = [
     expected: ['36'],
   },
   {
+    id: 'practice-boat',
+    town: 'ആലപ്പുഴ',
+    townEn: 'Alappuzha',
+    story: 'The road meets the backwaters at Alappuzha, and the passengers swap the bus for a boat ride.',
+    practice: true,
+    ml: 'പരിശീലനം',
+    en: 'Practice: names and sums',
+    explain: 'Nothing new here. A name can hold the answer to a sum, and you can use that name in the next sum.',
+    sample: 'ആകെ = 3 * 10\nകാണിക്കുക(ആകെ + 5)',
+    title: 'All aboard the boat',
+    task: 'The ride costs 40 rupees each for 5 people. Show the total, then show the change from 500.',
+    hint: 'ആകെ should be the fare times the people. Then add one more line that takes it away from 500.',
+    sign: '₹40 × 5',
+    starter: 'നിരക്ക് = 40\nആളുകൾ = 5\nആകെ = നിരക്ക് + ആളുകൾ\nകാണിക്കുക(ആകെ)\n',
+    solution: 'നിരക്ക് = 40\nആളുകൾ = 5\nആകെ = നിരക്ക് * ആളുകൾ\nകാണിക്കുക(ആകെ)\nകാണിക്കുക(500 - ആകെ)\n',
+    expected: ['200', '300'],
+    needs: [],
+  },
+  {
     id: 'if',
+    town: 'കോട്ടയം',
+    townEn: 'Kottayam',
+    story: 'The bus reaches Kottayam with every seat taken, and more people are waiting at the stop.',
     ml: 'എങ്കിൽ',
     en: 'If and else',
     explain: 'എങ്കിൽ runs its block only when the condition is true. അല്ലെങ്കിൽ runs when it is not.',
@@ -81,6 +119,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'logic',
+    town: 'ഇടുക്കി',
+    townEn: 'Idukki',
+    story: 'The road climbs into the hills of Idukki, and the conductor checks each passenger with care.',
     ml: 'കൂടെ, അഥവാ',
     en: 'And, or, not',
     explain: 'Join conditions with കൂടെ (both must be true) or അഥവാ (one is enough). അല്ല turns true into false.',
@@ -95,7 +136,29 @@ export const LESSONS: Lesson[] = [
     needs: ['and'],
   },
   {
+    id: 'practice-city',
+    town: 'എറണാകുളം',
+    townEn: 'Ernakulam',
+    story: 'Ernakulam is the busiest stop on the route. A child gets on with their grandmother.',
+    practice: true,
+    ml: 'പരിശീലനം',
+    en: 'Practice: choosing',
+    explain: 'Nothing new here. A test can compare two values with < or >, and എങ്കിൽ picks which lines run.',
+    sample: 'വയസ്സ് = 70\nഎങ്കിൽ (വയസ്സ് > 60) {\n  കാണിക്കുക("ഇരിക്കൂ")\n}',
+    title: 'Half fare for children',
+    task: 'Children under 12 pay half. The full fare is 30. Show the right fare for this 9 year old.',
+    hint: 'Test whether വയസ്സ് is less than 12. Show നിരക്ക് / 2 if it is, and നിരക്ക് if it is not.',
+    sign: '12 വയസ്സ്',
+    starter: 'വയസ്സ് = 9\nനിരക്ക് = 30\n\nകാണിക്കുക(നിരക്ക്)\n',
+    solution: 'വയസ്സ് = 9\nനിരക്ക് = 30\n\nഎങ്കിൽ (വയസ്സ് < 12) {\n  കാണിക്കുക(നിരക്ക് / 2)\n} അല്ലെങ്കിൽ {\n  കാണിക്കുക(നിരക്ക്)\n}\n',
+    expected: ['15'],
+    needs: ['if'],
+  },
+  {
     id: 'while',
+    town: 'തൃശ്ശൂർ',
+    townEn: 'Thrissur',
+    story: 'It is Pooram week in Thrissur and the bus is nearly full. The conductor calls out the seats left, one by one, until there are none.',
     ml: 'എന്ത്',
     en: 'While loops',
     explain: 'എന്ത് repeats its block while the condition stays true. Something inside must change, or it never ends.',
@@ -111,6 +174,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'for',
+    town: 'പാലക്കാട്',
+    townEn: 'Palakkad',
+    story: 'On the long straight road to Palakkad a child at the window practises a times table out loud.',
     ml: 'എതിരായ',
     en: 'For loops',
     explain: 'എതിരായ keeps the whole count on one line: where to start, when to stop, and how to step.',
@@ -125,7 +191,29 @@ export const LESSONS: Lesson[] = [
     needs: ['for'],
   },
   {
+    id: 'practice-goals',
+    town: 'മലപ്പുറം',
+    townEn: 'Malappuram',
+    story: 'Everyone on the bus through Malappuram is talking about the football.',
+    practice: true,
+    ml: 'പരിശീലനം',
+    en: 'Practice: adding up in a loop',
+    explain: 'Nothing new here. A loop can keep a running total: each round adds to what the name already holds.',
+    sample: 'ആകെ = 0\nഎതിരായ (i = 1; i <= 3; i++) {\n  ആകെ = ആകെ + i\n}\nകാണിക്കുക(ആകെ)',
+    title: 'Count the goals',
+    task: 'The team scored 2 goals in each of 4 matches. Add them up in the loop and show the total once.',
+    hint: 'Inside the loop, ഗോൾ should become what it already was, plus 2.',
+    sign: '4 × 2',
+    starter: 'ഗോൾ = 0\nഎതിരായ (i = 1; i <= 4; i++) {\n  ഗോൾ = 2\n}\nകാണിക്കുക(ഗോൾ)\n',
+    solution: 'ഗോൾ = 0\nഎതിരായ (i = 1; i <= 4; i++) {\n  ഗോൾ = ഗോൾ + 2\n}\nകാണിക്കുക(ഗോൾ)\n',
+    expected: ['8'],
+    needs: ['for'],
+  },
+  {
     id: 'functions',
+    town: 'കോഴിക്കോട്',
+    townEn: 'Kozhikode',
+    story: 'At Kozhikode the fare meter is giving everyone the same price, however far they go.',
     ml: 'ഫങ്ക്ഷൻ',
     en: 'Functions',
     explain: 'A ഫങ്ക്ഷൻ is a set of steps with a name. മടങ്ങി hands the answer back to whoever called it.',
@@ -141,6 +229,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'lists',
+    town: 'വയനാട്',
+    townEn: 'Wayanad',
+    story: 'Up the hairpin bends into Wayanad, the conductor reads out every stop still to come.',
     ml: 'പട്ടിക',
     en: 'Lists',
     explain: 'Square brackets hold many values in order. Counting starts at 0, and length() tells you how many there are.',
@@ -154,7 +245,29 @@ export const LESSONS: Lesson[] = [
     expected: ['ആലുവ', 'കളമശ്ശേരി', 'ഇടപ്പള്ളി'],
   },
   {
+    id: 'practice-fares',
+    town: 'കണ്ണൂർ',
+    townEn: 'Kannur',
+    story: 'Nearly there. At Kannur the conductor works out the fare to each of the last stops.',
+    practice: true,
+    ml: 'പരിശീലനം',
+    en: 'Practice: all together',
+    explain: 'Nothing new here. A loop can walk through a list and hand each item to a function.',
+    sample: 'പേരുകൾ = ["മീര", "അനു"]\nഎതിരായ (i = 0; i < length(പേരുകൾ); i++) {\n  കാണിക്കുക(പേരുകൾ[i])\n}',
+    title: 'A fare for every stop',
+    task: 'Show the fare for every distance in the list, not only the first.',
+    hint: 'Loop over ദൂരങ്ങൾ with i, and show നിരക്ക്(ദൂരങ്ങൾ[i]) each time round.',
+    sign: '5, 10, 20 km',
+    starter: 'ദൂരങ്ങൾ = [5, 10, 20]\n\nഫങ്ക്ഷൻ നിരക്ക്(ദൂരം) {\n  മടങ്ങി 8 + ദൂരം * 2\n}\n\nകാണിക്കുക(നിരക്ക്(ദൂരങ്ങൾ[0]))\n',
+    solution: 'ദൂരങ്ങൾ = [5, 10, 20]\n\nഫങ്ക്ഷൻ നിരക്ക്(ദൂരം) {\n  മടങ്ങി 8 + ദൂരം * 2\n}\n\nഎതിരായ (i = 0; i < length(ദൂരങ്ങൾ); i++) {\n  കാണിക്കുക(നിരക്ക്(ദൂരങ്ങൾ[i]))\n}\n',
+    expected: ['18', '28', '48'],
+    needs: ['function', 'for'],
+  },
+  {
     id: 'fizzbuzz',
+    town: 'കാസർഗോഡ്',
+    townEn: 'Kasaragod',
+    story: 'The last district. To pass the time on the final stretch, the passengers play a counting game.',
     ml: 'അവസാന സ്റ്റോപ്പ്',
     en: 'Put it together',
     explain: 'The % sign gives what is left after dividing, so i % 3 == 0 means i divides evenly by 3. Check the strictest condition first.',

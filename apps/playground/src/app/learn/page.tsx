@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Lightbulb, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { convertScript, KEYWORDS, type Script } from '@malayalamlang/core';
 import { BusStopScene } from '@/components/BusStopScene';
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor';
+import { HearButton } from '@/components/HearButton';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { Menu, MenuItem } from '@/components/Menu';
 import { OutputLines } from '@/components/Output';
@@ -13,8 +14,11 @@ import { ProblemCard } from '@/components/ProblemCard';
 import { RouteStrip } from '@/components/RouteStrip';
 import { RunButton } from '@/components/RunButton';
 import { ScriptSwitch } from '@/components/ScriptSwitch';
+import { TownSigns } from '@/components/TownSigns';
 import { SiteHeader } from '@/components/SiteHeader';
+import { TypingToggle } from '@/components/TypingToggle';
 import { Verdict } from '@/components/Verdict';
+import { WatchRun } from '@/components/WatchRun';
 import { useProgram } from '@/hooks/useProgram';
 import { useProgress } from '@/hooks/useProgress';
 import { noteNoHint, noteRun } from '@/lib/pass';
@@ -52,10 +56,16 @@ export default function LearnPage() {
     <div className="flex min-h-[calc(100dvh-var(--tabs))] flex-col lg:h-dvh">
       <SiteHeader className="hidden md:flex" />
       {lesson && <PhoneTop index={index} done={done} onPick={go} />}
+      <TownSigns
+        className="hidden shrink-0 xl:block"
+        towns={LESSONS.map((l) => ({ name: l.town, label: `${l.townEn}: ${l.en}`, done: done.indexOf(l.id) !== -1 }))}
+        at={Math.max(0, index)}
+        onPick={(i) => go(LESSONS[i].id)}
+      />
       <RouteStrip
         className="hidden md:block"
         label="Lessons"
-        stops={LESSONS.map((l) => ({ label: l.en, state: done.indexOf(l.id) === -1 ? undefined : 'done' }))}
+        stops={LESSONS.map((l) => ({ label: `${l.townEn}: ${l.en}`, state: done.indexOf(l.id) === -1 ? undefined : 'done' }))}
         at={Math.max(0, index)}
         onPick={(i) => go(LESSONS[i].id)}
       />
@@ -81,7 +91,7 @@ function PhoneTop({ index, done, onPick }: Readonly<{ index: number; done: strin
         <Link href="/" className="icon-button" aria-label="Home">
           <ArrowLeft className="h-6 w-6" strokeWidth={2.4} />
         </Link>
-        <strong lang="ml" className="painted truncate text-2xl">{LESSONS[index].ml}</strong>
+        <strong lang="ml" className="painted truncate text-2xl">{LESSONS[index].town}</strong>
         <Menu
           align="end"
           trigger={
@@ -93,7 +103,7 @@ function PhoneTop({ index, done, onPick }: Readonly<{ index: number; done: strin
           {LESSONS.map((lesson, i) => (
             <MenuItem key={lesson.id} onSelect={() => onPick(lesson.id)}>
               <span className="w-6 text-right font-bold">{i + 1}</span>
-              <span className={i === index ? 'font-bold' : undefined}>{lesson.en}</span>
+              <span className={i === index ? 'font-bold' : undefined}>{lesson.townEn}: {lesson.en}</span>
               {done.indexOf(lesson.id) !== -1 && <Check className="ml-auto h-5 w-5 text-leaf" strokeWidth={3} aria-label="Done" />}
             </MenuItem>
           ))}
@@ -143,6 +153,8 @@ function LessonView({
   const hinted = useRef(false);
   const [script, setScript] = useState<Script>(() => scriptOf(program.compiled) ?? 'malayalam');
   const editor = useRef<EditorHandle>();
+  const [watching, setWatching] = useState(false);
+  const [atLine, setAtLine] = useState<number>();
 
   const edit = (value: string) => {
     setCode(value);
@@ -168,6 +180,7 @@ function LessonView({
   const start = async () => {
     setResult(undefined);
     setHinting(false);
+    setWatching(false);
     const ran = await run();
     if (!ran || ran.result.problem || ran.result.stopped) return;
     const outcome = check(lesson, ran.result.lines.map((l) => l.text), conceptsUsed(ran.compiled));
@@ -179,17 +192,32 @@ function LessonView({
   };
 
   const passed = result?.passed;
+  const words = KEYWORDS.filter((k) => (lesson.needs ?? (lesson.id === 'print' ? ['print'] : [])).indexOf(k.js) !== -1);
 
   return (
     <main className="grid min-h-0 min-w-0 flex-1 lg:grid-cols-[4fr_5fr]">
       <article className="flex min-w-0 flex-col bg-surface lg:overflow-y-auto [&>*]:shrink-0">
         <div className="px-5 py-6 lg:px-9">
-          <h1 className="hidden md:block">
-            <span lang="ml" className="painted block text-[clamp(2.5rem,4vw,3.5rem)] !leading-tight">{lesson.ml}</span>
-            <span className="text-xl text-soft">{lesson.en}</span>
+          <p className="text-[17px] font-bold text-soft">Stop {number} of {LESSONS.length} · {lesson.en}</p>
+          <h1 className="mt-1">
+            <span lang="ml" className="painted block text-[clamp(2.25rem,4vw,3.5rem)] !leading-tight">{lesson.town}</span>
+            <span className="sr-only">{lesson.townEn}</span>
           </h1>
-          <h1 className="text-xl font-bold md:hidden">{lesson.en}</h1>
-          <p className="mt-3 max-w-[60ch] text-lg leading-relaxed sm:text-xl">{lesson.explain}</p>
+          <p className="mt-2 max-w-[60ch] text-lg leading-relaxed sm:text-xl">{lesson.story}</p>
+        </div>
+        <div className="bg-paper-blue px-5 py-4 text-paint lg:px-9">
+          {words.length > 0 && (
+            <ul aria-label={lesson.practice ? 'Words used at this stop' : 'New words at this stop'} className="mb-3 flex flex-wrap gap-3">
+              {words.map((word) => (
+                <li key={word.js} className="flex items-center gap-3 bg-white py-1 pl-3 pr-1 ring-2 ring-paint">
+                  <strong lang="ml" className="painted text-[22px]">{word.ml}</strong>
+                  <span className="text-[17px]">{word.manglish}</span>
+                  <HearButton word={word.ml} manglish={word.manglish} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="max-w-[60ch] text-lg leading-relaxed">{lesson.explain}</p>
         </div>
         <pre className="overflow-x-auto bg-sunken px-5 py-3 font-mono text-lg leading-8 lg:px-9">
           <HighlightedCode code={lesson.sample} />
@@ -198,13 +226,17 @@ function LessonView({
           <h2 className="painted text-[28px]">{lesson.title}</h2>
           <p className="mt-1 max-w-[60ch] text-lg leading-relaxed sm:text-[19px]">{lesson.task}</p>
         </div>
-        <BusStopScene sign={lesson.sign} className="h-[160px] lg:h-auto lg:min-h-[200px] lg:flex-1" />
+        <BusStopScene sign={lesson.sign} festival={lesson.id === 'while'} className="h-[160px] lg:h-auto lg:min-h-[200px] lg:flex-1" />
       </article>
 
       <div className="board flex min-h-0 min-w-0 flex-col bg-board text-[#eaf3ee]">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5">
           <ScriptSwitch value={script} onChange={switchScript} />
           <div className="flex">
+            <TypingToggle />
+            <button type="button" className="icon-button px-2.5 font-semibold" aria-pressed={watching} onClick={() => setWatching(!watching)}>
+              <Eye className="h-[18px] w-[18px]" /> <span className="sr-only sm:not-sr-only">Watch it run</span>
+            </button>
             <button type="button" className="icon-button px-2.5 font-semibold" aria-pressed={hinting} onClick={() => { hinted.current = true; setHinting(!hinting); }}>
               <Lightbulb className="h-[18px] w-[18px]" /> Hint
             </button>
@@ -219,11 +251,13 @@ function LessonView({
             onChange={edit}
             onRun={start}
             problem={problem}
+            atLine={watching ? atLine : undefined}
             onReady={(handle) => (editor.current = handle)}
           />
         </div>
 
-        {lines.length > 0 && (
+        {watching && <WatchRun compact code={code} onLine={setAtLine} className="shrink-0" />}
+        {!watching && lines.length > 0 && (
           <div className="max-h-[30dvh] shrink-0 overflow-y-auto border-t border-white/15 px-5 py-4 sm:px-6">
             <h2 className="text-sm font-bold text-white/70">Output</h2>
             <OutputLines lines={lines} className="font-mono text-xl [&_.text-\[\#b81f1a\]]:text-[#ff9d92]" />

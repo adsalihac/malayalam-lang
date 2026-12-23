@@ -7,7 +7,7 @@ import {
 } from './pass';
 
 const empty: PassState = {
-  lessons: [], roads: [], puzzles: [], guesses: [], words: [], stars: {},
+  lessons: [], roads: [], puzzles: [], guesses: [], words: [], repairs: [], stars: {},
   noHint: false, loop: false, runs: 0, trips: [], owned: ['red'], paint: 'red',
 };
 

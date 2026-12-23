@@ -1,3 +1,4 @@
+import { BREAKDOWNS } from './games/breakdown';
 import { DRIVE_LEVELS, FARE, find } from './games/drive';
 import { GUESS_ROUNDS } from './games/guess';
 import { ORDER_PUZZLES } from './games/order';
@@ -18,6 +19,8 @@ export interface PassState {
   puzzles: string[];
   guesses: string[];
   words: string[];
+  /** Broken-down buses repaired. */
+  repairs: string[];
   /** Best stars on each road, by road id. */
   stars: Record<string, number>;
   /** Fastest word match, in seconds. */
@@ -72,7 +75,7 @@ export function earned(state: PassState): number {
     state.lessons.length * FARES.lesson +
     riders +
     totalStars(state) * FARES.star +
-    state.puzzles.length * FARES.puzzle +
+    (state.puzzles.length + state.repairs.length) * FARES.puzzle +
     (state.guesses.length + state.words.length) * FARES.round +
     state.trips.length * FARES.trip
   );
@@ -147,7 +150,7 @@ export const STICKERS: Sticker[] = [
   { id: 'fares', name: 'Fare collector', goal: 'Collect ₹300', earned: (s) => earned(s) >= 300 },
   { id: 'stars', name: 'Three stars', goal: 'Get 3 stars on a road', earned: (s) => s.roads.some((id) => s.stars[id] === 3) },
   { id: 'quick', name: 'Quick hands', goal: 'Match the words in 30 seconds', earned: (s) => s.bestWords !== undefined && s.bestWords <= 30 },
-  { id: 'stops', name: 'All ten stops', goal: 'Finish every lesson', earned: (s) => LESSONS.every((l) => s.lessons.indexOf(l.id) !== -1) },
+  { id: 'stops', name: 'Every district', goal: 'Finish all 14 stops', earned: (s) => LESSONS.every((l) => s.lessons.indexOf(l.id) !== -1) },
   { id: 'own', name: 'Own program', goal: 'Run 10 programs in the playground', earned: (s) => s.runs >= 10 },
   { id: 'week', name: 'Week pass', goal: 'Take the daily trip 7 days in a row', earned: (s) => longestStreak(s.trips) >= 7 },
   { id: 'roads', name: 'Every road', goal: 'Drive all the roads', earned: (s) => DRIVE_LEVELS.every((l) => s.roads.indexOf(l.id) !== -1) },
@@ -297,6 +300,7 @@ export function readPass(): PassState {
     puzzles: list('order').filter((id) => ORDER_PUZZLES.some((p) => p.id === id)),
     guesses: list('guess').filter((id) => GUESS_ROUNDS.some((r) => r.id === id)),
     words: list('words').filter((id) => WORD_ROUNDS.some((r) => r.id === id)),
+    repairs: list('breakdown').filter((id) => BREAKDOWNS.some((b) => b.id === id)),
     stars: json<Record<string, number>>('stars', {}),
     bestWords: times.length ? Math.min(...times) : undefined,
     noHint: saved.noHint === true,

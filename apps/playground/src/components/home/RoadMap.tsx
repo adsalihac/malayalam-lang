@@ -13,19 +13,23 @@ const ROAD = 'M-30 110H1010A76 76 0 0 1 1010 262H250A76 76 0 0 0 250 414H1290';
 
 /** Where each stop is, and how far along the road. */
 const STOPS = [
-  { x: 110, y: 110, along: 140 },
-  { x: 370, y: 110, along: 400 },
-  { x: 630, y: 110, along: 660 },
-  { x: 890, y: 110, along: 920 },
-  { x: 930, y: 262, along: 1359 },
-  { x: 670, y: 262, along: 1619 },
-  { x: 410, y: 262, along: 1879 },
-  { x: 400, y: 414, along: 2428 },
-  { x: 690, y: 414, along: 2718 },
-  { x: 1050, y: 414, along: 3078 },
+  { x: 130, y: 110, along: 160 },
+  { x: 330, y: 110, along: 360 },
+  { x: 530, y: 110, along: 560 },
+  { x: 730, y: 110, along: 760 },
+  { x: 930, y: 110, along: 960 },
+  { x: 900, y: 262, along: 1389 },
+  { x: 700, y: 262, along: 1589 },
+  { x: 500, y: 262, along: 1789 },
+  { x: 300, y: 262, along: 1989 },
+  { x: 330, y: 414, along: 2358 },
+  { x: 520, y: 414, along: 2548 },
+  { x: 710, y: 414, along: 2738 },
+  { x: 900, y: 414, along: 2928 },
+  { x: 1090, y: 414, along: 3118 },
 ];
 
-/** The ten lessons along a winding road, with the bus at the next one. */
+/** The lessons along a winding road, with the bus at the next one. */
 export function RoadMap() {
   const [done] = useProgress('done');
   const scroller = useRef<HTMLDivElement>(null);
@@ -42,7 +46,7 @@ export function RoadMap() {
   return (
     <section id="stops" className="bg-[#8fc46c] text-paint">
       <div className="page flex flex-wrap items-center justify-between gap-4 pb-5 pt-16">
-        <h2 className="heading">Ten stops to your first program</h2>
+        <h2 className="heading">Fourteen stops to your first program</h2>
         <Link href={finished ? '/play' : `/learn#${LESSONS[at].id}`} className="button button-bus">
           {finished ? 'Write your own' : `Go to stop ${at + 1}`} <ArrowRight className="h-[18px] w-[18px]" />
         </Link>
@@ -82,12 +86,12 @@ export function RoadMap() {
             const { x, y } = STOPS[i];
             const here = i === at;
             const isDone = done.indexOf(lesson.id) !== -1;
-            const width = Math.max(110, lesson.ml.length * 11 + 34);
+            const width = Math.max(110, lesson.town.length * 13 + 30);
             return (
               <Link
                 key={lesson.id}
                 href={`/learn#${lesson.id}`}
-                aria-label={`Stop ${i + 1}: ${lesson.en}${isDone ? ', done' : ''}`}
+                aria-label={`Stop ${i + 1}, ${lesson.townEn}: ${lesson.en}${isDone ? ', done' : ''}`}
                 aria-current={here ? 'step' : undefined}
                 className="group outline-offset-4"
               >
@@ -104,7 +108,7 @@ export function RoadMap() {
                 )}
                 <g transform={`translate(${x} ${y - (here ? 84 : 50)})`}>
                   <rect x={-width / 2} y="-19" width={width} height="38" rx="10" fill={here ? '#12302a' : '#fff'} />
-                  <text y="7" textAnchor="middle" fontSize="20" fontWeight="700" fill={here ? '#fff' : '#12302a'} className="group-hover:underline">{lesson.ml}</text>
+                  <text y="7" textAnchor="middle" fontSize="20" fontWeight="700" fill={here ? '#fff' : '#12302a'} className="group-hover:underline">{lesson.town}</text>
                 </g>
               </Link>
             );

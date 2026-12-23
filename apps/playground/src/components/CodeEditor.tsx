@@ -5,7 +5,9 @@ import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import type { OnMount } from '@monaco-editor/react';
 import { getEditorTheme, registerMalayalamLanguage } from '@/lib/monacoLanguage';
+import { useTyping } from '@/hooks/useTyping';
 import type { Problem } from '@/lib/errorHelp';
+import { keywordsToSwap, writesManglish } from '@/lib/typing';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
@@ -32,18 +34,36 @@ export function CodeEditor({
   onRun,
   problem,
   onReady,
+  atLine,
 }: Readonly<{
   code: string;
   onChange: (code: string) => void;
   onRun: () => void;
   problem?: Problem;
   onReady?: (handle: EditorHandle) => void;
+  /** The line a step-by-step run is on; the bus waits beside it. */
+  atLine?: number;
 }>) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState<{ editor: EditorInstance; monaco: MonacoInstance }>();
   const [large] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
+  const [typing] = useTyping();
+  const typingRef = useRef(typing);
+  typingRef.current = typing;
+
+  useEffect(() => {
+    if (!mounted) return;
+    const { editor, monaco } = mounted;
+    const marks = editor.createDecorationsCollection(
+      atLine
+        ? [{ range: new monaco.Range(atLine, 1, atLine, 1), options: { isWholeLine: true, className: 'run-line', glyphMarginClassName: 'run-line-bus' } }]
+        : []
+    );
+    if (atLine) editor.revealLineInCenterIfOutsideViewport(atLine);
+    return () => marks.clear();
+  }, [mounted, atLine]);
 
   useEffect(() => {
     const model = mounted?.editor.getModel();
@@ -70,6 +90,28 @@ export function CodeEditor({
 
   const handleMount: OnMount = (editor, monaco) => {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current());
+    // A keyword finished in English letters turns into Malayalam.
+    let swapping = false;
+    editor.onDidChangeModelContent((event) => {
+      const model = editor.getModel();
+      if (swapping || !typingRef.current || !model || event.changes.length !== 1 || event.isUndoing || event.isRedoing) return;
+      const { range, text } = event.changes[0];
+      // Typing only: pasted or loaded code keeps the spelling it came with.
+      if (text.length === 0 || text.length > 2 && !/^\r?\n\s*$/.test(text)) return;
+      const lineNumber = range.startLineNumber;
+      const line = model.getLineContent(lineNumber);
+      const swaps = keywordsToSwap(line, text.indexOf('\n') === -1 ? range.startColumn - 1 + text.length : undefined);
+      if (swaps.length === 0) return;
+      // Someone writing in Manglish on purpose keeps their spelling.
+      const rest = model.getLinesContent().map((other, i) => (i === lineNumber - 1 ? swaps.reduce((l, s) => l.slice(0, s.start) + ' '.repeat(s.end - s.start) + l.slice(s.end), other) : other));
+      if (writesManglish(rest.join('\n'))) return;
+      swapping = true;
+      editor.executeEdits(
+        'manglish',
+        swaps.map((s) => ({ range: new monaco.Range(lineNumber, s.start + 1, lineNumber, s.end + 1), text: s.ml }))
+      );
+      swapping = false;
+    });
     // Widths are measured on mount, so measure again once web fonts are in.
     document.fonts?.ready.then(() => monaco.editor.remeasureFonts());
     onReady?.({
@@ -118,6 +160,7 @@ export function CodeEditor({
         fontFamily: "var(--font-mono), var(--font-sans), monospace",
         lineHeight: 1.9,
         minimap: { enabled: false },
+        glyphMargin: atLine !== undefined,
         scrollBeyondLastLine: false,
         wordWrap: 'on',
         tabSize: 2,

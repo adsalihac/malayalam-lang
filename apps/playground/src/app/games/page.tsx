@@ -11,6 +11,7 @@ import { usePass } from '@/hooks/usePass';
 import { useProgress } from '@/hooks/useProgress';
 import { DRIVE_LEVELS, showcaseLevel, startOf } from '@/lib/games/drive';
 import { earned, totalStars } from '@/lib/pass';
+import { BREAKDOWNS } from '@/lib/games/breakdown';
 import { GUESS_ROUNDS } from '@/lib/games/guess';
 import { ORDER_PUZZLES } from '@/lib/games/order';
 import { WORD_ROUNDS } from '@/lib/games/words';
@@ -22,6 +23,7 @@ export default function GamesPage() {
   const [drives] = useProgress('drive');
   const [orders] = useProgress('order');
   const [guesses] = useProgress('guess');
+  const [repairs] = useProgress('breakdown');
   const [words] = useProgress('words');
   const best = useBestTime();
   const pass = usePass();
@@ -63,7 +65,7 @@ export default function GamesPage() {
           {[
             { label: 'Fares collected', value: `₹${pass ? earned(pass) : 0}` },
             { label: 'Stars on the roads', value: `${pass ? totalStars(pass) : 0} / ${roads * 3}` },
-            { label: 'Puzzles and rounds', value: `${orders.length + guesses.length + words.length} / ${ORDER_PUZZLES.length + GUESS_ROUNDS.length + WORD_ROUNDS.length}` },
+            { label: 'Puzzles and rounds', value: `${orders.length + guesses.length + words.length + repairs.length} / ${ORDER_PUZZLES.length + GUESS_ROUNDS.length + WORD_ROUNDS.length + BREAKDOWNS.length}` },
             { label: 'Best word match', value: best ? `${best} s` : '–' },
           ].map(({ label, value }, i) => (
             <div key={label} className={cn('flex flex-col-reverse px-3 py-4', (i === 1 || i === 2) && 'max-md:bg-sunken', i % 2 === 1 && 'md:bg-sunken')}>

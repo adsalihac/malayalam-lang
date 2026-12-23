@@ -186,6 +186,17 @@ The side-on bus takes its body colour from the CSS variable `--bus-paint`
 New paints go in `PAINTS` in `lib/pass.ts`; keep the yellow stripe readable
 against them.
 
+### Teaching patterns
+
+These are what make the product more than lessons with points. Reuse them; do not invent a second way to do the same job.
+
+- **Watch it run** (`components/WatchRun.tsx`, `lib/trace.ts`). A program is stepped line by line. Each variable is a tagged bag on the bus roof (`components/art/RoofRack.tsx`); a changed value flips the tag, a new one is marked "new". The current line is tinted in the editor with a small bus in the margin. Kili says what the line did in one plain sentence. Use `compact` when it sits under an editor.
+- **Type in Manglish** (`lib/typing.ts`, `components/TypingToggle.tsx`). A keyword typed in English letters turns into Malayalam once it is finished. It never touches text in quotes, comments, pasted code, or a program already written in Manglish. Any new editor passes the toggle's state to `CodeEditor`.
+- **The district route** (`components/TownSigns.tsx`, `lib/lessons.ts`). The 14 stops are Kerala's 14 districts in order, Thiruvananthapuram to Kasaragod. Every lesson has a `town`, an English `townEn` and a short `story` set in that place. The town is the page heading; the topic sits above it. Signs at either end of the row stay inside the page.
+- **Hear it** (`components/HearButton.tsx`). A keyword chip with a speaker button, on `bg-paper-blue`.
+- **Breakdown** (`app/games/breakdown`, `components/games/BreakdownScene.tsx`). A bus stopped at the roadside: smoke, warning triangle, cone, toolbox, the driver saying അയ്യോ!. Output is shown as two torn tickets stamped RIGHT and WRONG. Repairs are spare-part tags with a pointed left end. When mended the smoke and roadside kit go and the driver says പോകാം!.
+- A scene that must fill a box of any shape uses `preserveAspectRatio="xMidYMax meet"` with land and road drawn far past the edges, so nothing is cropped.
+
 ### The logo
 
 The letter മ drawn as the front of a red bus. Keep clear space of a quarter of

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Compiler } from '../../../../../packages/core/src/index';
 import { convertScript } from '../../../../../packages/core/src/index';
 import { COMMANDS, countLines, CRASH, cutEndless, DRIVE_LEVELS, driveWorld, judge, readDrive, type DriveLevel } from './drive';
+import { BREAKDOWNS, expectedOf, repaired, shows } from './breakdown';
 import { GUESS_QUESTIONS } from './guess';
 import { ORDER_PUZZLES, toProgram } from './order';
 
@@ -72,5 +73,17 @@ describe('what will it show', () => {
   it.each(GUESS_QUESTIONS)('$answer is right and the only right choice', ({ code, answer, wrong }) => {
     expect(run(code)).toEqual({ printed: [answer] });
     expect(new Set([answer, ...wrong]).size).toBe(4);
+  });
+});
+
+describe('breakdown', () => {
+  it.each(BREAKDOWNS)('$id is broken, and only the first repair fixes it', (bus) => {
+    const expected = expectedOf(bus);
+    expect(shows(repaired(bus, bus.repairs[0])).ends).toBe(true);
+    expect(shows(bus.lines.join('\n')).lines).not.toEqual(expected);
+    expect(shows(repaired(bus, bus.repairs[1])).lines).not.toEqual(expected);
+    expect(shows(repaired(bus, bus.repairs[2])).lines).not.toEqual(expected);
+    expect(bus.lines[bus.bad - 1]).toBeDefined();
+    expect(new Set(bus.repairs.concat(bus.lines[bus.bad - 1])).size).toBe(4);
   });
 });

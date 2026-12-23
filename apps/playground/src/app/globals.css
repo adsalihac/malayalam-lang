@@ -467,3 +467,27 @@
 .monaco-editor .margin {
   background: transparent !important;
 }
+
+/* The line a step-by-step run is on, with the bus beside it */
+.monaco-editor .run-line {
+  background: rgb(255 198 41 / 0.16);
+  box-shadow: inset 4px 0 0 #ffc629;
+}
+.monaco-editor .run-line-bus {
+  background: url('/logo.svg') center / 22px 22px no-repeat;
+}
+
+/* Smoke drifting up from a broken-down bus */
+.breakdown-smoke {
+  animation: breakdown-smoke 2.4s ease-in-out infinite alternate;
+}
+@keyframes breakdown-smoke {
+  to {
+    transform: translate(8px, -10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breakdown-smoke {
+    animation: none;
+  }
+}

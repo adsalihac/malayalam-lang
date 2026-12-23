@@ -20,7 +20,7 @@ import { shareTicket } from '@/lib/shareTicket';
 import { cn } from '@/lib/utils';
 
 const EMPTY: PassState = {
-  lessons: [], roads: [], puzzles: [], guesses: [], words: [], stars: {},
+  lessons: [], roads: [], puzzles: [], guesses: [], words: [], repairs: [], stars: {},
   noHint: false, loop: false, runs: 0, trips: [], owned: ['red'], paint: 'red',
 };
 const PAPER = ['bg-paper-yellow', 'bg-paper-pink', 'bg-paper-green', 'bg-paper-blue'];

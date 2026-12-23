@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Wrench } from 'lucide-react';
 import { DriveBoard } from '@/components/games/DriveBoard';
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { useProgress } from '@/hooks/useProgress';
+import { BREAKDOWNS } from '@/lib/games/breakdown';
 import { DRIVE_LEVELS, startOf } from '@/lib/games/drive';
 import { GUESS_ROUNDS } from '@/lib/games/guess';
 import { ORDER_PUZZLES } from '@/lib/games/order';
@@ -31,10 +32,11 @@ export function GameTiles({ withDrive = false }: Readonly<{ withDrive?: boolean 
   const [orders] = useProgress('order');
   const [guesses] = useProgress('guess');
   const [words] = useProgress('words');
+  const [repairs] = useProgress('breakdown');
   const best = useBestTime();
 
   return (
-    <ul className={cn('grid sm:grid-cols-2', withDrive ? 'xl:grid-cols-4' : 'sm:max-lg:[&>li:last-child]:col-span-2 lg:grid-cols-3')}>
+    <ul className={cn('grid sm:grid-cols-2', withDrive ? 'sm:max-xl:[&>li:last-child]:col-span-2 xl:grid-cols-5' : 'lg:grid-cols-4')}>
       {withDrive && (
         <GameTile
           href="/games/drive"
@@ -97,6 +99,24 @@ export function GameTiles({ withDrive = false }: Readonly<{ withDrive?: boolean 
             <span key={word} lang="ml" className="painted bg-paper-yellow px-4 py-2.5 text-2xl">{word}</span>,
             <span key={js} className="flex items-center bg-white px-4 font-mono text-[19px]">{js}</span>,
           ])}
+        </div>
+      </GameTile>
+      <GameTile
+        href="/games/breakdown"
+        className="bg-[#1f6fa8] text-white"
+        title="Breakdown"
+        text="Find the broken line and mend the bus."
+        done={repairs.length}
+        of={BREAKDOWNS.length}
+        unit="buses"
+      >
+        <div className="font-mono text-lg">
+          {['സീറ്റ് = 3', 'സീറ്റ് = സീറ്റ് + 1'].map((line, i) => (
+            <p key={line} className={cn('on-paper flex items-center gap-3 px-4 py-2', i === 1 ? 'bg-bus text-white' : 'bg-white text-paint')}>
+              <span className="min-w-0 truncate">{line}</span>
+              {i === 1 && <Wrench className="ml-auto h-5 w-5 shrink-0" />}
+            </p>
+          ))}
         </div>
       </GameTile>
     </ul>

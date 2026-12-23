@@ -17,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
 
 const title = 'MalayalamLang: write code in Malayalam';
 const description =
-  'A programming language with Malayalam and Manglish keywords. Learn it in ten short lessons and run your programs in the browser.';
+  'A programming language with Malayalam and Manglish keywords. Learn it in 14 short stops across Kerala and run your programs in the browser.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://malayalam-lang-playground.vercel.app'),

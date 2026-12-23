@@ -11,6 +11,9 @@ export interface Stop {
 const FIRST = 4;
 const LAST = 96;
 
+/** How far across the page stop `i` of `count` is, as a percentage. */
+export const placeOf = (i: number, count: number) => FIRST + (Math.min(i, count - 1) * (LAST - FIRST)) / (count - 1);
+
 /** A road across the page with a stop for each step, and the bus waiting at one of them. */
 export function RouteStrip({
   stops,
@@ -19,7 +22,7 @@ export function RouteStrip({
   onPick,
   className,
 }: Readonly<{ stops: Stop[]; at: number; label: string; onPick?: (index: number) => void; className?: string }>) {
-  const place = (i: number) => FIRST + (Math.min(i, stops.length - 1) * (LAST - FIRST)) / (stops.length - 1);
+  const place = (i: number) => placeOf(i, stops.length);
 
   return (
     <nav aria-label={label} className={cn('relative h-[126px] shrink-0 overflow-hidden bg-sky', className)}>

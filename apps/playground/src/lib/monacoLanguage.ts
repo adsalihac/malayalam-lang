@@ -1,39 +1,30 @@
 import type * as Monaco from 'monaco-editor';
+import { KEYWORDS } from '@malayalamlang/core';
 
-export const MALAYALAM_KEYWORDS = [
-  'കാണിക്കുക',
-  'kanikkuka',
-  'എങ്കിൽ',
-  'enkil',
-  'അല്ലെങ്കിൽ',
-  'allenkil',
-  'എന്ത്',
-  'enth',
-  'എതിരായ',
-  'ethiraya',
-  'ഫങ്ക്ഷൻ',
-  'function',
-  'മടങ്ങി',
-  'matangi',
-  'സത്യം',
-  'sathyam',
-  'തെറ്റ്',
-  'thett',
-  'നൾ',
-  'null',
-  'വിവരണം',
-  'vivaranam',
-  'കൂടെ',
-  'kude',
-  'അല്ല',
-  'alla',
-];
+const KEYWORD_SPELLINGS = KEYWORDS.reduce<string[]>(
+  (all, k) => all.concat(k.ml, k.manglish, k.js, k.aliases ?? []),
+  ['typeof']
+);
 
+const BLOCK_SNIPPETS: Record<string, string> = {
+  print: '(${1:"ഹലോ"})',
+  if: ' (${1:സത്യം}) {\n  $0\n}',
+  while: ' (${1:സത്യം}) {\n  $0\n}',
+  for: ' (${1:i} = 0; ${1:i} < ${2:5}; ${1:i}++) {\n  $0\n}',
+  function: ' ${1:name}($2) {\n  $0\n}',
+};
+
+let registered = false;
+
+/** Teach Monaco the language. Safe to call for every editor. */
 export function registerMalayalamLanguage(monaco: typeof Monaco) {
+  if (registered) return;
+  registered = true;
+  defineMalayalamThemes(monaco);
   monaco.languages.register({ id: 'malayalamlang' });
 
   monaco.languages.setMonarchTokensProvider('malayalamlang', {
-    keywords: MALAYALAM_KEYWORDS,
+    keywords: KEYWORD_SPELLINGS,
     tokenizer: {
       root: [
         // Comments
@@ -48,7 +39,7 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
 
         // Malayalam keywords
         [
-          /[\u0D00-\u0D7F]+/,
+          /[\u0D00-\u0D7F][\u0D00-\u0D7F\u200C\u200D\w]*/,
           {
             cases: {
               '@keywords': 'keyword',
@@ -59,7 +50,7 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
 
         // Latin identifiers / manglish keywords
         [
-          /[a-zA-Z_][a-zA-Z0-9_]*/,
+          /[a-zA-Z_][\u0D00-\u0D7F\u200C\u200D\w]*/,
           {
             cases: {
               '@keywords': 'keyword',
@@ -84,7 +75,38 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
     },
   } as Monaco.languages.IMonarchLanguage);
 
+  // Typing in either script, or in English, offers both spellings.
+  monaco.languages.registerCompletionItemProvider('malayalamlang', {
+    provideCompletionItems: (model, position) => {
+      const word = model.getWordUntilPosition(position);
+      const range = {
+        startLineNumber: position.lineNumber,
+        endLineNumber: position.lineNumber,
+        startColumn: word.startColumn,
+        endColumn: word.endColumn,
+      };
+      const suggestions = KEYWORDS.reduce<Monaco.languages.CompletionItem[]>(
+        (all, k, index) =>
+          all.concat(
+            [k.ml, k.manglish].map((label, script) => ({
+              label: { label, description: k.js },
+              filterText: `${k.manglish} ${k.js} ${k.ml}`,
+              sortText: `${script}${String(index).padStart(2, '0')}`,
+              kind: monaco.languages.CompletionItemKind.Keyword,
+              insertText: label + (BLOCK_SNIPPETS[k.js] ?? ''),
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            }))
+          ),
+        []
+      );
+      return { suggestions };
+    },
+  });
+
   monaco.languages.setLanguageConfiguration('malayalamlang', {
+    wordPattern: /[\w\u0D00-\u0D7F\u200C\u200D]+/,
     comments: {
       lineComment: '//',
     },
@@ -113,89 +135,46 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
   });
 }
 
-export function defineMalayalamThemes(monaco: typeof Monaco) {
-  monaco.editor.defineTheme('malayalam-dark', {
-    base: 'vs-dark',
+function defineMalayalamThemes(monaco: typeof Monaco) {
+  const theme = (
+    base: 'vs' | 'vs-dark',
+    c: Record<'bg' | 'fg' | 'line' | 'gutter' | 'select' | 'keyword' | 'string' | 'number' | 'comment', string>
+  ): Monaco.editor.IStandaloneThemeData => ({
+    base,
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: 'C792EA', fontStyle: 'bold' },
-      { token: 'string', foreground: 'C3E88D' },
-      { token: 'number', foreground: 'F78C6C' },
-      { token: 'comment', foreground: '546E7A', fontStyle: 'italic' },
-      { token: 'identifier', foreground: 'EEFFFF' },
-      { token: 'operator', foreground: '89DDFF' },
-      { token: 'delimiter', foreground: 'BFC7D5' },
+      { token: 'keyword', foreground: c.keyword, fontStyle: 'bold' },
+      { token: 'string', foreground: c.string },
+      { token: 'number', foreground: c.number },
+      { token: 'comment', foreground: c.comment },
+      { token: 'identifier', foreground: c.fg },
+      { token: 'operator', foreground: c.fg },
+      { token: 'delimiter', foreground: c.fg },
     ],
     colors: {
-      'editor.background': '#0F111A',
-      'editor.foreground': '#EEFFFF',
-      'editor.lineHighlightBackground': '#1A1C2E',
-      'editor.selectionBackground': '#3D4166',
-      'editorCursor.foreground': '#FFCC00',
-      'editorLineNumber.foreground': '#3B4261',
-      'editorLineNumber.activeForeground': '#737AA2',
-      'editor.selectionHighlightBackground': '#2D3352',
-      'editorBracketMatch.background': '#3D4166',
-      'editorBracketMatch.border': '#C792EA',
-      'scrollbarSlider.background': '#2D3352',
-      'scrollbarSlider.hoverBackground': '#3D4166',
-      'minimap.background': '#0D0F18',
+      'editor.background': `#${c.bg}`,
+      'editor.foreground': `#${c.fg}`,
+      'editor.lineHighlightBackground': `#${c.line}`,
+      'editor.selectionBackground': `#${c.select}`,
+      'editorCursor.foreground': `#${c.keyword}`,
+      'editorLineNumber.foreground': `#${c.gutter}`,
+      'editorLineNumber.activeForeground': `#${c.fg}`,
     },
   });
 
-  monaco.editor.defineTheme('malayalam-light', {
-    base: 'vs',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: '7C3AED', fontStyle: 'bold' },
-      { token: 'string', foreground: '059669' },
-      { token: 'number', foreground: 'DC2626' },
-      { token: 'comment', foreground: '94A3B8', fontStyle: 'italic' },
-      { token: 'identifier', foreground: '1E293B' },
-      { token: 'operator', foreground: '0EA5E9' },
-      { token: 'delimiter', foreground: '64748B' },
-    ],
-    colors: {
-      'editor.background': '#F8FAFC',
-      'editor.foreground': '#1E293B',
-      'editor.lineHighlightBackground': '#EFF6FF',
-      'editorCursor.foreground': '#7C3AED',
-      'editorLineNumber.foreground': '#CBD5E1',
-      'editorLineNumber.activeForeground': '#64748B',
-    },
-  });
-
-  monaco.editor.defineTheme('malayalam-amoled', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: 'BD93F9', fontStyle: 'bold' },
-      { token: 'string', foreground: '50FA7B' },
-      { token: 'number', foreground: 'FFB86C' },
-      { token: 'comment', foreground: '6272A4', fontStyle: 'italic' },
-      { token: 'identifier', foreground: 'F8F8F2' },
-      { token: 'operator', foreground: 'FF79C6' },
-      { token: 'delimiter', foreground: 'F8F8F2' },
-    ],
-    colors: {
-      'editor.background': '#000000',
-      'editor.foreground': '#F8F8F2',
-      'editor.lineHighlightBackground': '#0A0A0A',
-      'editorCursor.foreground': '#FF79C6',
-      'editorLineNumber.foreground': '#2A2A2A',
-      'editorLineNumber.activeForeground': '#6272A4',
-      'minimap.background': '#000000',
-    },
-  });
+  const night = {
+    fg: 'EDF3EA', line: '1B3630', gutter: '5F7A71', select: '2F554B',
+    keyword: 'FFC629', string: '7FDCA6', number: 'FF9D92', comment: '8AA39A',
+  };
+  monaco.editor.defineTheme('malayalam-light', theme('vs', {
+    bg: 'FFFFFF', fg: '12302A', line: 'F1F5EE', gutter: '8B9C93', select: 'FFE9A8',
+    keyword: 'B81D1A', string: '17693D', number: '1D5FA8', comment: '64776F',
+  }));
+  monaco.editor.defineTheme('malayalam-dark', theme('vs-dark', { ...night, bg: '142B26' }));
+  monaco.editor.defineTheme('malayalam-amoled', theme('vs-dark', { ...night, bg: '000000', line: '0C1512' }));
 }
 
-export function getEditorTheme(appTheme: string): string {
-  switch (appTheme) {
-    case 'light':
-      return 'malayalam-light';
-    case 'amoled':
-      return 'malayalam-amoled';
-    default:
-      return 'malayalam-dark';
-  }
+export function getEditorTheme(appTheme?: string): string {
+  if (appTheme === 'dark' || appTheme === 'amoled') return `malayalam-${appTheme}`;
+  return 'malayalam-light';
 }

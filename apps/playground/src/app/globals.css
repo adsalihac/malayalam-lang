@@ -4,147 +4,136 @@
 
 @layer base {
   :root {
-    --background: 210 33% 98%;
-    --foreground: 222 22% 18%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 22% 18%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 22% 18%;
-    --primary: 210 84% 42%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 25% 94%;
-    --secondary-foreground: 220 22% 20%;
-    --muted: 212 26% 93%;
-    --muted-foreground: 217 11% 44%;
-    --accent: 206 30% 91%;
-    --accent-foreground: 220 22% 20%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 214 22% 86%;
-    --input: 214 22% 86%;
-    --ring: 210 84% 42%;
-    --radius: 0.6rem;
+    color-scheme: light;
+    --ground: 100 27% 95%;
+    --surface: 0 0% 100%;
+    --sunken: 98 21% 90%;
+    --ink: 168 45% 13%;
+    --soft: 161 12% 34%;
+    --line: 107 14% 79%;
+    /* Paint colours. White text sits on bus, ink-green text on sun. */
+    --bus: 1 73% 45%;
+    --bus-text: 1 73% 41%;
+    --sun: 44 100% 58%;
+    --leaf: 148 64% 27%;
+    --road: 168 30% 18%;
   }
 
   .dark {
-    --background: 222 28% 9%;
-    --foreground: 210 18% 96%;
-    --card: 222 22% 12%;
-    --card-foreground: 210 20% 98%;
-    --popover: 222 28% 9%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 206 88% 63%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 219 18% 19%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 219 18% 16%;
-    --muted-foreground: 217 11% 68%;
-    --accent: 219 18% 21%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 219 18% 24%;
-    --input: 219 18% 24%;
-    --ring: 206 88% 63%;
+    color-scheme: dark;
+    --ground: 167 41% 9%;
+    --surface: 167 37% 12%;
+    --sunken: 167 33% 17%;
+    --ink: 98 27% 94%;
+    --soft: 158 14% 68%;
+    --line: 164 25% 25%;
+    --bus: 2 66% 48%;
+    --bus-text: 6 100% 78%;
+    --leaf: 146 52% 58%;
+    --road: 168 45% 5%;
   }
 
   .amoled {
-    --background: 0 0% 0%;
-    --foreground: 210 20% 98%;
-    --card: 0 0% 4%;
-    --card-foreground: 210 20% 98%;
-    --popover: 0 0% 0%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 206 88% 63%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 0 0% 8%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 0 0% 8%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 0 0% 8%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
-    --ring: 206 88% 63%;
+    color-scheme: dark;
+    --ground: 0 0% 0%;
+    --surface: 0 0% 0%;
+    --sunken: 164 24% 9%;
+    --ink: 98 27% 94%;
+    --soft: 158 14% 68%;
+    --line: 164 20% 20%;
+    --bus: 2 66% 48%;
+    --bus-text: 6 100% 78%;
+    --leaf: 146 52% 58%;
+    --road: 164 24% 9%;
   }
-}
 
-@layer base {
   * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(circle at 12% 8%, hsl(207 68% 93% / 0.55) 0, transparent 38%),
-      radial-gradient(circle at 88% 100%, hsl(194 60% 92% / 0.35) 0, transparent 32%);
-    background-attachment: fixed;
-    font-feature-settings: 'rlig' 1, 'calt' 1;
-    font-family: var(--font-sans), 'Segoe UI', sans-serif;
-    letter-spacing: -0.01em;
+    @apply border-line;
   }
 
-  code,
-  kbd,
-  pre {
-    font-family: var(--font-mono), 'SFMono-Regular', ui-monospace, monospace;
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.25);
-    color: hsl(var(--foreground));
+    background: hsl(var(--sun) / 0.6);
   }
 }
 
-/* Glassmorphism utilities */
-@layer utilities {
-  .glass {
-    @apply bg-card/85 backdrop-blur-sm border border-border;
+@layer components {
+  /* Lettering as painted on a bus: heavy and slightly narrow. */
+  .painted {
+    font-weight: 800;
+    font-stretch: 88%;
+    line-height: 1.12;
   }
-  .glass-dark {
-    @apply bg-card/90 backdrop-blur-sm border border-border;
+
+  .button {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .panel-shadow {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 26px rgba(15, 23, 42, 0.06);
+  .button-bus {
+    @apply bg-bus text-white hover:brightness-90;
   }
-  .glow-primary {
-    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18);
+  .button-plain {
+    @apply border bg-surface text-ink hover:bg-sunken;
   }
-  .text-gradient {
-    @apply text-foreground;
+  .button-quiet {
+    @apply px-3 text-soft hover:bg-sunken hover:text-ink;
+  }
+
+  .tok-keyword {
+    @apply text-bus-text;
+  }
+  .dark .tok-keyword,
+  .amoled .tok-keyword {
+    @apply text-sun;
+  }
+  .tok-string {
+    @apply text-leaf;
+  }
+  .tok-comment {
+    @apply text-soft;
   }
 }
 
-/* Monaco editor overrides */
+/* The bus on the home page */
+.bus-arrive {
+  animation: arrive 1.1s cubic-bezier(0.16, 0.9, 0.3, 1);
+}
+.bus-arrive .bus-wheel {
+  animation: roll 1.1s cubic-bezier(0.16, 0.9, 0.3, 1);
+}
+@keyframes arrive {
+  from {
+    transform: translateX(-105vw);
+  }
+}
+@keyframes roll {
+  from {
+    transform: rotate(-1080deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .monaco-editor .margin {
   background: transparent !important;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/30 rounded-full;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/50;
-}
-
-/* Terminal cursor animation */
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-.cursor-blink::after {
-  content: '▋';
-  animation: blink 1s step-end infinite;
-  @apply text-primary;
 }

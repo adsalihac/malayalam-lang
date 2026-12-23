@@ -1,47 +1,35 @@
 import type { Metadata } from 'next';
-import { Manrope, IBM_Plex_Mono } from 'next/font/google';
+import { Anek_Malayalam, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 
-const manrope = Manrope({
-  subsets: ['latin'],
+const anek = Anek_Malayalam({
+  subsets: ['latin', 'malayalam'],
+  axes: ['wdth'],
   variable: '--font-sans',
-  weight: ['400', '500', '600', '700'],
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
-  weight: ['400', '500', '600'],
+  weight: ['400', '600'],
 });
 
+const title = 'MalayalamLang: write code in Malayalam';
+const description =
+  'A programming language with Malayalam and Manglish keywords. Learn it in ten short lessons and run your programs in the browser.';
+
 export const metadata: Metadata = {
-  title: 'MalayalamLang Playground',
-  description:
-    'Write and run Malayalam programming language code directly in your browser. A modern playground for the MalayalamLang transpiler.',
-  keywords: ['malayalam', 'programming', 'language', 'playground', 'compiler'],
-  icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
-  },
-  openGraph: {
-    title: 'MalayalamLang Playground',
-    description: 'Write code in Malayalam and run it in the browser',
-    type: 'website',
-  },
+  title: { default: title, template: '%s · MalayalamLang' },
+  description,
+  keywords: ['malayalam', 'manglish', 'programming', 'language', 'playground', 'compiler'],
+  openGraph: { title, description, type: 'website' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ml" suppressHydrationWarning>
-      <body className={`${manrope.variable} ${ibmPlexMono.variable} font-sans antialiased`}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${anek.variable} ${plexMono.variable}`}>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -1,20 +1,8 @@
 {
-  "components/Editor.tsx -> @/lib/monacoLanguage": {
-    "id": "components/Editor.tsx -> @/lib/monacoLanguage",
-    "files": [
-      "static/chunks/_app-pages-browser_src_lib_monacoLanguage_ts.js"
-    ]
-  },
-  "components/Editor.tsx -> @monaco-editor/react": {
-    "id": "components/Editor.tsx -> @monaco-editor/react",
+  "components/CodeEditor.tsx -> @monaco-editor/react": {
+    "id": "components/CodeEditor.tsx -> @monaco-editor/react",
     "files": [
       "static/chunks/_app-pages-browser_node_modules_pnpm_monaco-editor_react_4_7_0_monaco-editor_0_52_2_react-dom-c26de8.js"
-    ]
-  },
-  "lib/compiler.ts -> @malayalamlang/core": {
-    "id": "lib/compiler.ts -> @malayalamlang/core",
-    "files": [
-      "static/chunks/_app-pages-browser_packages_core_src_index_ts.js"
     ]
   }
 }

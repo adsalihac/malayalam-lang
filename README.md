@@ -103,7 +103,7 @@ pera = "malayalam"
 ### Loops
 
 ```ml
-എന്ത് (i = 0; i < 5; i = i + 1) {
+എതിരായ (i = 0; i < 5; i = i + 1) {
   കാണിക്കുക(i)
 }
 ```
@@ -172,7 +172,7 @@ code --install-extension MalayalamLang.malayalam-language
   മടങ്ങി fib(n - 1) + fib(n - 2)
 }
 
-എന്ത് (i = 0; i < 10; i = i + 1) {
+എതിരായ (i = 0; i < 10; i = i + 1) {
   കാണിക്കുക(fib(i))
 }
 ```

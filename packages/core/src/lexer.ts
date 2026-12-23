@@ -1,46 +1,7 @@
-// Tamil, Kannada, Telugu mappings for common keywords
-export const MALAYALAM_KEYWORDS = {
-  // Output
-  കാണിക്കുക: 'print',
-  kanikkuka: 'print',
+import { CompileError } from './errors.js';
+import { MALAYALAM_KEYWORDS, normalizeWord } from './keywords.js';
 
-  // Control flow
-  എങ്കിൽ: 'if',
-  enkil: 'if',
-  അല്ലെങ്കിൽ: 'else',
-  allenkil: 'else',
-  എന്ത്: 'while',
-  enth: 'while',
-  എതിരായ: 'for',
-  ethiraya: 'for',
-
-  // Function
-  ഫങ്ക്ഷൻ: 'function',
-  function: 'function',
-
-  // Return
-  മടങ്ങി: 'return',
-  matangi: 'return',
-
-  // Boolean
-  സത്യം: 'true',
-  sathyam: 'true',
-  തെറ്റ്: 'false',
-  thett: 'false',
-
-  // Null
-  നൾ: 'null',
-  null: 'null',
-  വിവരണം: 'undefined',
-  vivaranam: 'undefined',
-
-  // Operators
-  കൂടെ: 'and',
-  kude: 'and',
-  അല്ല: 'not',
-  alla: 'not',
-};
-
+export { MALAYALAM_KEYWORDS } from './keywords.js';
 export const MALAYALAM_TO_JS: { [key: string]: string } = MALAYALAM_KEYWORDS;
 
 export type TokenType =
@@ -54,6 +15,10 @@ export type TokenType =
   | 'TRUE'
   | 'FALSE'
   | 'NULL'
+  | 'UNDEFINED'
+  | 'BREAK'
+  | 'CONTINUE'
+  | 'TYPEOF'
   | 'AND'
   | 'OR'
   | 'NOT'
@@ -64,6 +29,9 @@ export type TokenType =
   | 'RPAREN'
   | 'LBRACE'
   | 'RBRACE'
+  | 'LBRACKET'
+  | 'RBRACKET'
+  | 'DOT'
   | 'SEMICOLON'
   | 'COMMA'
   | 'EQUALS'
@@ -89,6 +57,11 @@ export interface Token {
   value: string;
   line: number;
   column: number;
+  /** Offsets of the token in the source text. */
+  start: number;
+  end: number;
+  /** The concept a keyword stands for, e.g. `if`. */
+  keyword?: string;
 }
 
 // Keyword to token type mapping
@@ -103,10 +76,50 @@ const KEYWORD_TOKEN_MAP: { [key: string]: TokenType } = {
   true: 'TRUE',
   false: 'FALSE',
   null: 'NULL',
+  undefined: 'UNDEFINED',
+  break: 'BREAK',
+  continue: 'CONTINUE',
+  typeof: 'TYPEOF',
   and: 'AND',
   or: 'OR',
   not: 'NOT',
 };
+
+const OPERATORS: { [key: string]: TokenType } = {
+  '==': 'EQ',
+  '!=': 'NE',
+  '<=': 'LE',
+  '>=': 'GE',
+  '&&': 'AND',
+  '||': 'OR',
+  '++': 'INCREMENT',
+  '--': 'DECREMENT',
+  '+=': 'PLUS_EQUALS',
+  '-=': 'MINUS_EQUALS',
+  '!': 'NOT',
+  '(': 'LPAREN',
+  ')': 'RPAREN',
+  '{': 'LBRACE',
+  '}': 'RBRACE',
+  '[': 'LBRACKET',
+  ']': 'RBRACKET',
+  '.': 'DOT',
+  ';': 'SEMICOLON',
+  ',': 'COMMA',
+  '=': 'EQUALS',
+  '+': 'PLUS',
+  '-': 'MINUS',
+  '*': 'MULTIPLY',
+  '/': 'DIVIDE',
+  '%': 'MODULO',
+  '<': 'LT',
+  '>': 'GT',
+};
+
+const ESCAPES: { [key: string]: string } = { n: '\n', t: '\t' };
+
+const lookup = <T>(table: { [key: string]: T }, key: string): T | undefined =>
+  Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 
 export class Lexer {
   private source: string;
@@ -119,249 +132,130 @@ export class Lexer {
     this.source = source;
   }
 
-  private currentChar(): string | null {
-    if (this.position >= this.source.length) return null;
-    return this.source[this.position];
+  private current(): string {
+    return this.source.charAt(this.position);
   }
 
-  private peekChar(offset: number = 1): string | null {
-    const pos = this.position + offset;
-    if (pos >= this.source.length) return null;
-    return this.source[pos];
-  }
-
-  private advance(): void {
-    if (this.currentChar() === '\n') {
+  private advance(): string {
+    const char = this.current();
+    if (char === '\n') {
       this.line++;
       this.column = 1;
     } else {
       this.column++;
     }
     this.position++;
+    return char;
   }
 
-  private skipWhitespace(): void {
-    while (this.currentChar() && /\s/.test(this.currentChar()!)) {
-      this.advance();
-    }
-  }
-
-  private skipComment(): void {
-    if (this.currentChar() === '/' && this.peekChar() === '/') {
-      while (this.currentChar() && this.currentChar() !== '\n') {
-        this.advance();
-      }
-    }
-  }
-
-  private readString(quote: string): string {
+  private readWhile(pattern: RegExp): string {
     let value = '';
-    this.advance(); // Skip opening quote
+    while (this.current() && pattern.test(this.current())) {
+      value += this.advance();
+    }
+    return value;
+  }
 
-    while (this.currentChar() && this.currentChar() !== quote) {
-      if (this.currentChar() === '\\') {
-        this.advance();
-        const escaped = this.currentChar();
-        if (escaped === 'n') value += '\n';
-        else if (escaped === 't') value += '\t';
-        else if (escaped === '"') value += '"';
-        else if (escaped === "'") value += "'";
-        else if (escaped === '\\') value += '\\';
-        else value += escaped;
-        this.advance();
+  private readString(): string {
+    const { line, column } = this;
+    const quote = this.advance();
+    let value = '';
+
+    while (this.current() !== quote) {
+      if (!this.current() || this.current() === '\n') {
+        throw new CompileError(
+          `Text is missing its closing ${quote} at line ${line}, column ${column}`,
+          'unterminated-string',
+          line,
+          column
+        );
+      }
+      const char = this.advance();
+      if (char === '\\' && this.current()) {
+        const escaped = this.advance();
+        value += lookup(ESCAPES, escaped) ?? escaped;
       } else {
-        value += this.currentChar();
-        this.advance();
+        value += char;
       }
     }
 
-    if (this.currentChar() === quote) {
-      this.advance(); // Skip closing quote
-    }
-
+    this.advance();
     return value;
   }
 
   private readNumber(): string {
-    let value = '';
-    while (this.currentChar() && /[0-9.]/.test(this.currentChar()!)) {
-      value += this.currentChar();
-      this.advance();
-    }
-    return value;
-  }
-
-  private readIdentifierOrKeyword(): string {
-    let value = '';
-    while (
-      this.currentChar() &&
-      /[a-zA-Z0-9_\u0D00-\u0D7F]/.test(this.currentChar()!)
+    let value = this.readWhile(/[0-9]/);
+    if (
+      this.current() === '.' &&
+      /[0-9]/.test(this.source.charAt(this.position + 1))
     ) {
-      value += this.currentChar();
-      this.advance();
+      value += this.advance() + this.readWhile(/[0-9]/);
     }
     return value;
   }
 
-  private addToken(type: TokenType, value: string): void {
-    this.tokens.push({
-      type,
-      value,
-      line: this.line,
-      column: this.column - value.length,
-    });
+  /** Read one token's text and report what it is. */
+  private readToken(): Pick<Token, 'type' | 'value' | 'keyword'> {
+    const char = this.current();
+
+    if (char === '"' || char === "'") {
+      return { type: 'STRING', value: this.readString() };
+    }
+
+    if (/[0-9]/.test(char)) {
+      return { type: 'NUMBER', value: this.readNumber() };
+    }
+
+    if (/[\u0D00-\u0D7Fa-zA-Z_]/.test(char)) {
+      const value = normalizeWord(
+        this.readWhile(/[\u0D00-\u0D7F\w\u200C\u200D]/)
+      );
+      const keyword = lookup(MALAYALAM_KEYWORDS, value) ?? value;
+      const type = lookup(KEYWORD_TOKEN_MAP, keyword);
+      return type
+        ? { type, value, keyword }
+        : { type: 'IDENTIFIER', value };
+    }
+
+    for (const length of [2, 1]) {
+      const operator = this.source.slice(
+        this.position,
+        this.position + length
+      );
+      const type = lookup(OPERATORS, operator);
+      if (type) {
+        for (let i = 0; i < length; i++) this.advance();
+        return { type, value: operator };
+      }
+    }
+
+    throw new CompileError(
+      `Unexpected character '${char}' at line ${this.line}, column ${this.column}`,
+      'unexpected-character',
+      this.line,
+      this.column,
+      undefined,
+      char
+    );
   }
 
   tokenize(): Token[] {
-    while (this.position < this.source.length) {
-      this.skipWhitespace();
+    for (;;) {
+      this.readWhile(/\s/);
 
-      if (this.position >= this.source.length) break;
-
-      // Comments
-      if (this.currentChar() === '/' && this.peekChar() === '/') {
-        this.skipComment();
+      if (this.source.startsWith('//', this.position)) {
+        this.readWhile(/[^\n]/);
         continue;
       }
 
-      const char = this.currentChar()!;
-
-      // Strings
-      if (char === '"' || char === "'") {
-        const value = this.readString(char);
-        this.addToken('STRING', value);
-        continue;
+      const { line, column, position: start } = this;
+      if (start >= this.source.length) {
+        this.tokens.push({ type: 'EOF', value: '', line, column, start, end: start });
+        return this.tokens;
       }
 
-      // Numbers
-      if (/[0-9]/.test(char)) {
-        const value = this.readNumber();
-        this.addToken('NUMBER', value);
-        continue;
-      }
-
-      // Identifiers and keywords (including Malayalam)
-      if (/[a-zA-Z_\u0D00-\u0D7F]/.test(char)) {
-        const value = this.readIdentifierOrKeyword();
-
-        // Check if it's a Malayalam keyword
-        const jsKeyword = MALAYALAM_TO_JS[value];
-        if (jsKeyword) {
-          const tokenType = KEYWORD_TOKEN_MAP[jsKeyword];
-          this.addToken(tokenType, value);
-        } else if (KEYWORD_TOKEN_MAP[value]) {
-          this.addToken(KEYWORD_TOKEN_MAP[value], value);
-        } else {
-          this.addToken('IDENTIFIER', value);
-        }
-        continue;
-      }
-
-      // Two-character operators
-      const twoChar = char + this.peekChar();
-      if (twoChar === '==') {
-        this.addToken('EQ', '==');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '!=') {
-        this.addToken('NE', '!=');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '<=') {
-        this.addToken('LE', '<=');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '>=') {
-        this.addToken('GE', '>=');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '++') {
-        this.addToken('INCREMENT', '++');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '--') {
-        this.addToken('DECREMENT', '--');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '+=') {
-        this.addToken('PLUS_EQUALS', '+=');
-        this.advance();
-        this.advance();
-        continue;
-      }
-      if (twoChar === '-=') {
-        this.addToken('MINUS_EQUALS', '-=');
-        this.advance();
-        this.advance();
-        continue;
-      }
-
-      // Single-character operators
-      switch (char) {
-        case '(':
-          this.addToken('LPAREN', '(');
-          break;
-        case ')':
-          this.addToken('RPAREN', ')');
-          break;
-        case '{':
-          this.addToken('LBRACE', '{');
-          break;
-        case '}':
-          this.addToken('RBRACE', '}');
-          break;
-        case ';':
-          this.addToken('SEMICOLON', ';');
-          break;
-        case ',':
-          this.addToken('COMMA', ',');
-          break;
-        case '=':
-          this.addToken('EQUALS', '=');
-          break;
-        case '+':
-          this.addToken('PLUS', '+');
-          break;
-        case '-':
-          this.addToken('MINUS', '-');
-          break;
-        case '*':
-          this.addToken('MULTIPLY', '*');
-          break;
-        case '/':
-          this.addToken('DIVIDE', '/');
-          break;
-        case '%':
-          this.addToken('MODULO', '%');
-          break;
-        case '<':
-          this.addToken('LT', '<');
-          break;
-        case '>':
-          this.addToken('GT', '>');
-          break;
-        default:
-          throw new Error(
-            `Unexpected character '${char}' at line ${this.line}, column ${this.column}`
-          );
-      }
-
-      this.advance();
+      const token = this.readToken();
+      this.tokens.push({ ...token, line, column, start, end: this.position });
     }
-
-    this.addToken('EOF', '');
-    return this.tokens;
   }
 }

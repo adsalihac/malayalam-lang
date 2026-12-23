@@ -31,6 +31,10 @@ uyaram = 5.8
 
 Variables don't need explicit type declarations. Types are inferred from values.
 
+The first assignment creates a variable and later ones change it. A function can
+change a variable from outside it; a variable first set inside a function stays
+in that function.
+
 ## Data Types
 
 ### Strings
@@ -47,14 +51,26 @@ Variables don't need explicit type declarations. Types are inferred from values.
 
 ### Booleans
 ```ml
-സത്യം = സത്യം        // true
-തെറ്റ് = തെറ്റ്        // false
+തുറന്നത് = സത്യം      // true
+അടച്ചത് = തെറ്റ്       // false
 ```
 
 ### Null
 ```ml
 കാലി = നൾ            // null
 ```
+
+### Lists
+```ml
+നിറങ്ങൾ = ["ചുവപ്പ്", "പച്ച"]
+നിറങ്ങൾ.push("നീല")
+നിറങ്ങൾ[0] = "മഞ്ഞ"
+
+കാണിക്കുക(നിറങ്ങൾ[0])       // മഞ്ഞ
+കാണിക്കുക(length(നിറങ്ങൾ))   // 3
+```
+
+Counting starts at 0.
 
 ## Operators
 
@@ -82,14 +98,16 @@ a >= b                // Greater than or equal
 
 ### Logical
 ```ml
-കൂടെ (and)
-അല്ലെങ്കിൽ (or)
-അല്ല (not)
+കൂടെ / kude (and)
+അഥവാ / athava (or)
+അല്ല / alla (not)
 
 a കൂടെ b             // a and b
-a അല്ലെങ്കിൽ b          // a or b
+a അഥവാ b            // a or b
 അല്ല a               // not a
 ```
+
+Between two conditions, `അല്ലെങ്കിൽ` also means "or".
 
 ### Assignment
 ```ml
@@ -170,12 +188,12 @@ enkil (vayas > 18) {
 }
 
 // Calculate area of circle
-ഫങ്ക്ഷൻ വൃത്തത്തിന്റെ ഏരിയ(r) {
+ഫങ്ക്ഷൻ വൃത്തവിസ്തീർണ്ണം(r) {
   മടങ്ങി 3.14 * r * r
 }
 
 കാണിക്കുക(ചതുരം(5))              // 25
-കാണിക്കുക(വൃത്തത്തിന്റെ ഏരിയ(5))  // 78.5
+കാണിക്കുക(വൃത്തവിസ്തീർണ്ണം(5))  // 78.5
 ```
 
 ## Loops
@@ -195,6 +213,18 @@ i = 0
 ```ml
 എതിരായ (i = 0; i < 5; i = i + 1) {
   കാണിക്കുക(i)
+}
+```
+
+### Leaving or Skipping
+
+`നിർത്തുക` (nirthuka) leaves the loop. `തുടരുക` (thudaruka) skips to the next turn.
+
+```ml
+എതിരായ (i = 1; i <= 9; i++) {
+  എങ്കിൽ (i == 2) { തുടരുക }
+  എങ്കിൽ (i == 4) { നിർത്തുക }
+  കാണിക്കുക(i)   // 1, 3
 }
 ```
 

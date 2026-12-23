@@ -3,7 +3,6 @@ export interface Example {
   label: string;
   description: string;
   code: string;
-  icon: string;
 }
 
 export const EXAMPLES: Example[] = [
@@ -11,7 +10,6 @@ export const EXAMPLES: Example[] = [
     id: 'hello-world',
     label: 'Hello World',
     description: 'ഹലോ ലോകം – first program',
-    icon: '👋',
     code: `// ഹലോ, ലോകം! – Hello, World!
 കാണിക്കുക("ഹലോ, ലോകം!")
 കാണിക്കുക("Hello from MalayalamLang!")
@@ -21,7 +19,6 @@ export const EXAMPLES: Example[] = [
     id: 'variables',
     label: 'Variables',
     description: 'Variable declarations and operations',
-    icon: '📦',
     code: `// വേരിയബിൾ ഉദാഹരണം – Variables Example
 പേര് = "അർജുൻ"
 പ്രായം = 25
@@ -46,7 +43,6 @@ y = 20
     id: 'conditionals',
     label: 'Conditionals',
     description: 'if/else statements',
-    icon: '🔀',
     code: `// ഉപാധി ഉദാഹരണം – Conditionals Example
 എണ്ണം = 10
 
@@ -73,7 +69,6 @@ grade = 85
     id: 'loops',
     label: 'Loops',
     description: 'while and for loops',
-    icon: '🔄',
     code: `// ആവർത്തനം – Loops Example
 കാണിക്കുക("1 മുതൽ 5 വരെ:")
 
@@ -95,7 +90,6 @@ count = 1
     id: 'functions',
     label: 'Functions',
     description: 'Function declarations and calls',
-    icon: '⚙️',
     code: `// ഫങ്ക്ഷൻ ഉദാഹരണം – Functions Example
 ഫങ്ക്ഷൻ greet(name) {
   കാണിക്കുക("നമസ്കാരം,")
@@ -121,7 +115,6 @@ greet("ലക്ഷ്മി")
     id: 'factorial',
     label: 'Factorial',
     description: 'Recursive factorial computation',
-    icon: '🔢',
     code: `// ഫാക്ടോറിയൽ – Factorial (Recursive)
 ഫങ്ക്ഷൻ factorial(n) {
   എങ്കിൽ (n <= 1) {
@@ -141,7 +134,6 @@ greet("ലക്ഷ്മി")
     id: 'fibonacci',
     label: 'Fibonacci',
     description: 'Fibonacci sequence generation',
-    icon: '🌀',
     code: `// ഫിബോനാച്ചി – Fibonacci Sequence
 ഫങ്ക്ഷൻ fib(n) {
   എങ്കിൽ (n <= 1) {
@@ -160,7 +152,6 @@ greet("ലക്ഷ്മി")
     id: 'calculator',
     label: 'Calculator',
     description: 'A simple calculator with functions',
-    icon: '🧮',
     code: `// കാൽക്കുലേറ്റർ – Calculator
 ഫങ്ക്ഷൻ add(a, b) {
   മടങ്ങി a + b
@@ -192,9 +183,36 @@ greet("ലക്ഷ്മി")
 കാണിക്കുക(divide(10, 5))
 `,
   },
+  {
+    id: 'lists',
+    label: 'Lists',
+    description: 'Store many values and walk through them',
+    code: `// പട്ടിക – Lists
+സ്റ്റോപ്പുകൾ = ["ആലുവ", "കളമശ്ശേരി", "ഇടപ്പള്ളി"]
+സ്റ്റോപ്പുകൾ.push("വൈറ്റില")
+
+എതിരായ (i = 0; i < length(സ്റ്റോപ്പുകൾ); i++) {
+  കാണിക്കുക(i + 1, സ്റ്റോപ്പുകൾ[i])
+}
+`,
+  },
+  {
+    id: 'prime-numbers',
+    label: 'Prime numbers',
+    description: 'Stop a loop early with നിർത്തുക',
+    code: `// അഭാജ്യ സംഖ്യകൾ – Prime numbers up to 30
+എതിരായ (n = 2; n <= 30; n++) {
+  prime = സത്യം
+  എതിരായ (d = 2; d * d <= n; d++) {
+    എങ്കിൽ (n % d == 0) {
+      prime = തെറ്റ്
+      നിർത്തുക
+    }
+  }
+  എങ്കിൽ (prime) {
+    കാണിക്കുക(n)
+  }
+}
+`,
+  },
 ];
-
-export const getExampleById = (id: string): Example | undefined =>
-  EXAMPLES.find((e) => e.id === id);
-
-export const DEFAULT_EXAMPLE_ID = 'hello-world';

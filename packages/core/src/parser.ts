@@ -1,9 +1,12 @@
-import { Token, TokenType, MALAYALAM_TO_JS } from './lexer.js';
+import { CompileError } from './errors.js';
+import { Token, TokenType } from './lexer.js';
 import * as AST from './ast.js';
 
 export class Parser {
   private tokens: Token[];
   private current: number = 0;
+  private loopDepth: number = 0;
+  private blockDepth: number = 0;
 
   constructor(tokens: Token[]) {
     this.tokens = tokens;
@@ -35,8 +38,13 @@ export class Parser {
   private expect(type: TokenType): Token {
     const token = this.currentToken();
     if (token.type !== type) {
-      throw new Error(
-        `Expected ${type} but got ${token.type} at line ${token.line}, column ${token.column}`
+      throw new CompileError(
+        `Expected ${type} but got ${token.type} at line ${token.line}, column ${token.column}`,
+        'expected-token',
+        token.line,
+        token.column,
+        type,
+        token.type
       );
     }
     return this.advance();
@@ -76,6 +84,11 @@ export class Parser {
       // Continue
     }
 
+    // Nothing left after a trailing semicolon
+    if (this.match('EOF') || (this.blockDepth > 0 && this.match('RBRACE'))) {
+      return null;
+    }
+
     if (this.match('FUNCTION')) {
       return this.parseFunctionDeclaration();
     }
@@ -94,6 +107,24 @@ export class Parser {
 
     if (this.match('RETURN')) {
       return this.parseReturnStatement();
+    }
+
+    if (this.match('BREAK', 'CONTINUE')) {
+      const token = this.advance();
+      if (this.loopDepth === 0) {
+        throw new CompileError(
+          `'${token.value}' only works inside a loop, at line ${token.line}, column ${token.column}`,
+          'outside-loop',
+          token.line,
+          token.column,
+          undefined,
+          token.value
+        );
+      }
+      this.consume('SEMICOLON');
+      return {
+        type: token.type === 'BREAK' ? 'BreakStatement' : 'ContinueStatement',
+      };
     }
 
     if (this.match('LBRACE')) {
@@ -152,7 +183,11 @@ export class Parser {
 
     this.expect('RPAREN');
 
+    // A loop around the function does not make `break` valid inside it.
+    const outerLoopDepth = this.loopDepth;
+    this.loopDepth = 0;
     const body = this.parseBlockStatement();
+    this.loopDepth = outerLoopDepth;
 
     return {
       type: 'FunctionDeclaration',
@@ -198,7 +233,7 @@ export class Parser {
     const test = this.parseExpression();
     this.expect('RPAREN');
 
-    const body = this.parseBlockStatement();
+    const body = this.parseLoopBody();
 
     return {
       type: 'WhileStatement',
@@ -250,7 +285,7 @@ export class Parser {
 
     this.expect('RPAREN');
 
-    const body = this.parseBlockStatement();
+    const body = this.parseLoopBody();
 
     return {
       type: 'ForStatement',
@@ -266,7 +301,7 @@ export class Parser {
 
     let argument: AST.Expression | null = null;
 
-    if (!this.match('SEMICOLON') && !this.match('RBRACE')) {
+    if (!this.match('SEMICOLON', 'RBRACE', 'EOF')) {
       argument = this.parseExpression();
     }
 
@@ -278,8 +313,16 @@ export class Parser {
     };
   }
 
+  private parseLoopBody(): AST.BlockStatement {
+    this.loopDepth++;
+    const body = this.parseBlockStatement();
+    this.loopDepth--;
+    return body;
+  }
+
   private parseBlockStatement(): AST.BlockStatement {
     this.expect('LBRACE');
+    this.blockDepth++;
 
     const body: AST.Statement[] = [];
 
@@ -291,6 +334,7 @@ export class Parser {
     }
 
     this.expect('RBRACE');
+    this.blockDepth--;
 
     return {
       type: 'BlockStatement',
@@ -306,17 +350,18 @@ export class Parser {
     const expr = this.parseLogicalOr();
 
     if (this.match('EQUALS', 'PLUS_EQUALS', 'MINUS_EQUALS')) {
-      const operator = this.advance().value;
+      const token = this.advance();
+      const operator = token.value;
       const right = this.parseAssignment();
 
-      if (expr.type !== 'Identifier') {
-        throw new Error('Invalid assignment target');
+      if (expr.type !== 'Identifier' && expr.type !== 'MemberExpression') {
+        throw this.invalidTarget(token);
       }
 
       return {
         type: 'AssignmentExpression',
         operator,
-        left: expr as AST.Identifier,
+        left: expr,
         right,
       };
     }
@@ -324,11 +369,24 @@ export class Parser {
     return expr;
   }
 
+  private invalidTarget(token: Token): CompileError {
+    return new CompileError(
+      `Only a name can be changed with '${token.value}' at line ${token.line}, column ${token.column}`,
+      'invalid-target',
+      token.line,
+      token.column,
+      undefined,
+      token.value
+    );
+  }
+
   private parseLogicalOr(): AST.Expression {
     let expr = this.parseLogicalAnd();
 
-    while (this.match('OR')) {
-      const operator = this.advance().value;
+    // അല്ലെങ്കിൽ means both `else` and `or`; inside an expression it is `or`.
+    while (this.match('OR', 'ELSE')) {
+      this.advance();
+      const operator = 'or';
       const right = this.parseLogicalAnd();
 
       expr = {
@@ -346,7 +404,8 @@ export class Parser {
     let expr = this.parseEquality();
 
     while (this.match('AND')) {
-      const operator = this.advance().value;
+      this.advance();
+      const operator = 'and';
       const right = this.parseEquality();
 
       expr = {
@@ -433,8 +492,9 @@ export class Parser {
   }
 
   private parseUnary(): AST.Expression {
-    if (this.match('NOT', 'MINUS')) {
-      const operator = this.advance().value;
+    if (this.match('NOT', 'MINUS', 'TYPEOF')) {
+      const token = this.advance();
+      const operator = token.keyword ?? (token.type === 'NOT' ? 'not' : '-');
       const argument = this.parseUnary();
 
       return {
@@ -466,8 +526,12 @@ export class Parser {
   private parsePostfix(): AST.Expression {
     let expr = this.parsePrimary();
 
-    while (true) {
-      if (this.match('LPAREN')) {
+    for (;;) {
+      // A bracket on a new line starts a new statement.
+      const sameLine =
+        this.currentToken().line === this.tokens[this.current - 1].line;
+
+      if (this.match('LPAREN') && sameLine) {
         this.advance();
         const args: AST.Expression[] = [];
 
@@ -485,17 +549,37 @@ export class Parser {
           callee: expr,
           arguments: args,
         };
-      } else if (this.match('INCREMENT', 'DECREMENT')) {
-        const operator = this.advance().value;
+      } else if (this.match('LBRACKET') && sameLine) {
+        this.advance();
+        const property = this.parseExpression();
+        this.expect('RBRACKET');
+        expr = {
+          type: 'MemberExpression',
+          object: expr,
+          property,
+          computed: true,
+        };
+      } else if (this.match('DOT')) {
+        this.advance();
+        const name = this.expect('IDENTIFIER').value;
+        expr = {
+          type: 'MemberExpression',
+          object: expr,
+          property: { type: 'Identifier', name },
+          computed: false,
+        };
+      } else if (this.match('INCREMENT', 'DECREMENT') && sameLine) {
+        const token = this.advance();
+        const operator = token.value;
 
-        if (expr.type !== 'Identifier') {
-          throw new Error('Invalid update expression target');
+        if (expr.type !== 'Identifier' && expr.type !== 'MemberExpression') {
+          throw this.invalidTarget(token);
         }
 
         expr = {
           type: 'UpdateExpression',
           operator,
-          argument: expr as AST.Identifier,
+          argument: expr,
           prefix: false,
         };
       } else {
@@ -534,6 +618,28 @@ export class Parser {
       };
     }
 
+    if (this.match('UNDEFINED')) {
+      this.advance();
+      return {
+        type: 'Literal',
+        value: undefined,
+        raw: 'undefined',
+      };
+    }
+
+    if (this.match('LBRACKET')) {
+      this.advance();
+      const elements: AST.Expression[] = [];
+      while (!this.match('RBRACKET')) {
+        elements.push(this.parseExpression());
+        if (!this.match('RBRACKET')) {
+          this.expect('COMMA');
+        }
+      }
+      this.expect('RBRACKET');
+      return { type: 'ArrayExpression', elements };
+    }
+
     if (this.match('NUMBER')) {
       const token = this.advance();
       const value = parseFloat(token.value);
@@ -549,7 +655,7 @@ export class Parser {
       return {
         type: 'Literal',
         value: token.value,
-        raw: `"${token.value}"`,
+        raw: JSON.stringify(token.value),
       };
     }
 
@@ -562,7 +668,7 @@ export class Parser {
     }
 
     if (this.match('PRINT')) {
-      const token = this.advance();
+      this.advance();
       return {
         type: 'Identifier',
         name: 'console.log',
@@ -576,8 +682,14 @@ export class Parser {
       return expr;
     }
 
-    throw new Error(
-      `Unexpected token ${this.currentToken().type} at line ${this.currentToken().line}`
+    const token = this.currentToken();
+    throw new CompileError(
+      `Unexpected token ${token.type} at line ${token.line}, column ${token.column}`,
+      'unexpected-token',
+      token.line,
+      token.column,
+      undefined,
+      token.type
     );
   }
 }

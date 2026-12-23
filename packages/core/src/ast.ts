@@ -15,6 +15,8 @@ export type Statement =
   | WhileStatement
   | ForStatement
   | ReturnStatement
+  | BreakStatement
+  | ContinueStatement
   | BlockStatement;
 
 export interface ExpressionStatement extends ASTNode {
@@ -61,6 +63,14 @@ export interface ReturnStatement extends ASTNode {
   argument: Expression | null;
 }
 
+export interface BreakStatement extends ASTNode {
+  type: 'BreakStatement';
+}
+
+export interface ContinueStatement extends ASTNode {
+  type: 'ContinueStatement';
+}
+
 export interface BlockStatement extends ASTNode {
   type: 'BlockStatement';
   body: Statement[];
@@ -73,7 +83,9 @@ export type Expression =
   | UnaryExpression
   | CallExpression
   | AssignmentExpression
-  | UpdateExpression;
+  | UpdateExpression
+  | ArrayExpression
+  | MemberExpression;
 
 export interface Identifier extends ASTNode {
   type: 'Identifier';
@@ -82,7 +94,7 @@ export interface Identifier extends ASTNode {
 
 export interface Literal extends ASTNode {
   type: 'Literal';
-  value: string | number | boolean | null;
+  value: string | number | boolean | null | undefined;
   raw: string;
 }
 
@@ -109,13 +121,26 @@ export interface CallExpression extends ASTNode {
 export interface AssignmentExpression extends ASTNode {
   type: 'AssignmentExpression';
   operator: string;
-  left: Identifier;
+  left: Identifier | MemberExpression;
   right: Expression;
 }
 
 export interface UpdateExpression extends ASTNode {
   type: 'UpdateExpression';
   operator: string;
-  argument: Identifier;
+  argument: Identifier | MemberExpression;
   prefix: boolean;
+}
+
+export interface ArrayExpression extends ASTNode {
+  type: 'ArrayExpression';
+  elements: Expression[];
+}
+
+export interface MemberExpression extends ASTNode {
+  type: 'MemberExpression';
+  object: Expression;
+  /** An expression for `list[i]`, a plain name for `list.length`. */
+  property: Expression;
+  computed: boolean;
 }

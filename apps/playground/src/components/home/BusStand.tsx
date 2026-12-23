@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { BusFront } from '@/components/art/BusStand';
 import { useProgress } from '@/hooks/useProgress';
 import { DRIVE_LEVELS } from '@/lib/games/drive';
@@ -49,7 +50,10 @@ export function BusStand() {
                 </span>
               </span>
               <span className="flex flex-1 flex-col items-center gap-0.5 bg-road px-1.5 pb-6 pt-4 text-center">
-                <span className="painted text-[clamp(1.2rem,2.2vw,1.875rem)] !leading-tight group-hover:underline">{title}</span>
+                <span className="painted flex items-center gap-2 text-[clamp(1.2rem,2.2vw,1.875rem)] !leading-tight group-hover:underline">
+                  {title}
+                  <ArrowRight className="hidden h-6 w-6 text-sun transition-transform group-hover:translate-x-1 sm:block" strokeWidth={2.8} aria-hidden="true" />
+                </span>
                 <span className="text-[clamp(0.94rem,1.3vw,1.125rem)] leading-snug text-white/80">{note}</span>
               </span>
             </Link>

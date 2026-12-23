@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { GameBar, RoundTabs } from '@/components/games/GameBar';
 import { HighlightedCode } from '@/components/HighlightedCode';
+import { KiliPicture } from '@/components/art/Crew';
 import { RouteStrip } from '@/components/RouteStrip';
 import { Verdict } from '@/components/Verdict';
 import { useProgress } from '@/hooks/useProgress';
@@ -92,9 +93,12 @@ function Questions({
       {question && (
         <>
           <div className="mx-auto w-full max-w-4xl flex-1 px-5 py-9 sm:px-8 sm:py-12">
-            <pre className="min-h-[130px] overflow-x-auto font-mono text-xl leading-[1.9] sm:text-2xl sm:leading-[1.9]">
-              <HighlightedCode code={question.code} />
-            </pre>
+            <div className="flex items-start justify-between gap-6">
+              <pre className="min-h-[130px] min-w-0 overflow-x-auto font-mono text-xl leading-[1.9] sm:text-2xl sm:leading-[1.9]">
+                <HighlightedCode code={question.code} />
+              </pre>
+              <KiliPicture className="hidden w-[110px] shrink-0 sm:block" />
+            </div>
             <div className="mt-8 grid gap-0.5 sm:grid-cols-2">
               {question.options.map((option) => {
                 const isAnswer = option === question.answer;

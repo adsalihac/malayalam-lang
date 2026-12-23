@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { TaggedLuggage } from '@/components/art/Luggage';
-import { DriveBoard } from '@/components/games/DriveBoard';
+import { DriverPicture, KiliPicture } from '@/components/art/Crew';
+import { GameTiles } from '@/components/games/GameTiles';
 import { BusStand } from '@/components/home/BusStand';
 import { Command } from '@/components/home/Command';
 import { Hero } from '@/components/home/Hero';
@@ -10,9 +11,6 @@ import { RoadMap } from '@/components/home/RoadMap';
 import { Words } from '@/components/home/Words';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
-import { DRIVE_LEVELS, startOf } from '@/lib/games/drive';
-
-const FIRST_ROAD = DRIVE_LEVELS[0];
 
 const BAGS = [
   { kind: 'trunk', name: 'സീറ്റ്', value: '42', shown: '42' },
@@ -49,17 +47,24 @@ export default function HomePage() {
         <BusStand />
         <RoadMap />
 
-        <section className="grid bg-sun text-paint md:grid-cols-2">
-          <div className="flex flex-col items-start justify-center gap-[18px] px-5 py-14 sm:px-6 md:pl-[max(1.5rem,calc(50vw-596px))]">
-            <h2 className="painted text-5xl sm:text-[64px]">Play four games</h2>
-            <p className="max-w-[30ch] text-xl leading-relaxed">
-              Steer the bus, fix shuffled programs, guess the output and match words against the clock.
-            </p>
-            <Link href="/games" className="button button-ink h-[54px] px-6">
-              See the games <ArrowRight className="h-[18px] w-[18px]" />
-            </Link>
+        <section aria-labelledby="games-title">
+          <div className="bg-sun text-paint">
+            <div className="page flex items-end gap-x-8">
+              <DriverPicture className="hidden w-[150px] shrink-0 pt-6 sm:block" />
+              <div className="flex flex-1 flex-wrap items-end justify-between gap-x-10 gap-y-5 py-10 sm:py-12">
+                <div>
+                  <h2 id="games-title" className="painted text-5xl sm:text-[64px]">Play four games</h2>
+                  <p className="mt-3 max-w-[44ch] text-xl leading-relaxed">
+                    Steer the bus, fix shuffled programs, guess the output and match words against the clock.
+                  </p>
+                </div>
+                <Link href="/games" className="button button-ink h-[54px] px-6">
+                  See the games <ArrowRight className="h-[18px] w-[18px]" />
+                </Link>
+              </div>
+            </div>
           </div>
-          <DriveBoard map={FIRST_ROAD.map} scene={FIRST_ROAD.scene} step={startOf(FIRST_ROAD)} className="block w-full" />
+          <GameTiles withDrive />
         </section>
 
         <ProgramViews />
@@ -86,7 +91,10 @@ export default function HomePage() {
         <Words />
 
         <section className="page grid gap-x-16 gap-y-7 pb-10 pt-[88px] lg:grid-cols-[1fr_2fr]">
-          <h2 className="heading">Before you hop on</h2>
+          <div className="flex items-start justify-between gap-6 lg:flex-col">
+            <h2 className="heading">Before you hop on</h2>
+            <KiliPicture className="w-20 shrink-0 lg:w-[150px]" />
+          </div>
           <div>
             {QUESTIONS.map(({ q, a, commands }, i) => (
               <details key={q} open={i === 0} className="border-t-2">

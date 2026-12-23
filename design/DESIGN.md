@@ -1,0 +1,196 @@
+# MalayalamLang design guide
+
+MalayalamLang looks like a Kerala private bus: red and yellow paint, heavy
+lettering, a driver, a conductor, passengers, tickets and luggage. Learning the
+language is a bus trip, and every screen borrows from that one idea.
+
+Read this before designing or building anything new, so it matches what is
+already there. `screens/` shows the finished pages and `assets/overview.png`
+shows all the artwork on one sheet.
+
+## The idea, and its words
+
+Use the bus words that already exist before inventing new ones.
+
+| Bus thing | What it means in the product |
+| --- | --- |
+| Bus stand | The three ways in: lessons, games, playground |
+| Stop | A lesson. There are ten |
+| Road | A level of the bus game. There are fourteen |
+| Ticket | Proof of progress: a finished lesson, a program's output |
+| Fare | Points in the bus game, ₹10 for each passenger |
+| Luggage tag | A variable: a name tied to a value |
+| Destination board | A title in Malayalam |
+| Driver | Stands for the games |
+| Conductor | Hands over the ticket when something is right |
+| Kili, the parakeet | Gives hints and says "not yet" |
+| Passengers | Fill buses and wait at stops. Decoration only |
+
+## Layout
+
+1. **Colour runs edge to edge.** A section is a full-width band or a grid of
+   panels that touch. There are no floating cards, no rounded panels and no
+   shadows.
+2. **Text keeps to the page width.** Inside a band, wrap content in `page`
+   (1240px).
+3. **Artwork is never cut off.** A bus, person or sign always shows whole. If it
+   might not fit, make it smaller or hide it at that width; do not crop it.
+4. **One footer**, full width, at the bottom of long pages (`SiteFooter`). Its
+   scene has a full sky: sun and clouds by day, moon and stars by night. The
+   work screens (lesson, playground, the games) fill the window and have none.
+5. **Phones first.** Every screen works at 390px wide with no sideways scroll.
+   Under 768px there is a bottom tab bar; leave room for it with `--tabs`.
+6. **Square corners** on bands, panels and tiles. Only buttons and small
+   controls are rounded (10px).
+
+## Colour
+
+The values are in `tokens.json`. In code, use the Tailwind names, never raw hex
+for anything that changes with the theme.
+
+- **Red** (`bg-bus`) is for the main action on a screen, and for the logo. Use
+  it once per view where you can.
+- **Yellow** (`bg-sun`) highlights: the task band in a lesson, the chosen
+  answer, a banner.
+- **Dark green-black** (`bg-board` with class `board`) is where code lives. It
+  stays dark in the light theme too.
+- **Paper colours** (`bg-paper-yellow`, `-pink`, `-green`, `-blue`) are for
+  tickets and tiles. Rotate them; do not give them meanings.
+- **Sky** `#bfe6f1` and **grass** `#86bf6d` are fixed panel colours.
+- Text on a fixed colour is `text-paint` (dark) or white, so it reads the same
+  in every theme.
+
+There are three themes: day, night (`.dark`) and black (`.amoled`). Style both
+dark ones at once with the `dark-theme:` variant. Scenery colours follow the
+theme; when a scene sits on a panel that stays light, add class `day` to that
+panel so the hills and palms stay in daylight too.
+
+Feedback has three colours and each has its character:
+
+| Kind | Classes | Who appears |
+| --- | --- | --- |
+| Right | `bg-good text-good-ink` | The conductor with a ticket |
+| Not yet, or a hint | `bg-hint text-hint-ink` | Kili |
+| Mistake in the code | `bg-bad text-bad-ink` | A cross |
+
+Use the `Verdict` component for all three. It is a full-width band, never a
+pop-up.
+
+## Type
+
+- One family, **Anek Malayalam**, for Malayalam and English. **IBM Plex Mono**
+  for code.
+- Headings, big numbers and anything "painted on the bus" use class `painted`
+  (weight 800, slightly narrow). Section headings use `heading`.
+- Body text is 17px or larger. Nothing smaller.
+- Malayalam text gets `lang="ml"`.
+- Sentence case everywhere. No capitals for emphasis, no emoji.
+
+## Writing
+
+- Plain, friendly English, short sentences. Say what to do next.
+- Malayalam for the joyful moments and names: "ശരിയാണ്!", "എത്തി!", stop and
+  bus signs.
+- Use the bus words from the table above: "Next stop", "Next road", "Ticket 3 is
+  yours".
+- Never blame. "Not yet" and a specific hint, not "Wrong".
+
+## Components to reuse
+
+All paths are under `apps/playground/src/`.
+
+| Need | Use |
+| --- | --- |
+| Top bar and phone tabs | `components/SiteHeader.tsx` |
+| Footer | `components/SiteFooter.tsx` |
+| A button | classes `button` plus `button-bus`, `button-ink`, `button-white`, `button-plain` or `button-quiet` |
+| A small icon or text control | class `icon-button` (44px target) |
+| Right / not yet / mistake band | `components/Verdict.tsx`, `components/ProblemCard.tsx` |
+| Progress along a road | `components/RouteStrip.tsx` |
+| Top bar inside a game | `components/games/GameBar.tsx` (`GameBar`, `LevelMenu`, `RoundTabs`) |
+| Game tiles with progress | `components/games/GameTiles.tsx` |
+| Code that is shown, not edited | `components/HighlightedCode.tsx` inside a `board` area, or `on-paper` on white |
+| The editor | `components/CodeEditor.tsx` |
+| Run and Stop | `components/RunButton.tsx` |
+| A printed ticket | `components/home/BusTicket.tsx`, `components/Output.tsx` |
+| A drop-down list | `components/Menu.tsx` |
+| Icons | `lucide-react`, stroke 2.2 to 3 |
+
+If something close exists, extend it. Add a new component only when nothing
+fits, and build it from the same classes.
+
+## Artwork
+
+The drawings are flat shapes with no outlines and no gradients, in the colours
+from `tokens.json`. The React components in `components/art/` are the source;
+the SVG files in `assets/` are copies for use outside the app (slides, posters,
+the README, design tools).
+
+| File in `assets/` | Component |
+| --- | --- |
+| `characters/passenger-*.svg` | `Passenger who="ammamma \| kid \| chettan \| chechi \| student"` in `art/Crew.tsx` |
+| `characters/driver.svg` | `Driver`, `DriverPicture` |
+| `characters/conductor.svg`, `conductor-at-door.svg` | `Conductor`, `ConductorPicture`, `DoorConductor` |
+| `characters/kili.svg` | `Kili`, `KiliPicture` |
+| `luggage/*.svg` | `Luggage kind="trunk \| case \| sack \| basket"`, `TaggedLuggage` in `art/Luggage.tsx` |
+| `bus/bus-side.svg` | `LineBus` in `art/LineBus.tsx` |
+| `bus/bus-front.svg`, `bus/shelter.svg` | `BusFront`, `Shelter` in `art/BusStand.tsx` |
+| `scenery/*.svg` | `Palm`, `House`, `Boat`, `Flower`, `Cloud` in `art/Scenery.tsx` |
+| `scenes/bus-stop.svg` | `components/BusStopScene.tsx` |
+| `scenes/conductor-at-stop.svg` | `components/StopScene.tsx` |
+| `logo/logo.svg` | `LogoMark` in `art/Logo.tsx`, `public/logo.svg`, `app/icon.svg` |
+
+### People
+
+- Everyone shares one head (an oval 46 wide, drawn around the chin) and one
+  face: `Ears` behind, then `Face` on top, with a mood of `smile`, `grin`,
+  `calm` or `moustache`.
+- Hair, clothes and one or two details tell them apart: a bindi and earrings,
+  jasmine in the hair, headphones, a school tie, a cap.
+- Skin is one of the five browns in `tokens.json`. Features are `#1d1512`.
+- A new person is a new entry in `LOOKS` in `art/Crew.tsx`, built the same way.
+  Do not draw a person in a different style anywhere else.
+- The driver and conductor wear khaki. The conductor carries a leather bag and
+  a ticket.
+
+### Movement
+
+Small and looping: `art-bob`, `art-sway`, `art-wave`, `art-blink`, and
+`bus-idle` when a bus is hovered. The bus in the footer drives across and
+comes round again (`bus-pass`). Nothing flashes or flies in. All of it stops
+when the device asks for reduced motion; the rule for that is already global.
+
+### The logo
+
+The letter മ drawn as the front of a red bus. Keep clear space of a quarter of
+its width around it. Do not recolour it, tilt it or put it on red; on red or
+dark backgrounds use the white version in `logo/app-icon.png` as the model.
+
+## Accessibility
+
+- Text contrast is at least 4.5 to 1. Check new colour pairs.
+- Anything pressed is at least 44px tall and wide.
+- Everything works from the keyboard and shows a visible focus ring.
+- Decorative artwork has `aria-hidden="true"`. Artwork that carries meaning has
+  a label.
+- Do not rely on colour alone: a done step has a tick as well as yellow.
+
+## Checklist for a new screen or feature
+
+1. Does it use a bus word and an existing component before a new one?
+2. Are the sections full-width bands with square corners and no shadows?
+3. Is every drawing whole at 390px, 768px and 1440px wide?
+4. Does it read well in day, night and black themes?
+5. Is code on a `board` area, with headings in `painted`?
+6. Are right, not-yet and mistake shown with `Verdict` and the right character?
+7. Is every target 44px, with a focus ring, and no sideways scroll on a phone?
+8. Do `pnpm --filter @malayalamlang/playground exec tsc --noEmit`, `lint`,
+   `test:run` and `build` pass?
+
+## Keeping this folder current
+
+- Change colours and classes in `globals.css` and `tailwind.config.js`, then
+  update `tokens.json` and this guide in the same change.
+- Change a drawing in `components/art/`, then export the SVG again and replace
+  the file in `assets/`.
+- After a visible change to a main page, replace its picture in `screens/`.

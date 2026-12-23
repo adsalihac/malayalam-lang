@@ -1,19 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { DriverPicture } from '@/components/art/Crew';
 import { LogoMark } from '@/components/art/Logo';
 import { DriveBoard } from '@/components/games/DriveBoard';
-import { HighlightedCode } from '@/components/HighlightedCode';
+import { GameTiles, useBestTime } from '@/components/games/GameTiles';
 import { SiteFooter } from '@/components/SiteFooter';
 import { useProgress } from '@/hooks/useProgress';
-import { DRIVE_LEVELS, showcaseLevel, startOf } from '@/lib/games/drive';
+import { DRIVE_LEVELS, FARE, find, showcaseLevel, startOf } from '@/lib/games/drive';
 import { GUESS_ROUNDS } from '@/lib/games/guess';
 import { ORDER_PUZZLES } from '@/lib/games/order';
-import { bestTimeKey, WORD_ROUNDS } from '@/lib/games/words';
-import { storage } from '@/lib/storage';
+import { WORD_ROUNDS } from '@/lib/games/words';
 import { cn } from '@/lib/utils';
 
 const SHOWN = showcaseLevel();
@@ -23,12 +21,9 @@ export default function GamesPage() {
   const [orders] = useProgress('order');
   const [guesses] = useProgress('guess');
   const [words] = useProgress('words');
-  const [best, setBest] = useState<number>();
-
-  useEffect(() => {
-    const times = WORD_ROUNDS.map((r) => Number(storage.get(bestTimeKey(r.id)))).filter(Boolean);
-    if (times.length) setBest(Math.min(...times));
-  }, []);
+  const best = useBestTime();
+  // Every passenger on a finished road has paid.
+  const fares = DRIVE_LEVELS.filter((l) => drives.indexOf(l.id) !== -1).reduce((sum, l) => sum + find(l.map, 'P').length * FARE, 0);
 
   const roads = DRIVE_LEVELS.length;
   const driven = `${(drives.length / roads) * 100}%`;
@@ -63,75 +58,24 @@ export default function GamesPage() {
           </div>
         </section>
 
-        <ul className="grid lg:grid-cols-3">
-          <GameTile
-            href="/games/order"
-            className="bg-[#bfe6f1] text-paint"
-            title="Put the lines in order"
-            text="Rebuild a shuffled program so it runs."
-            progress={`${orders.length} of ${ORDER_PUZZLES.length} puzzles`}
-          >
-            <div className="space-y-2.5 font-mono text-lg">
-              {['n = n - 1', 'n = 3', 'എന്ത് (n > 0) {'].map((line, i) => (
-                <p key={line} className="on-paper w-fit bg-white px-4 py-2" style={{ marginLeft: [44, 0, 18][i] }}>
-                  <HighlightedCode code={line} />
-                </p>
-              ))}
+        <dl aria-label="Your trip so far" className="grid grid-cols-2 bg-surface text-center md:grid-cols-4">
+          {[
+            { label: 'Fares collected', value: `₹${fares}` },
+            { label: 'Roads driven', value: `${drives.length} / ${roads}` },
+            { label: 'Puzzles and rounds', value: `${orders.length + guesses.length + words.length} / ${ORDER_PUZZLES.length + GUESS_ROUNDS.length + WORD_ROUNDS.length}` },
+            { label: 'Best word match', value: best ? `${best} s` : '–' },
+          ].map(({ label, value }, i) => (
+            <div key={label} className={cn('flex flex-col-reverse px-3 py-4', (i === 1 || i === 2) && 'max-md:bg-sunken', i % 2 === 1 && 'md:bg-sunken')}>
+              <dt className="text-[17px] text-soft">{label}</dt>
+              <dd className="painted text-[32px] tabular-nums !leading-tight">{value}</dd>
             </div>
-          </GameTile>
-          <GameTile
-            href="/games/guess"
-            className="board bg-[#0f2823] text-[#eaf3ee]"
-            title="What will it show?"
-            text="Read a short program, choose its output."
-            progress={`${guesses.length} of ${GUESS_ROUNDS.length} rounds`}
-          >
-            <p className="font-mono text-2xl sm:text-[27px]"><HighlightedCode code="കാണിക്കുക(17 % 5)" /></p>
-            <div className="mt-5 grid grid-cols-4 gap-0.5 text-center font-mono text-xl font-semibold">
-              {['3', '2', '3.4', '12'].map((option, i) => (
-                <span key={option} className={cn('py-3', i === 1 ? 'bg-sun text-paint' : 'bg-white/15')}>{option}</span>
-              ))}
-            </div>
-          </GameTile>
-          <GameTile
-            href="/games/words"
-            className="bg-[#cf2620] text-white"
-            title="Match the words"
-            text="Beat the clock in three spellings."
-            progress={best ? `Best time ${best} s` : `${words.length} of ${WORD_ROUNDS.length} rounds`}
-          >
-            <div className="grid grid-cols-2 gap-0.5 text-paint">
-              {[['എങ്കിൽ', 'if'], ['കൂടെ', '&&'], ['എന്ത്', 'while']].flatMap(([word, js]) => [
-                <span key={word} lang="ml" className="painted bg-paper-yellow px-4 py-2.5 text-2xl">{word}</span>,
-                <span key={js} className="flex items-center bg-white px-4 font-mono text-[19px]">{js}</span>,
-              ])}
-            </div>
-          </GameTile>
-        </ul>
+          ))}
+        </dl>
+
+        <h2 className="sr-only">More games</h2>
+        <GameTiles />
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-function GameTile({
-  href,
-  title,
-  text,
-  progress,
-  className,
-  children,
-}: Readonly<{ href: string; title: string; text: string; progress: string; className: string; children: React.ReactNode }>) {
-  return (
-    <li className={className}>
-      <Link href={href} className="group flex h-full min-h-[380px] flex-col gap-4 px-5 py-9 -outline-offset-8 outline-current sm:px-8 lg:px-10">
-        <div aria-hidden="true" className="flex min-h-[180px] flex-1 flex-col justify-center">{children}</div>
-        <div>
-          <h2 className="painted text-[34px] group-hover:underline">{title}</h2>
-          <p className="mt-1 text-[19px]">{text}</p>
-        </div>
-        <p className="font-bold">{progress}</p>
-      </Link>
-    </li>
   );
 }

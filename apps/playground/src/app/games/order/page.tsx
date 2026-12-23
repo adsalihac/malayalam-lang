@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUp, X } from 'lucide-react';
 import { GameBar, LevelMenu } from '@/components/games/GameBar';
 import { HighlightedCode } from '@/components/HighlightedCode';
+import { BusStopScene } from '@/components/BusStopScene';
 import { RouteStrip } from '@/components/RouteStrip';
 import { RunButton } from '@/components/RunButton';
 import { Verdict } from '@/components/Verdict';
@@ -104,7 +105,7 @@ function Puzzle({
 
   return (
     <main className="grid flex-1 lg:grid-cols-[4fr_5fr]">
-      <section className="min-w-0 bg-[#bfe6f1] px-5 py-7 text-paint sm:px-8 lg:px-10">
+      <section className="day flex min-w-0 flex-col bg-[#bfe6f1] px-5 pt-7 text-paint sm:px-8 lg:px-10">
         <h2 className="painted text-[34px]">{puzzle.en}</h2>
         <p className="mt-1 max-w-[50ch] text-xl leading-relaxed">{puzzle.goal}</p>
         <h3 className="mt-7 text-lg font-bold">Lines to use</h3>
@@ -125,6 +126,7 @@ function Puzzle({
         <div className="mt-8 border-t-2 border-dashed border-paint/30 pt-5">
           <Lines title="It should show" lines={puzzle.expected} />
         </div>
+        <BusStopScene sign={puzzle.ml} className="-mx-5 mt-auto h-[150px] w-auto bg-transparent pt-6 sm:-mx-8 lg:-mx-10" />
       </section>
 
       <section className="board flex min-w-0 flex-col bg-board text-[#eaf3ee]">

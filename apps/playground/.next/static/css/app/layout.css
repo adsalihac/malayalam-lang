@@ -745,6 +745,17 @@ video {
     --hint-ink: 45 100% 84%;
   }
 
+  /* Scenery painted on a panel that stays light in every theme */
+  .day {
+    --trim: 168 45% 13%;
+    --sky: 193 64% 85%;
+    --hill-far: 147 33% 68%;
+    --hill-near: 99 42% 57%;
+    --palm: 140 46% 34%;
+    --palm-light: 136 42% 43%;
+    --trunk: 30 43% 36%;
+  }
+
   @media (max-width: 767px) {
     body:has([data-tabs]) {
       --tabs: 4.5rem;
@@ -1219,6 +1230,9 @@ a.button:active {
 .h-\[150\%\] {
   height: 150%;
 }
+.h-\[150px\] {
+  height: 150px;
+}
 .h-\[160px\] {
   height: 160px;
 }
@@ -1228,11 +1242,11 @@ a.button:active {
 .h-\[18px\] {
   height: 18px;
 }
-.h-\[210px\] {
-  height: 210px;
-}
 .h-\[22px\] {
   height: 22px;
+}
+.h-\[250px\] {
+  height: 250px;
 }
 .h-\[26px\] {
   height: 26px;
@@ -1300,14 +1314,14 @@ a.button:active {
 .min-h-\[130px\] {
   min-height: 130px;
 }
-.min-h-\[180px\] {
-  min-height: 180px;
+.min-h-\[190px\] {
+  min-height: 190px;
 }
 .min-h-\[240px\] {
   min-height: 240px;
 }
-.min-h-\[380px\] {
-  min-height: 380px;
+.min-h-\[400px\] {
+  min-height: 400px;
 }
 .min-h-\[44px\] {
   min-height: 44px;
@@ -1342,6 +1356,9 @@ a.button:active {
 .w-12 {
   width: 3rem;
 }
+.w-20 {
+  width: 5rem;
+}
 .w-24 {
   width: 6rem;
 }
@@ -1365,6 +1382,9 @@ a.button:active {
 }
 .w-\[104px\] {
   width: 104px;
+}
+.w-\[110px\] {
+  width: 110px;
 }
 .w-\[130px\] {
   width: 130px;
@@ -1404,6 +1424,9 @@ a.button:active {
 }
 .w-\[min\(300px\2c 86\%\)\] {
   width: min(300px, 86%);
+}
+.w-auto {
+  width: auto;
 }
 .w-fit {
   width: -moz-fit-content;
@@ -1530,6 +1553,9 @@ a.button:active {
 .flex-col {
   flex-direction: column;
 }
+.flex-col-reverse {
+  flex-direction: column-reverse;
+}
 .flex-wrap {
   flex-wrap: wrap;
 }
@@ -1590,9 +1616,6 @@ a.button:active {
 .gap-8 {
   gap: 2rem;
 }
-.gap-\[18px\] {
-  gap: 18px;
-}
 .gap-\[3px\] {
   gap: 3px;
 }
@@ -1624,6 +1647,10 @@ a.button:active {
   -moz-column-gap: 1.5rem;
        column-gap: 1.5rem;
 }
+.gap-x-8 {
+  -moz-column-gap: 2rem;
+       column-gap: 2rem;
+}
 .gap-y-1 {
   row-gap: 0.25rem;
 }
@@ -1632,6 +1659,9 @@ a.button:active {
 }
 .gap-y-3 {
   row-gap: 0.75rem;
+}
+.gap-y-5 {
+  row-gap: 1.25rem;
 }
 .gap-y-7 {
   row-gap: 1.75rem;
@@ -1830,6 +1860,9 @@ a.button:active {
 .bg-cream {
   --tw-bg-opacity: 1;
   background-color: rgb(246 237 210 / var(--tw-bg-opacity, 1));
+}
+.bg-current {
+  background-color: currentColor;
 }
 .bg-good {
   --tw-bg-opacity: 1;
@@ -2160,6 +2193,9 @@ a.button:active {
 .pt-7 {
   padding-top: 1.75rem;
 }
+.pt-9 {
+  padding-top: 2.25rem;
+}
 .pt-\[72px\] {
   padding-top: 72px;
 }
@@ -2382,6 +2418,9 @@ a.button:active {
 .underline-offset-4 {
   text-underline-offset: 4px;
 }
+.opacity-25 {
+  opacity: 0.25;
+}
 .shadow-\[0_-1px_0_hsl\(var\(--line\)\)\] {
   --tw-shadow: 0 -1px 0 hsl(var(--line));
   --tw-shadow-colored: 0 -1px 0 var(--tw-shadow-color);
@@ -2516,6 +2555,29 @@ a.button:active {
 .bus-arrive .bus-body {
   transform-origin: 80% 100%;
   animation: brake 1.7s ease-out;
+}
+/* The bus crossing the foot of the page, over and over */
+.bus-pass {
+  animation: pass 22s linear infinite;
+}
+.bus-pass .bus-wheel {
+  animation: roll-on 1.1s linear infinite;
+}
+.bus-pass .bus-body {
+  animation: bus-idle 0.22s ease-in-out infinite alternate;
+}
+@keyframes pass {
+  from {
+    transform: translateX(calc(-50vw - 100%));
+  }
+  to {
+    transform: translateX(50vw);
+  }
+}
+@keyframes roll-on {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .bus-wheel {
   transform-box: fill-box;
@@ -2784,6 +2846,11 @@ a.button:active {
   opacity: 0.25;
 }
 
+.group:hover .group-hover\:translate-x-1 {
+  --tw-translate-x: 0.25rem;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
 .group:hover .group-hover\:animate-\[bus-idle_\.18s_ease-in-out_infinite_alternate\] {
   animation: bus-idle .18s ease-in-out infinite alternate;
 }
@@ -2843,6 +2910,14 @@ a.button:active {
   fill: #ffe9a8;
 }
 
+@media not all and (min-width: 768px) {
+
+  .max-md\:bg-sunken {
+    --tw-bg-opacity: 1;
+    background-color: hsl(var(--sunken) / var(--tw-bg-opacity, 1));
+  }
+}
+
 @media (min-width: 640px) {
 
   .sm\:not-sr-only {
@@ -2867,6 +2942,11 @@ a.button:active {
   .sm\:-mx-6 {
     margin-left: -1.5rem;
     margin-right: -1.5rem;
+  }
+
+  .sm\:-mx-8 {
+    margin-left: -2rem;
+    margin-right: -2rem;
   }
 
   .sm\:mx-0 {
@@ -3102,8 +3182,8 @@ a.button:active {
     width: 42px;
   }
 
-  .md\:grid-cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .md\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .md\:grid-cols-6 {
@@ -3114,13 +3194,14 @@ a.button:active {
     gap: 0.5rem;
   }
 
+  .md\:bg-sunken {
+    --tw-bg-opacity: 1;
+    background-color: hsl(var(--sunken) / var(--tw-bg-opacity, 1));
+  }
+
   .md\:px-5 {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
-  }
-
-  .md\:pl-\[max\(1\.5rem\2c calc\(50vw-596px\)\)\] {
-    padding-left: max(1.5rem, calc(50vw - 596px));
   }
 
   .md\:text-\[23px\] {
@@ -3136,6 +3217,11 @@ a.button:active {
 
   .lg\:top-0 {
     top: 0px;
+  }
+
+  .lg\:-mx-10 {
+    margin-left: -2.5rem;
+    margin-right: -2.5rem;
   }
 
   .lg\:mx-0 {
@@ -3199,6 +3285,10 @@ a.button:active {
     min-height: 260px;
   }
 
+  .lg\:w-\[150px\] {
+    width: 150px;
+  }
+
   .lg\:w-auto {
     width: auto;
   }
@@ -3237,6 +3327,10 @@ a.button:active {
 
   .lg\:grid-cols-\[5fr_4fr\] {
     grid-template-columns: 5fr 4fr;
+  }
+
+  .lg\:flex-col {
+    flex-direction: column;
   }
 
   .lg\:self-start {
@@ -3307,8 +3401,29 @@ a.button:active {
   }
 }
 
+@media (min-width: 1280px) {
+
+  .xl\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .xl\:text-\[21px\] {
+    font-size: 21px;
+  }
+}
+
 .\[\&\>\*\]\:shrink-0>* {
   flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+
+  @media not all and (min-width: 1024px) {
+
+    .sm\:max-lg\:\[\&\>li\:last-child\]\:col-span-2>li:last-child {
+      grid-column: span 2 / span 2;
+    }
+  }
 }
 
 .\[\&\>svg\]\:h-\[18px\]>svg {

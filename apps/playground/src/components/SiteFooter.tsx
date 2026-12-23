@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
 import { LineBus } from '@/components/art/LineBus';
 import { LogoMark } from '@/components/art/Logo';
-import { Flower, House, Palm } from '@/components/art/Scenery';
+import { Cloud, Flower, House, Palm } from '@/components/art/Scenery';
 
 const REPO = 'https://github.com/adsalihac/malayalam-lang';
 
@@ -39,8 +39,14 @@ const GROUPS = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto">
-      <div aria-hidden="true" className="relative h-[210px] overflow-hidden">
-        <svg viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+      <div aria-hidden="true" className="relative h-[250px] overflow-hidden bg-sky">
+        <div className="stars absolute inset-0" />
+        <svg viewBox="0 -40 1440 250" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+          {/* The sun by day, the moon by night */}
+          <circle cx="1180" cy="6" r="30" className="fill-sun dark-theme:fill-[#ffe9a8]" />
+          <Cloud x={1150} y={8} scale={0.72} />
+          <Cloud x={540} y={-22} scale={0.6} />
+          <Cloud x={130} y={-4} scale={0.5} />
           <path d="M0 110C160 40 300 60 460 106C640 50 800 60 960 104C1120 50 1300 50 1440 96V210H0Z" className="fill-hill-far" />
           <path d="M0 146C220 100 420 112 640 146C860 104 1160 106 1440 140V210H0Z" className="fill-hill-near" />
           <House x={930} y={166} scale={0.9} />
@@ -55,7 +61,8 @@ export function SiteFooter() {
           <Flower x={430} y={160} colour="#f08cab" />
           <rect y="166" width="1440" height="44" className="fill-road" />
         </svg>
-        <LineBus className="absolute bottom-3.5 left-1/2 w-[300px] -translate-x-1/2" />
+        {/* Drives past again and again; stands in the middle when motion is off. */}
+        <LineBus className="bus-pass absolute bottom-3.5 left-1/2 w-[300px] -translate-x-1/2" />
       </div>
       <div className="bg-road text-white">
         <div className="page flex flex-wrap gap-x-14 gap-y-10 pb-10 pt-11">

@@ -2,10 +2,7 @@
   "/page": "app/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
   "/learn/page": "app/learn/page.js",
-  "/games/page": "app/games/page.js",
   "/play/page": "app/play/page.js",
-  "/games/drive/page": "app/games/drive/page.js",
   "/games/order/page": "app/games/order/page.js",
-  "/games/words/page": "app/games/words/page.js",
-  "/games/guess/page": "app/games/guess/page.js"
+  "/games/words/page": "app/games/words/page.js"
 }

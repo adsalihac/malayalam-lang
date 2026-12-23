@@ -7,7 +7,7 @@ const CHANGED = 'mlang-progress';
 
 const read = (key: string) => (storage.get(key) ?? '').split(',').filter(Boolean);
 
-/** The ids finished in one game or in the lessons, kept in this browser. */
+/** The ids finished in one game or in the lessons, kept in this browser and shared by the whole page. */
 export function useProgress(key: string): [string[], (id: string) => void] {
   const [done, setDone] = useState<string[]>([]);
 

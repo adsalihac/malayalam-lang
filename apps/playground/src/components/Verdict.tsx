@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { ConductorPicture, KiliPicture } from '@/components/art/Crew';
 import { cn } from '@/lib/utils';
@@ -18,8 +21,16 @@ export function Verdict({
   action,
 }: Readonly<{ kind: keyof typeof KINDS; title?: React.ReactNode; children: React.ReactNode; action?: React.ReactNode }>) {
   const { colours, art } = KINDS[kind];
+  const band = useRef<HTMLDivElement>(null);
+
+  // On a small screen the band can appear below the fold.
+  useEffect(() => {
+    band.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
+
   return (
-    <div role="status" className={cn('flex flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden px-5 py-3 sm:px-8', colours)}>
+    // Above the editor, which covers this for a moment before it shrinks to make room.
+    <div ref={band} role="status" className={cn('relative z-10 flex scroll-mb-[--tabs] flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden px-5 py-3 sm:px-8', colours)}>
       <div className="flex min-w-0 flex-[1_1_300px] items-center gap-5">
         {art}
         <p className="min-w-0 flex-1 py-1 text-lg leading-snug">

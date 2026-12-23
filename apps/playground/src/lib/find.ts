@@ -40,6 +40,7 @@ const EVERYTHING: Found[] = [
     { title: 'Breakdown', href: '/games/breakdown' },
   ].map((game): Found => ({ kind: 'Game', detail: '', text: game.title, ...game })),
   { kind: 'Page', title: 'Your pass', detail: 'Rank, fares, stickers and the paint shop', href: '/pass', text: 'pass wallet rank fares stickers paint shop profile' },
+  { kind: 'Page', title: 'Draw with code', detail: 'Programs that draw lines, shapes and patterns', href: '/draw', text: 'draw drawing paint turtle kolam shapes lines colours art' },
   { kind: 'Page', title: 'Daily trip', detail: 'A small program to write each day', href: '/trip', text: 'daily trip challenge today streak' },
   { kind: 'Page', title: 'Syntax guide', detail: 'The whole language on one page', href: '/guide', text: 'syntax guide reference docs manual' },
 ];

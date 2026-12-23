@@ -24,7 +24,6 @@ import { useProgress } from '@/hooks/useProgress';
 import { noteNoHint, noteRun } from '@/lib/pass';
 import { LESSONS, type Lesson } from '@/lib/lessons';
 import { conceptsUsed, scriptOf } from '@/lib/program';
-import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
 
 export default function LearnPage() {
@@ -266,7 +265,8 @@ function LessonView({
         {problem && (
           <ProblemCard
             problem={problem}
-            onFix={(from, to) => edit(replaceWord(code, from, to))}
+            code={code}
+                onChange={edit}
             onGoTo={(line, column) => editor.current?.goTo(line, column)}
           />
         )}

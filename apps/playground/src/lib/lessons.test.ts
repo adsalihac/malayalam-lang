@@ -7,9 +7,10 @@ function output(source: string): string[] {
   const { code, error } = new Compiler().compile(source);
   if (!code) throw new Error(error);
   const printed: string[] = [];
-  new Function('console', code)({
+  // Any question a program asks is answered with 3.
+  new Function('console', 'ചോദിക്കുക', code)({
     log: (...args: unknown[]) => printed.push(args.map(String).join(' ')),
-  });
+  }, () => 3);
   return printed;
 }
 

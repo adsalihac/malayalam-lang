@@ -8,6 +8,7 @@ import {
   type OutputLine,
   type RunResult,
   type World,
+  type Ask,
 } from '@/lib/program';
 import type { Problem } from '@/lib/errorHelp';
 
@@ -23,6 +24,26 @@ export function useProgram(initialCode = '', world?: World) {
   const [ms, setMs] = useState(0);
   const [runs, setRuns] = useState(0);
   const stopRef = useRef<(() => void) | null>(null);
+  /** The question a running program is waiting on, and how to hand it the answer. */
+  const [question, setQuestion] = useState<string>();
+  const answerRef = useRef<((answer: string | null) => void) | null>(null);
+  const [answers, setAnswers] = useState<string[]>([]);
+
+  const ask = useCallback<Ask>(
+    (text) =>
+      new Promise((resolve) => {
+        answerRef.current = resolve;
+        setQuestion(text);
+      }),
+    []
+  );
+  const reply = useCallback((answer: string | null) => {
+    const resolve = answerRef.current;
+    answerRef.current = null;
+    setQuestion(undefined);
+    if (answer !== null) setAnswers((all) => all.concat(answer));
+    resolve?.(answer);
+  }, []);
   const codeRef = useRef(code);
   codeRef.current = code;
   const worldRef = useRef(world);
@@ -35,19 +56,25 @@ export function useProgram(initialCode = '', world?: World) {
 
   useEffect(() => () => stopRef.current?.(), []);
 
-  const stop = useCallback(() => stopRef.current?.(), []);
+  const stop = useCallback(() => {
+    reply(null);
+    stopRef.current?.();
+  }, [reply]);
 
   const clear = useCallback(() => {
+    reply(null);
     stopRef.current?.();
     setLines([]);
     setRunProblem(undefined);
     setStatus('idle');
-  }, []);
+  }, [reply]);
 
   /** Runs the current code, or null if it does not compile. */
   const run = useCallback(
     async (source: string = codeRef.current): Promise<{ result: RunResult; compiled: Compiled } | null> => {
+      reply(null);
       stopRef.current?.();
+      setAnswers([]);
       const fresh = compile(source);
       setCompiled(fresh);
       setLines([]);
@@ -59,7 +86,7 @@ export function useProgram(initialCode = '', world?: World) {
 
       setStatus('running');
       setRuns((n) => n + 1);
-      const execution = runCompiled(fresh, (more) => setLines((all) => all.concat(more)), worldRef.current);
+      const execution = runCompiled(fresh, (more, restart) => setLines((all) => (restart ? more : all.concat(more))), worldRef.current, ask);
       stopRef.current = execution.stop;
       const result = await execution.finished;
       // A newer run has taken over; its state is the one to show.
@@ -72,7 +99,7 @@ export function useProgram(initialCode = '', world?: World) {
       else setStatus(result.problem ? 'failed' : 'done');
       return { result, compiled: fresh };
     },
-    []
+    [ask, reply]
   );
 
   return {
@@ -89,6 +116,11 @@ export function useProgram(initialCode = '', world?: World) {
     run,
     stop,
     clear,
+    /** What the program is asking, while it waits for an answer. */
+    question,
+    answer: reply as (answer: string) => void,
+    /** The answers given in the latest run. */
+    answers,
   };
 }
 

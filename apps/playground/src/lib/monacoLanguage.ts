@@ -1,5 +1,7 @@
 import type * as Monaco from 'monaco-editor';
 import { KEYWORDS } from '@malayalamlang/core';
+import { MEANINGS } from './meanings';
+import { ASK, type Word } from './words';
 
 const KEYWORD_SPELLINGS = KEYWORDS.reduce<string[]>(
   (all, k) => all.concat(k.ml, k.manglish, k.js, k.aliases ?? []),
@@ -15,6 +17,20 @@ const BLOCK_SNIPPETS: Record<string, string> = {
 };
 
 let registered = false;
+
+/** Commands the page on screen gives its programs, besides the keywords. */
+let pageWords: Word[] = [];
+export function setEditorWords(words: Word[]) {
+  pageWords = words;
+}
+const words = () => [ASK].concat(pageWords);
+
+/** What a word means, for the box shown when it is pointed at. */
+export function explainWord(word: string): { ml: string; manglish: string; en: string } | undefined {
+  const keyword = KEYWORDS.filter((k) => k.ml === word || k.manglish === word || (k.aliases ?? []).indexOf(word) !== -1)[0];
+  if (keyword) return { ml: keyword.ml, manglish: keyword.manglish, en: MEANINGS[keyword.js] };
+  return words().filter((w) => w.ml === word || w.manglish === word)[0];
+}
 
 /** Teach Monaco the language. Safe to call for every editor. */
 export function registerMalayalamLanguage(monaco: typeof Monaco) {
@@ -89,7 +105,8 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
         (all, k, index) =>
           all.concat(
             [k.ml, k.manglish].map((label, script) => ({
-              label: { label, description: k.js },
+              label: { label, description: MEANINGS[k.js] },
+              detail: `${k.ml} · ${k.manglish}`,
               filterText: `${k.manglish} ${k.js} ${k.ml}`,
               sortText: `${script}${String(index).padStart(2, '0')}`,
               kind: monaco.languages.CompletionItemKind.Keyword,
@@ -101,7 +118,34 @@ export function registerMalayalamLanguage(monaco: typeof Monaco) {
           ),
         []
       );
+      words().forEach((w, index) =>
+        [w.ml, w.manglish].forEach((label, script) =>
+          suggestions.push({
+            label: { label, description: w.en },
+            detail: `${w.ml} · ${w.manglish}`,
+            filterText: `${w.manglish} ${w.ml}`,
+            sortText: `${script}9${String(index).padStart(2, '0')}`,
+            kind: monaco.languages.CompletionItemKind.Function,
+            insertText: label + (w.args ?? '()'),
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            range,
+          })
+        )
+      );
       return { suggestions };
+    },
+  });
+
+  // Pointing at a keyword or command says what it does, in both spellings.
+  monaco.languages.registerHoverProvider('malayalamlang', {
+    provideHover: (model, position) => {
+      const at = model.getWordAtPosition(position);
+      const meaning = at && explainWord(at.word);
+      if (!at || !meaning) return null;
+      return {
+        range: new monaco.Range(position.lineNumber, at.startColumn, position.lineNumber, at.endColumn),
+        contents: [{ value: `**${meaning.ml}** · ${meaning.manglish}` }, { value: meaning.en.charAt(0).toUpperCase() + meaning.en.slice(1) }],
+      };
     },
   });
 

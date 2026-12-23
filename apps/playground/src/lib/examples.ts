@@ -16,6 +16,18 @@ export const EXAMPLES: Example[] = [
 `,
   },
   {
+    id: 'ask',
+    label: 'Ask a question',
+    description: 'ചോദിക്കുക – a program that listens',
+    code: `// ചോദ്യം ചോദിക്കുന്ന പ്രോഗ്രാം – it asks, then uses your answer
+പേര് = ചോദിക്കുക("നിന്റെ പേര് എന്താണ്?")
+കാണിക്കുക("നമസ്കാരം, " + പേര് + "!")
+
+ആളുകൾ = ചോദിക്കുക("എത്ര ടിക്കറ്റ് വേണം?")
+കാണിക്കുക("ആകെ നിരക്ക്: ₹" + ആളുകൾ * 12)
+`,
+  },
+  {
     id: 'variables',
     label: 'Variables',
     description: 'Variable declarations and operations',

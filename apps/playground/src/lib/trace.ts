@@ -1,4 +1,5 @@
 import { Compiler, type AST } from '@malayalamlang/core';
+import { ASK } from './words';
 
 /** A named value the program is carrying at one moment. */
 export interface Carried {
@@ -82,7 +83,9 @@ export function tag(value: Value): string {
  * the same rules as the compiled JavaScript, but gives up after a fixed number
  * of steps, so an endless loop cannot hang the page.
  */
-export function trace(source: string, limit = STEP_LIMIT): Trace {
+/** `answers` are what to reply when the program asks a question; with none left it gets an empty answer. */
+export function trace(source: string, limit = STEP_LIMIT, answers: string[] = []): Trace {
+  let asked = 0;
   const compiled = new Compiler().compile(source);
   if (!compiled.success || !compiled.ast) {
     return { steps: [], output: [], end: 'failed', problem: compiled.error ?? 'The program has a mistake.' };
@@ -192,6 +195,12 @@ export function trace(source: string, limit = STEP_LIMIT): Trace {
       if (name === 'console.log') {
         output.push(args().map(show).join(' '));
         return undefined;
+      }
+      if (!env.find(name) && (name === ASK.ml || name === ASK.manglish)) {
+        const question = show(args()[0] ?? '');
+        const answer = answers[asked++] ?? '';
+        output.push(question ? `${question} ${answer}` : answer);
+        return answer.trim() !== '' && isFinite(Number(answer)) ? Number(answer) : answer;
       }
       if (!env.find(name) && expr.arguments.length > 0) {
         if (name === 'length') return (evaluate(expr.arguments[0], env) as { length: number }).length;

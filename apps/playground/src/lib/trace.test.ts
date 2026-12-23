@@ -13,7 +13,12 @@ function real(source: string): string[] {
     return JSON.stringify(value);
   };
   const { code } = new Compiler().compile(source);
-  new Function('console', code ?? '')({ log: (...args: unknown[]) => lines.push(args.map(format).join(' ')) });
+  // Every question is answered with 3, and shown with its answer as the page shows it.
+  const ask = (question: string) => {
+    lines.push(`${question} 3`);
+    return 3;
+  };
+  new Function('console', 'ചോദിക്കുക', code ?? '')({ log: (...args: unknown[]) => lines.push(args.map(format).join(' ')) }, ask);
   return lines;
 }
 
@@ -26,7 +31,7 @@ describe('trace', () => {
 
   it('shows exactly what the real run shows', () => {
     for (const source of programs) {
-      const run = trace(source, 5000);
+      const run = trace(source, 5000, ['3', '3', '3']);
       expect(run.problem, source).toBeUndefined();
       expect(run.output, source).toEqual(real(source));
     }

@@ -21,7 +21,6 @@ import { useProgram } from '@/hooks/useProgram';
 import { noteRun } from '@/lib/pass';
 import { conceptsUsed, scriptOf } from '@/lib/program';
 import { EXAMPLES } from '@/lib/examples';
-import { replaceWord } from '@/lib/replaceWord';
 import { createShareLink, readShareLink } from '@/lib/share';
 import { storage } from '@/lib/storage';
 
@@ -254,7 +253,8 @@ export default function PlaygroundPage() {
             {program.problem && (
               <ProblemCard
                 problem={program.problem}
-                onFix={(from, to) => edit(replaceWord(code, from, to))}
+                code={code}
+                onChange={edit}
                 onGoTo={(line, column) => editor.current?.goTo(line, column)}
               />
             )}
@@ -264,7 +264,7 @@ export default function PlaygroundPage() {
             <StopScene className="mt-auto shrink-0 pt-6" />
           </Tabs.Content>
           <Tabs.Content value="watch" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
-            {tab === 'watch' && <WatchRun code={code} onLine={setAtLine} className="flex-1" />}
+            {tab === 'watch' && <WatchRun code={code} answers={program.answers} onLine={setAtLine} className="flex-1" />}
           </Tabs.Content>
           <Tabs.Content value="javascript" className="min-h-0 flex-1 overflow-y-auto">
             <JavaScriptView compiled={compiled} />

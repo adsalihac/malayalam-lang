@@ -1,4 +1,4 @@
-import { KEYWORDS, type CompileResult, type Token } from '@malayalamlang/core';
+import { Compiler, KEYWORDS, type CompileResult, type Token } from '@malayalamlang/core';
 
 /** An error explained for a beginner, in Malayalam and English. */
 export interface Problem {
@@ -8,6 +8,15 @@ export interface Problem {
   column?: number;
   /** The word to use instead, when the mistake looks like a typo. */
   suggestion?: string;
+  /** A repair that can be made with one press. */
+  fix?: Fix;
+}
+
+export interface Fix {
+  /** What the button says. */
+  label: string;
+  /** The whole program with the repair made. */
+  code: string;
 }
 
 const SYMBOLS: Record<string, string> = {
@@ -22,6 +31,63 @@ const SYMBOLS: Record<string, string> = {
 };
 
 export function explainCompileError(result: CompileResult, source: string): Problem {
+  const problem = describeCompileError(result, source);
+  const fix = result.details && findFix(result.details, source);
+  return fix ? { ...problem, fix } : problem;
+}
+
+const CLOSERS = [')', '}', ']'];
+
+/** A missing bracket or quote mark that can simply be put in, if putting it in really helps. */
+function findFix(error: NonNullable<CompileResult['details']>, source: string): Fix | undefined {
+  const lines = source.split('\n');
+  const put = (line: number, column: number, text: string) =>
+    lines.map((l, i) => (i === line - 1 ? l.slice(0, column - 1) + text + l.slice(column - 1) : l)).join('\n');
+  /** The end of the last line with code on it, at or before this line. */
+  const endOfCode = (from: number) => {
+    let line = Math.max(1, Math.min(from, lines.length));
+    while (line > 1 && !lines[line - 1].replace(/\/\/.*/, '').trim()) line--;
+    return { line, column: lines[line - 1].replace(/\s*(\/\/.*)?$/, '').length + 1 };
+  };
+
+  const tries: Fix[] = [];
+  if (error.code === 'unterminated-string') {
+    const quote = /["']/.exec(lines[error.line - 1].slice(error.column - 1))?.[0] ?? '"';
+    const end = endOfCode(error.line);
+    tries.push({ label: `Add the closing ${quote}`, code: put(end.line, end.column, quote) });
+  } else if (error.code === 'expected-token' && error.expected && SYMBOLS[error.expected] && error.expected !== 'SEMICOLON') {
+    // Between items the parser asks for a comma, but the usual slip is a forgotten bracket.
+    const symbols = error.expected === 'COMMA' ? [')', ']'] : [SYMBOLS[error.expected]];
+    const atEnd = error.found === 'EOF';
+    const startsLine = !atEnd && !lines[error.line - 1].slice(0, error.column - 1).trim();
+    for (const symbol of symbols) {
+      let code: string;
+      if (atEnd && symbol === '}') {
+        code = `${source.replace(/\s+$/, '')}\n}\n`;
+      } else if (atEnd || startsLine) {
+        const end = endOfCode(atEnd ? lines.length : error.line - 1);
+        code = put(end.line, end.column, symbol);
+      } else if (CLOSERS.indexOf(symbol) !== -1) {
+        // "x > 1 {" reads better as "x > 1) {" than "x > 1 ){".
+        const before = lines[error.line - 1].slice(0, error.column - 1);
+        const at = before.replace(/\s+$/, '').length + 1;
+        code = put(error.line, at, before.length + 1 > at ? symbol : `${symbol} `);
+      } else {
+        code = put(error.line, error.column, symbol);
+      }
+      tries.push({ label: `Add the missing ${symbol}`, code });
+    }
+  }
+
+  // Only offer it when the mistake is gone, or at least further down the page.
+  return tries.filter((fix) => {
+    const after = new Compiler().compile(fix.code);
+    const next = after.details;
+    return after.success || (next !== undefined && (next.line > error.line || (next.line === error.line && next.column > error.column)));
+  })[0];
+}
+
+function describeCompileError(result: CompileResult, source: string): Problem {
   const error = result.details;
   if (!error) {
     return { ml: 'ഈ കോഡ് വായിക്കാൻ കഴിഞ്ഞില്ല.', en: result.error ?? 'This code could not be read.' };
@@ -78,6 +144,12 @@ export function explainRuntimeError(
     return {
       ml: 'ഔട്ട്പുട്ട് 1000 വരി കടന്നു.',
       en: 'Stopped after 1,000 lines of output. Check that your loop can end.',
+    };
+  }
+  if (message === 'needs-input') {
+    return {
+      ml: 'ഈ പ്രോഗ്രാം ഒരു ചോദ്യം ചോദിക്കുന്നു.',
+      en: 'This program asks a question, and there is nowhere to answer it here. Try it in the playground.',
     };
   }
   if (/call stack|recursion/i.test(message)) {

@@ -1,4 +1,5 @@
 import { KEYWORDS } from '@malayalamlang/core';
+import { COMMAND_SPELLINGS } from './words';
 
 /** Manglish spellings and the Malayalam keyword each one becomes. */
 const TO_MALAYALAM = new Map(KEYWORDS.map((k) => [k.manglish, k.ml]));
@@ -6,8 +7,11 @@ const TO_MALAYALAM = new Map(KEYWORDS.map((k) => [k.manglish, k.ml]));
 /** The saved choice: on unless it was switched off. */
 export const TYPING_KEY = 'typing';
 
-/** The Malayalam keyword for a word typed in English letters, if it is one. */
-export const toMalayalam = (word: string): string | undefined => TO_MALAYALAM.get(word);
+/** Commands such as മുന്നോട്ട് are swapped as well, though they are not keywords. */
+const COMMANDS = new Map(COMMAND_SPELLINGS);
+
+/** The Malayalam word for a keyword or command typed in English letters, if it is one. */
+export const toMalayalam = (word: string): string | undefined => TO_MALAYALAM.get(word) ?? COMMANDS.get(word);
 
 /** True when the text already spells a keyword in English letters, so the writer has chosen Manglish. */
 export function writesManglish(source: string): boolean {

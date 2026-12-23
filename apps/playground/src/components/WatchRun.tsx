@@ -12,13 +12,16 @@ import { cn } from '@/lib/utils';
  * Steps through a program one line at a time: which line ran, what it did, what
  * each name holds, and what has been printed so far.
  */
+const NO_ANSWERS: string[] = [];
+
 export function WatchRun({
   code,
   onLine,
   compact = false,
+  answers = NO_ANSWERS,
   className,
-}: Readonly<{ code: string; onLine: (line: number | undefined) => void; /** Shorter, for beside a lesson. */ compact?: boolean; className?: string }>) {
-  const run = useMemo(() => trace(code), [code]);
+}: Readonly<{ code: string; /** What was answered when the program last asked a question. */ answers?: string[]; onLine: (line: number | undefined) => void; /** Shorter, for beside a lesson. */ compact?: boolean; className?: string }>) {
+  const run = useMemo(() => trace(code, undefined, answers), [code, answers]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const last = run.steps.length - 1;

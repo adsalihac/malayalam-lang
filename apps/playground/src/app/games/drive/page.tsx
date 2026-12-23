@@ -31,7 +31,6 @@ import {
   type DriveStep,
 } from '@/lib/games/drive';
 import { FARES, saveStars, starsFor } from '@/lib/pass';
-import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
 import { cn } from '@/lib/utils';
 
@@ -281,7 +280,8 @@ function Level({
           <ProblemCard
             problem={problem}
             onGoTo={(line, column) => editor.current?.goTo(line, column)}
-            onFix={(from, to) => edit(replaceWord(code, from, to))}
+            code={code}
+                onChange={edit}
           />
         )}
         <div className="flex items-center justify-between gap-2 px-3 pb-6 pt-3 sm:px-5">

@@ -13,6 +13,7 @@ const GROUPS = [
       { href: '/learn#print', label: 'First stop' },
       { href: '/#stops', label: 'All 14 stops' },
       { href: '/play', label: 'Playground' },
+      { href: '/draw', label: 'Draw with code' },
       { href: '/guide', label: 'Syntax guide' },
       { href: '/pass', label: 'Your pass' },
     ],

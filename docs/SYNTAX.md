@@ -294,6 +294,33 @@ Calculate sum:
 കാണിക്കുക(min(5, 10))        // 5
 ```
 
+### Asking a question
+
+`ചോദിക്കുക` (`chodikkuka`) shows a question and waits for the answer. An answer that is a number comes back as a number, so it can be used in sums. It works in the playground and in lessons.
+
+```ml
+പേര് = ചോദിക്കുക("നിന്റെ പേര് എന്താണ്?")
+കാണിക്കുക("നമസ്കാരം, " + പേര്)
+
+ആളുകൾ = ചോദിക്കുക("എത്ര ടിക്കറ്റ് വേണം?")
+കാണിക്കുക(ആളുകൾ * 12)
+```
+
+### Drawing
+
+On the drawing page a program also gets a pen. It starts in the middle of the paper, pointing up. The paper is 400 across.
+
+```ml
+നിറം("നീല")
+കനം(6)
+എതിരായ (i = 0; i < 4; i++) {
+  മുന്നോട്ട്(100)
+  വലത്തോട്ട്(90)
+}
+```
+
+`മുന്നോട്ട്(n)` and `പിന്നോട്ട്(n)` draw a line, `വലത്തോട്ട്(degrees)` and `ഇടത്തോട്ട്(degrees)` turn, `ചാടുക(n)` moves without drawing, `നിറം("ചുവപ്പ്")` changes the colour and `കനം(n)` the thickness.
+
 ## Complete Examples
 
 ### Example 1: Simple Program

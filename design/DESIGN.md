@@ -195,6 +195,10 @@ These are what make the product more than lessons with points. Reuse them; do no
 - **The district route** (`components/TownSigns.tsx`, `lib/lessons.ts`). The 14 stops are Kerala's 14 districts in order, Thiruvananthapuram to Kasaragod. Every lesson has a `town`, an English `townEn` and a short `story` set in that place. The town is the page heading; the topic sits above it. Signs at either end of the row stay inside the page.
 - **Hear it** (`components/HearButton.tsx`). A keyword chip with a speaker button, on `bg-paper-blue`.
 - **Breakdown** (`app/games/breakdown`, `components/games/BreakdownScene.tsx`). A bus stopped at the roadside: smoke, warning triangle, cone, toolbox, the driver saying അയ്യോ!. Output is shown as two torn tickets stamped RIGHT and WRONG. Repairs are spare-part tags with a pointed left end. When mended the smoke and roadside kit go and the driver says പോകാം!.
+- **One-press fixes** (`lib/errorHelp.ts`, `components/ProblemCard.tsx`). When a bracket or quote mark is missing, the red band offers a button such as "Add the missing )". A fix is offered only if the program really reads further with it. Buttons that repair carry the wrench icon.
+- **Ask a question** (`ചോദിക്കുക`, `lib/program.ts`, `components/Output.tsx`). The question appears on the output ticket on `bg-paper-yellow` with a text box; question-and-answer lines print in blue. Pages that show no ticket cannot ask.
+- **Editor help** (`lib/monacoLanguage.ts`, `lib/words.ts`). Pointing at a keyword or command shows both spellings and its meaning. A page that gives programs extra commands passes them to `CodeEditor` as `words`, so they complete and swap from Manglish too.
+- **Draw with code** (`app/draw`, `lib/draw.ts`, `components/DrawPaper.tsx`). White square paper with faint dots on a sky band, a yellow arrow for the pen, Kili's note on `bg-sun` below. Pen colours come from the product palette only.
 - A scene that must fill a box of any shape uses `preserveAspectRatio="xMidYMax meet"` with land and road drawn far past the edges, so nothing is cropped.
 
 ### The logo

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import type { OnMount } from '@monaco-editor/react';
-import { getEditorTheme, registerMalayalamLanguage } from '@/lib/monacoLanguage';
+import { getEditorTheme, registerMalayalamLanguage, setEditorWords } from '@/lib/monacoLanguage';
+import type { Word } from '@/lib/words';
 import { useTyping } from '@/hooks/useTyping';
 import type { Problem } from '@/lib/errorHelp';
 import { keywordsToSwap, writesManglish } from '@/lib/typing';
@@ -35,7 +36,10 @@ export function CodeEditor({
   problem,
   onReady,
   atLine,
+  words,
 }: Readonly<{
+  /** Commands this page gives its programs, offered as you type. */
+  words?: Word[];
   code: string;
   onChange: (code: string) => void;
   onRun: () => void;
@@ -52,6 +56,11 @@ export function CodeEditor({
   const [typing] = useTyping();
   const typingRef = useRef(typing);
   typingRef.current = typing;
+
+  useEffect(() => {
+    setEditorWords(words ?? []);
+    return () => setEditorWords([]);
+  }, [words]);
 
   useEffect(() => {
     if (!mounted) return;

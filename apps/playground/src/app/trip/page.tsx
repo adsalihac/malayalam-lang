@@ -14,7 +14,6 @@ import { usePass } from '@/hooks/usePass';
 import { useProgram } from '@/hooks/useProgram';
 import { dayOf, FARES, finishTrip, noteRun, streak, tripFor, tripPasses, type Trip } from '@/lib/pass';
 import { conceptsUsed } from '@/lib/program';
-import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
 
 export default function TripPage() {
@@ -108,7 +107,8 @@ function TripView({ today, trip }: Readonly<{ today: string; trip: Trip }>) {
         {problem && (
           <ProblemCard
             problem={problem}
-            onFix={(from, to) => edit(replaceWord(code, from, to))}
+            code={code}
+                onChange={edit}
             onGoTo={(line, column) => editor.current?.goTo(line, column)}
           />
         )}

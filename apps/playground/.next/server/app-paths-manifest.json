@@ -1,9 +1,12 @@
 {
   "/page": "app/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
-  "/learn/page": "app/learn/page.js",
-  "/games/page": "app/games/page.js",
+  "/guide/page": "app/guide/page.js",
   "/play/page": "app/play/page.js",
-  "/pass/page": "app/pass/page.js",
-  "/games/breakdown/page": "app/games/breakdown/page.js"
+  "/games/page": "app/games/page.js",
+  "/draw/page": "app/draw/page.js",
+  "/learn/page": "app/learn/page.js",
+  "/trip/page": "app/trip/page.js",
+  "/games/breakdown/page": "app/games/breakdown/page.js",
+  "/games/drive/page": "app/games/drive/page.js"
 }

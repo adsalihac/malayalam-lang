@@ -120,6 +120,16 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/games/breakdown/layout.js"
+    ],
+    "/draw/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/draw/page.js"
+    ],
+    "/draw/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/draw/layout.js"
     ]
   }
 }

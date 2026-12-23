@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DrawBand } from '@/components/home/DrawBand';
 import { ArrowRight } from 'lucide-react';
 import { TaggedLuggage } from '@/components/art/Luggage';
 import { DriverPicture, KiliPicture } from '@/components/art/Crew';
@@ -68,6 +69,7 @@ export default function HomePage() {
         </section>
 
         <ProgramViews />
+        <DrawBand />
 
         <section className="bg-[#bfe6f1] text-paint">
           <div className="page flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-9 pt-[72px]">

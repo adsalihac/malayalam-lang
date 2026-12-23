@@ -23,6 +23,6 @@ describe('findAnything', () => {
 
   it('finds nothing for nonsense, and everything for nothing', () => {
     expect(findAnything('zzz')).toEqual([]);
-    expect(findAnything(' ').length).toBe(38);
+    expect(findAnything(' ').length).toBe(39);
   });
 });

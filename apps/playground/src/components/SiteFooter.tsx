@@ -14,6 +14,7 @@ const GROUPS = [
       { href: '/#stops', label: 'All ten stops' },
       { href: '/play', label: 'Playground' },
       { href: '/guide', label: 'Syntax guide' },
+      { href: '/pass', label: 'Your pass' },
     ],
   },
   {

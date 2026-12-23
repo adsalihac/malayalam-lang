@@ -6,11 +6,12 @@ import { ArrowRight, ArrowUp, CornerUpLeft, CornerUpRight, Flag, Lightbulb, Rota
 import { DriverPicture } from '@/components/art/Crew';
 import { CodeEditor, type EditorHandle } from '@/components/CodeEditor';
 import { DriveBoard } from '@/components/games/DriveBoard';
-import { GameBar, LevelMenu } from '@/components/games/GameBar';
+import { GameBar, LevelMenu, Stars } from '@/components/games/GameBar';
 import { ProblemCard } from '@/components/ProblemCard';
 import { RunButton } from '@/components/RunButton';
 import { Verdict } from '@/components/Verdict';
 import { useProgram } from '@/hooks/useProgram';
+import { usePass } from '@/hooks/usePass';
 import { useProgress } from '@/hooks/useProgress';
 import {
   COMMANDS,
@@ -29,6 +30,7 @@ import {
   type DriveOutcome,
   type DriveStep,
 } from '@/lib/games/drive';
+import { FARES, saveStars, starsFor } from '@/lib/pass';
 import { replaceWord } from '@/lib/replaceWord';
 import { storage } from '@/lib/storage';
 import { cn } from '@/lib/utils';
@@ -104,9 +106,13 @@ function Level({
   }, [trip, playing, shown, stepMs]);
 
   const arrived = trip?.outcome === 'arrived' && !playing;
+  const earnedStars = trip ? starsFor(trip.lines, level.par) : 0;
   useEffect(() => {
-    if (arrived) onComplete(level.id);
-  }, [arrived, level.id, onComplete]);
+    if (!arrived) return;
+    onComplete(level.id);
+    saveStars(level.id, earnedStars);
+  }, [arrived, earnedStars, level.id, onComplete]);
+  const stars = usePass()?.stars;
 
   const reset = () => {
     clear();
@@ -150,7 +156,7 @@ function Level({
 
   let verdict: React.ReactNode;
   if (arrived && trip) {
-    const tidy = trip.lines <= level.par;
+    const fare = riders * FARE + earnedStars * FARES.star;
     verdict = (
       <Verdict
         kind="good"
@@ -165,9 +171,11 @@ function Level({
           )
         }
       >
-        {tidy
+        <Stars count={earnedStars} className="mb-1 flex text-[40px]" />
+        {earnedStars === 3
           ? `Everyone is home, in ${trip.lines} lines. That’s as tidy as it gets.`
-          : `Everyone is home, in ${trip.lines} lines. It can be done in ${level.par}.`}
+          : `You used ${trip.lines} lines. Do it in ${level.par} or fewer for three stars.`}{' '}
+        <strong className="whitespace-nowrap">This road pays ₹{fare}.</strong>
       </Verdict>
     );
   } else if (hinting) {
@@ -192,7 +200,7 @@ function Level({
     <main className="grid min-h-0 flex-1 lg:h-[calc(100dvh-68px)] lg:flex-none lg:grid-cols-[5fr_4fr]">
       <div className="flex min-w-0 flex-col bg-[#86bf6d] lg:overflow-y-auto">
         <GameBar title="Drive the bus" hideTitle>
-          <LevelMenu noun="Road" levels={DRIVE_LEVELS} current={level.id} done={done} onPick={onPick} />
+          <LevelMenu noun="Road" levels={DRIVE_LEVELS} current={level.id} done={done} stars={stars} onPick={onPick} />
           {riders > 0 && (
             <p className="ml-auto flex items-center gap-x-2 font-bold tabular-nums sm:gap-x-4">
               <span className="flex items-center gap-1 whitespace-nowrap sm:gap-2">

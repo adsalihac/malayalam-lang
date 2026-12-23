@@ -17,6 +17,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { Verdict } from '@/components/Verdict';
 import { useProgram } from '@/hooks/useProgram';
 import { useProgress } from '@/hooks/useProgress';
+import { noteNoHint, noteRun } from '@/lib/pass';
 import { LESSONS, type Lesson } from '@/lib/lessons';
 import { conceptsUsed, scriptOf } from '@/lib/program';
 import { replaceWord } from '@/lib/replaceWord';
@@ -138,6 +139,8 @@ function LessonView({
   const { code, setCode, run, stop, clear, status, lines, problem } = program;
   const [result, setResult] = useState<Result>();
   const [hinting, setHinting] = useState(false);
+  // Whether the hint has been opened at this stop, for the sticker
+  const hinted = useRef(false);
   const [script, setScript] = useState<Script>(() => scriptOf(program.compiled) ?? 'malayalam');
   const editor = useRef<EditorHandle>();
 
@@ -169,7 +172,10 @@ function LessonView({
     if (!ran || ran.result.problem || ran.result.stopped) return;
     const outcome = check(lesson, ran.result.lines.map((l) => l.text), conceptsUsed(ran.compiled));
     setResult(outcome);
-    if (outcome.passed) onComplete();
+    if (!outcome.passed) return;
+    onComplete();
+    noteRun(conceptsUsed(ran.compiled), 'lesson');
+    if (!hinted.current) noteNoHint();
   };
 
   const passed = result?.passed;
@@ -199,7 +205,7 @@ function LessonView({
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5">
           <ScriptSwitch value={script} onChange={switchScript} />
           <div className="flex">
-            <button type="button" className="icon-button px-2.5 font-semibold" aria-pressed={hinting} onClick={() => setHinting(!hinting)}>
+            <button type="button" className="icon-button px-2.5 font-semibold" aria-pressed={hinting} onClick={() => { hinted.current = true; setHinting(!hinting); }}>
               <Lightbulb className="h-[18px] w-[18px]" /> Hint
             </button>
             <button type="button" className="icon-button px-2.5 font-semibold" onClick={() => replace(lesson.starter)}>

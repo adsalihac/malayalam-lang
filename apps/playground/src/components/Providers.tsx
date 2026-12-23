@@ -1,6 +1,7 @@
 'use client';
 
 import { ThemeProvider } from 'next-themes';
+import { PassNews } from './PassNews';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       themes={['light', 'dark', 'amoled']}
     >
       {children}
+      <PassNews />
     </ThemeProvider>
   );
 }

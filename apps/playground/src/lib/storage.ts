@@ -20,3 +20,15 @@ export const storage = {
     }
   },
 };
+
+const CHANGED = 'mlang-progress';
+
+/** Tells everything on the page that saved progress has changed. */
+export const announce = () => window.dispatchEvent(new Event(CHANGED));
+
+/** Calls back now and whenever saved progress changes. Returns how to stop. */
+export function watch(load: () => void): () => void {
+  load();
+  window.addEventListener(CHANGED, load);
+  return () => window.removeEventListener(CHANGED, load);
+}

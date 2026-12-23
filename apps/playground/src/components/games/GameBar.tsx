@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Star } from 'lucide-react';
 import { Menu, MenuItem } from '@/components/Menu';
 import { cn } from '@/lib/utils';
 
@@ -24,7 +24,25 @@ export function GameBar({ title, hideTitle = false, children }: Readonly<{ title
 }
 
 /** “Road 8 of 14”, which opens the whole list. */
-export function LevelMenu({ noun, levels, current, done, onPick }: Picking & Readonly<{ noun: string; levels: Level[] }>) {
+/** One to three stars, the rest left as outlines. */
+export function Stars({ count, className }: Readonly<{ count: number; className?: string }>) {
+  return (
+    <span role="img" aria-label={`${count} of 3 stars`} className={cn('inline-flex shrink-0 gap-0.5', className)}>
+      {[1, 2, 3].map((n) => (
+        <Star key={n} className={cn('h-[1em] w-[1em]', n <= count ? 'fill-sun stroke-paint dark-theme:stroke-sun' : 'opacity-40')} strokeWidth={2} aria-hidden="true" />
+      ))}
+    </span>
+  );
+}
+
+export function LevelMenu({
+  noun,
+  levels,
+  current,
+  done,
+  stars,
+  onPick,
+}: Picking & Readonly<{ noun: string; levels: Level[]; stars?: Record<string, number> }>) {
   const index = levels.findIndex((level) => level.id === current);
   return (
     <Menu
@@ -38,7 +56,12 @@ export function LevelMenu({ noun, levels, current, done, onPick }: Picking & Rea
         <MenuItem key={level.id} onSelect={() => onPick(level.id)}>
           <span className="w-6 text-right font-bold">{i + 1}</span>
           <span className={cn('pr-3', level.id === current && 'font-bold')}>{level.en}</span>
-          {done.indexOf(level.id) !== -1 && <Check className="ml-auto h-5 w-5 text-leaf" strokeWidth={3} aria-label="Done" />}
+          {done.indexOf(level.id) !== -1 &&
+            (stars ? (
+              <Stars count={stars[level.id] ?? 1} className="ml-auto text-xl" />
+            ) : (
+              <Check className="ml-auto h-5 w-5 text-leaf" strokeWidth={3} aria-label="Done" />
+            ))}
         </MenuItem>
       ))}
     </Menu>

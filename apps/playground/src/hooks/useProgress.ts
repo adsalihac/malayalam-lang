@@ -1,9 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { storage } from '@/lib/storage';
-
-const CHANGED = 'mlang-progress';
+import { announce, storage, watch } from '@/lib/storage';
 
 const read = (key: string) => (storage.get(key) ?? '').split(',').filter(Boolean);
 
@@ -12,19 +10,14 @@ export function useProgress(key: string): [string[], (id: string) => void] {
   const [done, setDone] = useState<string[]>([]);
 
   // Everything on the page that shows progress hears about a change.
-  useEffect(() => {
-    const load = () => setDone(read(key));
-    load();
-    window.addEventListener(CHANGED, load);
-    return () => window.removeEventListener(CHANGED, load);
-  }, [key]);
+  useEffect(() => watch(() => setDone(read(key))), [key]);
 
   const complete = useCallback(
     (id: string) => {
       const all = read(key);
       if (all.indexOf(id) !== -1) return;
       storage.set(key, all.concat(id).join(','));
-      window.dispatchEvent(new Event(CHANGED));
+      announce();
     },
     [key]
   );

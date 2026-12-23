@@ -25,6 +25,13 @@ Use the bus words that already exist before inventing new ones.
 | Conductor | Hands over the ticket when something is right |
 | Kili, the parakeet | Gives hints and says "not yet" |
 | Passengers | Fill buses and wait at stops. Decoration only |
+| Pass | Your profile page: rank, wallet, stickers, daily trip, paint shop |
+| Wallet | Fares to spend, shown in the header on every page |
+| Rank | Passenger, Conductor, Driver, Owner, by fares ever earned |
+| Star | One to three on each road, for using fewer lines |
+| Sticker | A badge for a milestone, kept in the sticker book |
+| Daily trip | One small program a day; a stamp for each day done |
+| Paint | A bus colour bought with fares; it recolours the side-on bus everywhere |
 
 ## Layout
 
@@ -114,6 +121,11 @@ All paths are under `apps/playground/src/`.
 | Run and Stop | `components/RunButton.tsx` |
 | A printed ticket | `components/home/BusTicket.tsx`, `components/Output.tsx` |
 | A drop-down list | `components/Menu.tsx` |
+| Wallet, rank and sticker rules | `lib/pass.ts` (all amounts and thresholds live here), read with `hooks/usePass.ts` |
+| A sticker | `StickerDisc` in `components/art/Stickers.tsx` |
+| Who you are at a rank | `RankPicture` in `components/art/Ranks.tsx` |
+| Star rating | `Stars` in `components/games/GameBar.tsx` |
+| "New sticker" and "new rank" news | `components/PassNews.tsx`, shown on every page |
 | Icons | `lucide-react`, stroke 2.2 to 3 |
 
 If something close exists, extend it. Add a new component only when nothing
@@ -159,6 +171,20 @@ Small and looping: `art-bob`, `art-sway`, `art-wave`, `art-blink`, and
 `bus-idle` when a bus is hovered. The bus in the footer drives across and
 comes round again (`bus-pass`). Nothing flashes or flies in. All of it stops
 when the device asks for reduced motion; the rule for that is already global.
+
+### Stickers
+
+A sticker is a small picture, drawn 100 by 100, on a round or toothed disc with
+a white die-cut edge, turned a few degrees. Earned ones sit on a paper-colour
+tile; ones still to find are grey with a lock. A new sticker is a new entry in
+`STICKERS` in `lib/pass.ts` and in `ART` in `art/Stickers.tsx`.
+
+### Bus paint
+
+The side-on bus takes its body colour from the CSS variable `--bus-paint`
+(Kerala red when unset). Set it on a wrapper to show a bus in another paint.
+New paints go in `PAINTS` in `lib/pass.ts`; keep the yellow stripe readable
+against them.
 
 ### The logo
 

@@ -7,8 +7,10 @@ import { LogoMark } from '@/components/art/Logo';
 import { DriveBoard } from '@/components/games/DriveBoard';
 import { GameTiles, useBestTime } from '@/components/games/GameTiles';
 import { SiteFooter } from '@/components/SiteFooter';
+import { usePass } from '@/hooks/usePass';
 import { useProgress } from '@/hooks/useProgress';
-import { DRIVE_LEVELS, FARE, find, showcaseLevel, startOf } from '@/lib/games/drive';
+import { DRIVE_LEVELS, showcaseLevel, startOf } from '@/lib/games/drive';
+import { earned, totalStars } from '@/lib/pass';
 import { GUESS_ROUNDS } from '@/lib/games/guess';
 import { ORDER_PUZZLES } from '@/lib/games/order';
 import { WORD_ROUNDS } from '@/lib/games/words';
@@ -22,8 +24,7 @@ export default function GamesPage() {
   const [guesses] = useProgress('guess');
   const [words] = useProgress('words');
   const best = useBestTime();
-  // Every passenger on a finished road has paid.
-  const fares = DRIVE_LEVELS.filter((l) => drives.indexOf(l.id) !== -1).reduce((sum, l) => sum + find(l.map, 'P').length * FARE, 0);
+  const pass = usePass();
 
   const roads = DRIVE_LEVELS.length;
   const driven = `${(drives.length / roads) * 100}%`;
@@ -60,8 +61,8 @@ export default function GamesPage() {
 
         <dl aria-label="Your trip so far" className="grid grid-cols-2 bg-surface text-center md:grid-cols-4">
           {[
-            { label: 'Fares collected', value: `₹${fares}` },
-            { label: 'Roads driven', value: `${drives.length} / ${roads}` },
+            { label: 'Fares collected', value: `₹${pass ? earned(pass) : 0}` },
+            { label: 'Stars on the roads', value: `${pass ? totalStars(pass) : 0} / ${roads * 3}` },
             { label: 'Puzzles and rounds', value: `${orders.length + guesses.length + words.length} / ${ORDER_PUZZLES.length + GUESS_ROUNDS.length + WORD_ROUNDS.length}` },
             { label: 'Best word match', value: best ? `${best} s` : '–' },
           ].map(({ label, value }, i) => (

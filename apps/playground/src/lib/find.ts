@@ -38,6 +38,8 @@ const EVERYTHING: Found[] = [
     { title: 'What will it show?', href: '/games/guess' },
     { title: 'Match the words', href: '/games/words' },
   ].map((game): Found => ({ kind: 'Game', detail: '', text: game.title, ...game })),
+  { kind: 'Page', title: 'Your pass', detail: 'Rank, fares, stickers and the paint shop', href: '/pass', text: 'pass wallet rank fares stickers paint shop profile' },
+  { kind: 'Page', title: 'Daily trip', detail: 'A small program to write each day', href: '/trip', text: 'daily trip challenge today streak' },
   { kind: 'Page', title: 'Syntax guide', detail: 'The whole language on one page', href: '/guide', text: 'syntax guide reference docs manual' },
 ];
 

@@ -16,7 +16,8 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { StopScene } from '@/components/StopScene';
 import { WordList } from '@/components/WordList';
 import { useProgram } from '@/hooks/useProgram';
-import { scriptOf } from '@/lib/program';
+import { noteRun } from '@/lib/pass';
+import { conceptsUsed, scriptOf } from '@/lib/program';
 import { EXAMPLES } from '@/lib/examples';
 import { replaceWord } from '@/lib/replaceWord';
 import { createShareLink, readShareLink } from '@/lib/share';
@@ -92,9 +93,15 @@ export default function PlaygroundPage() {
     clear();
   };
 
-  const start = () => {
+  // A program counts towards the sticker once, however often it is run.
+  const counted = useRef('');
+  const start = async () => {
     setTab('output');
-    void run();
+    const source = code;
+    const ran = await run();
+    if (!ran || ran.result.problem || ran.result.stopped || counted.current === source) return;
+    counted.current = source;
+    noteRun(conceptsUsed(ran.compiled), 'playground');
   };
 
   const switchScript = (to: Script) => {

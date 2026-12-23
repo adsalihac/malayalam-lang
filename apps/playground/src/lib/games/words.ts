@@ -1,5 +1,5 @@
 import type { Keyword } from '@malayalamlang/core';
-import { MEANINGS } from '@/lib/meanings';
+import { MEANINGS } from '../meanings';
 
 /** JavaScript spellings, where they differ from the name of the concept. */
 const IN_JAVASCRIPT: Record<string, string> = { print: 'console.log', and: '&&', or: '||', not: '!' };

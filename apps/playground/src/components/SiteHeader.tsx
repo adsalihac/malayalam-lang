@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { BookOpenText, GraduationCap, Check, Code, Gamepad2, House, Monitor, Moon, MoonStar, Sun } from 'lucide-react';
 import { LogoMark } from '@/components/art/Logo';
-import { useProgress } from '@/hooks/useProgress';
-import { LESSONS } from '@/lib/lessons';
+import { RankPicture } from '@/components/art/Ranks';
+import { usePass } from '@/hooks/usePass';
+import { earned, rankOf, wallet } from '@/lib/pass';
 import { cn } from '@/lib/utils';
 import { FindWord } from './FindWord';
 import { Menu, MenuItem } from './Menu';
@@ -27,7 +28,8 @@ const THEMES = [
 
 export function SiteHeader({ className }: Readonly<{ className?: string }>) {
   const isHere = useIsHere();
-  const [done] = useProgress('done');
+  const pass = usePass();
+  const rank = rankOf(pass ? earned(pass) : 0).rank;
 
   return (
     <>
@@ -56,18 +58,21 @@ export function SiteHeader({ className }: Readonly<{ className?: string }>) {
 
         <div className="ml-auto flex items-center md:gap-2">
           <FindWord />
-          <Link
-            href="/learn"
-            aria-label={`${done.length} of ${LESSONS.length} tickets collected. Continue learning`}
-            className="hidden h-11 items-center gap-2 whitespace-nowrap rounded px-1.5 text-[17px] font-extrabold md:flex"
-          >
-            <svg aria-hidden="true" viewBox="0 0 30 22" className="w-8">
-              <path d="M1 1H29V7a4 4 0 0 0 0 8V21H1V15a4 4 0 0 0 0-8Z" fill="#ffc629" />
-              <path d="M20 4V18" stroke="#10231e" strokeWidth="2" strokeDasharray="3 2.6" />
-            </svg>
-            {done.length} / {LESSONS.length}
-          </Link>
           <ThemeMenu />
+          {/* The wallet: who you are and what you have to spend */}
+          <Link
+            href="/pass"
+            aria-label={`Your pass: ${rank.name}, ₹${pass ? wallet(pass) : 0} in your wallet`}
+            className="button ml-1 h-11 gap-2 rounded bg-sun pl-1.5 pr-3 text-paint [--edge:#b88a00] hover:brightness-95 md:ml-0"
+          >
+            <span className="flex h-8 w-8 items-start justify-center overflow-hidden rounded-full bg-white">
+              <RankPicture rank={rank.id} className={rank.id === 'conductor' ? 'mt-0.5 w-[140%] max-w-none shrink-0' : 'mt-1 w-[86%]'} />
+            </span>
+            <span className="flex flex-col items-start leading-none">
+              <span className="hidden text-[13px] font-bold lg:block">{rank.name}</span>
+              <span className="painted text-lg tabular-nums">₹{pass ? wallet(pass) : 0}</span>
+            </span>
+          </Link>
         </div>
       </header>
       <TabBar />

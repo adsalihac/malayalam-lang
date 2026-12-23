@@ -15,7 +15,7 @@ export function LineBus({
   kili = false,
   className,
   ...place
-}: Readonly<{ sign?: string; kili?: boolean; className?: string } & Pick<React.SVGProps<SVGSVGElement>, 'x' | 'y' | 'width' | 'height'>>) {
+}: Readonly<{ sign?: string; kili?: boolean; className?: string } & Pick<React.SVGProps<SVGSVGElement>, 'x' | 'y' | 'width' | 'height' | 'style'>>) {
   const signSize = Math.min(43, SIGN_ROOM / Math.max(1, sign.length));
 
   return (
@@ -31,7 +31,8 @@ export function LineBus({
         <path d={`M12 256H${WIDTH - 12}L${WIDTH - 34} 284H34Z`} fill="#0b1a17" />
         <path
           d={`M22 40H${WIDTH - 72}C${WIDTH - 30} 40 ${WIDTH - 18} 74 ${WIDTH - 10} 132L${WIDTH} 196V250Q${WIDTH} 264 ${WIDTH - 14} 264H14Q0 264 0 250V62Q0 40 22 40Z`}
-          fill="#c8231f"
+          // The paint shop changes this colour.
+          style={{ fill: 'var(--bus-paint, #c8231f)' }}
         />
         {/* Painted stripes, sweeping down from the back */}
         <path d={`M0 128C70 138 84 190 176 190H${WIDTH - 1}L${WIDTH} 240H0Z`} fill="#ffc629" />
@@ -54,7 +55,7 @@ export function LineBus({
           </g>
         ))}
 
-        <text x={(REAR_WHEEL + FRONT_WHEEL) / 2} y="231" textAnchor="middle" className="painted" fontSize={signSize} fill="#c8231f">
+        <text x={(REAR_WHEEL + FRONT_WHEEL) / 2} y="231" textAnchor="middle" className="painted" fontSize={signSize} style={{ fill: 'var(--bus-paint, #c8231f)' }}>
           {sign}
         </text>
 

@@ -1,0 +1,20 @@
+<svg viewBox="-46 -80 92 116" xmlns="http://www.w3.org/2000/svg">
+<path d="M-38 34C-38 8-22 0 0 0C22 0 38 8 38 34Z" fill="#3f8fb0"></path>
+<rect x="-8" y="-6" width="16" height="16" rx="6" fill="#7a4729"></rect>
+<circle cx="-22.5" cy="-23" r="5.5" fill="#7a4729"></circle>
+<circle cx="22.5" cy="-23" r="5.5" fill="#7a4729"></circle>
+<ellipse cx="0" cy="-26" rx="23" ry="26" fill="#7a4729"></ellipse>
+<path d="M-24-30C-28-62 28-62 24-30C20-46-8-52-24-30Z" fill="#1d1512"></path>
+<path d="M-12 2L0 15L12 2L8-1L0 7L-8-1Z" fill="#2f7391"></path>
+<circle cx="0" cy="22" r="2" fill="#fff"></circle>
+<g>
+<circle cx="-14.5" cy="-15" r="4.6" fill="#e8523f" opacity=".3"></circle>
+<circle cx="14.5" cy="-15" r="4.6" fill="#e8523f" opacity=".3"></circle>
+<g>
+<circle cx="-8.5" cy="-25" r="3" fill="#1d1512"></circle>
+<circle cx="8.5" cy="-25" r="3" fill="#1d1512"></circle>
+<circle cx="-7.4" cy="-26.1" r="1" fill="#fff"></circle>
+<circle cx="9.6" cy="-26.1" r="1" fill="#fff"></circle></g>
+<path d="M-12.5 -32.4q4-2.6 8-.6M4.5 -33q4-2 8 .6" fill="none" stroke="#1d1512" stroke-width="2" stroke-linecap="round"></path>
+<path d="M0-16.4C-4-19.6-11-18.4-13.6-13.2C-9.4-14.4-4.6-13.6 0-14.6C4.6-13.6 9.4-14.4 13.6-13.2C11-18.4 4-19.6 0-16.4Z" fill="#1d1512"></path>
+<path d="M-5-9.6Q0-6.4 5-9.6" fill="none" stroke="#1d1512" stroke-width="2.2" stroke-linecap="round"></path></g></svg>

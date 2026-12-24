@@ -1,0 +1,57 @@
+<svg viewBox="-140 -346 280 348" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(-34 -262) scale(.5)">
+<path d="M-18-104q0-12 18-12t18 12" fill="none" stroke="#12302a" stroke-width="7"></path>
+<rect x="-92" y="-104" width="184" height="104" rx="8" fill="#1b7143"></rect>
+<path d="M-92-76H92" stroke="#12302a" stroke-width="4"></path>
+<path d="M-64-104V0M64-104V0" stroke="#125230" stroke-width="9"></path>
+<rect x="-10" y="-84" width="20" height="17" rx="3" fill="#ffc629"></rect></g>
+<g transform="translate(52 -262) scale(.44)">
+<path d="M-30-116C-14-104 14-104 30-116L20-98C74-84 84-30 70 0H-70C-84-30-74-84-20-98Z" fill="#d9a03c"></path>
+<path d="M-22-99H22" stroke="#12302a" stroke-width="7" stroke-linecap="round"></path></g>
+<rect x="-104" y="-18" width="40" height="20" rx="4" fill="#0b1a17"></rect>
+<rect x="64" y="-18" width="40" height="20" rx="4" fill="#0b1a17"></rect>
+<path d="M-118-232Q-118-262-88-262H88Q118-262 118-232V-24Q118-14 108-14H-108Q-118-14-118-24Z" fill="#c8231f"></path>
+<rect x="-118" y="-92" width="236" height="38" fill="#ffc629"></rect>
+<path d="M-118-96H118" stroke="#fff" stroke-width="4"></path>
+<rect x="-92" y="-252" width="184" height="38" rx="6" fill="#12302a"></rect>
+<text y="-224" text-anchor="middle" font-size="27" fill="#ffc629" font-family="'Anek Malayalam', sans-serif" font-weight="800" font-stretch="88%">പഠിക്കാം</text>
+<rect x="-104" y="-206" width="208" height="104" rx="12" fill="#12302a"></rect>
+<svg x="-97" y="-199" width="194" height="90" viewBox="0 0 194 90">
+<rect width="194" height="90" rx="6" fill="#dff1f5"></rect>
+<g transform="translate(50 56)">
+<path d="M-38 34C-38 8-22 0 0 0C22 0 38 8 38 34Z" fill="#c9a566"></path>
+<path d="M-30 9l14-6v8l-15 6ZM30 9l-14-6v8l15 6Z" fill="#8a6d3b"></path>
+<rect x="-8" y="-6" width="16" height="16" rx="6" fill="#8a5230"></rect>
+<path d="M-13 1L0 14L13 1L8-2L0 6L-8-2Z" fill="#fff3cf"></path>
+<circle cx="-22.5" cy="-23" r="5.5" fill="#8a5230"></circle>
+<circle cx="22.5" cy="-23" r="5.5" fill="#8a5230"></circle>
+<ellipse cx="0" cy="-26" rx="23" ry="26" fill="#8a5230"></ellipse>
+<path d="M-24-28C-26-40-24-46-20-48H20C24-46 26-40 24-28L20-36H-20Z" fill="#cfd4d1"></path>
+<path d="M-27-40C-29-62 29-62 27-40Z" fill="#8a6d3b"></path>
+<path d="M-29-41H29Q22-34 0-34T-29-41Z" fill="#12302a"></path>
+<circle cx="0" cy="-49" r="4" fill="#ffc629"></circle>
+<g>
+<circle cx="-14.5" cy="-15" r="4.6" fill="#e8523f" opacity=".3"></circle>
+<circle cx="14.5" cy="-15" r="4.6" fill="#e8523f" opacity=".3"></circle>
+<g>
+<circle cx="-8.5" cy="-24" r="3" fill="#1d1512"></circle>
+<circle cx="8.5" cy="-24" r="3" fill="#1d1512"></circle>
+<circle cx="-7.4" cy="-25.1" r="1" fill="#fff"></circle>
+<circle cx="9.6" cy="-25.1" r="1" fill="#fff"></circle></g>
+<path d="M0-16.4C-4-19.6-11-18.4-13.6-13.2C-9.4-14.4-4.6-13.6 0-14.6C4.6-13.6 9.4-14.4 13.6-13.2C11-18.4 4-19.6 0-16.4Z" fill="#1d1512"></path>
+<path d="M-5-9.6Q0-6.4 5-9.6" fill="none" stroke="#1d1512" stroke-width="2.2" stroke-linecap="round"></path></g>
+<g fill="none" stroke="#12302a" stroke-width="7">
+<ellipse cx="0" cy="33" rx="31" ry="13"></ellipse></g>
+<circle cx="-29" cy="28" r="8" fill="#8a5230"></circle>
+<circle cx="29" cy="28" r="8" fill="#8a5230"></circle></g>
+<path d="M118 90L160 0H184L142 90Z" fill="#fff" opacity=".6"></path></svg>
+<path d="M0-206V-102" stroke="#12302a" stroke-width="5"></path>
+<path d="M-118-196h-14v34h8M118-196h14v34h-8" fill="none" stroke="#12302a" stroke-width="7"></path>
+<g fill="#fff3cf" stroke="#12302a" stroke-width="5">
+<circle cx="-88" cy="-73" r="13"></circle>
+<circle cx="88" cy="-73" r="13"></circle></g>
+<rect x="-46" y="-84" width="92" height="22" rx="4" fill="#12302a"></rect>
+<path d="M-38-77H38M-38-69H38" stroke="#5f7a71" stroke-width="3"></path>
+<rect x="-34" y="-46" width="68" height="22" rx="3" fill="#fff"></rect>
+<text y="-29" text-anchor="middle" font-size="16" fill="#10231e" font-family="'Anek Malayalam', sans-serif" font-weight="800" font-stretch="88%">KL 01</text>
+<rect x="-112" y="-24" width="224" height="14" rx="7" fill="#8d1410"></rect></svg>

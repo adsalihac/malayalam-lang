@@ -113,16 +113,16 @@ function readWav(file) {
 const duck = new Float32Array(N).fill(1);
 for (const v of P.vo) {
   const w = readWav(path.join(voDir, v.id + '.wav')), i0 = Math.round(v.t * SR);
-  for (let i = 0; i < w.length && i0 + i < N; i++) { const x = Math.tanh(w[i] * 2.8) * 0.8; voice[0][i0 + i] += x; voice[1][i0 + i] += x; } // lift and gently level the voice
+  for (let i = 0; i < w.length && i0 + i < N; i++) { const x = w[i]; voice[0][i0 + i] += x; voice[1][i0 + i] += x; } // the lines are already levelled; no saturation here, it smears consonants
   const a = Math.round((v.t - 0.25) * SR), z = i0 + w.length + Math.round(0.3 * SR);
-  for (let i = Math.max(0, a); i < Math.min(N, z); i++) { const up = Math.min(1, (i - a) / (0.25 * SR)), dn = Math.min(1, (z - i) / (0.3 * SR)); duck[i] = Math.min(duck[i], 1 - 0.62 * Math.min(up, dn)); }
+  for (let i = Math.max(0, a); i < Math.min(N, z); i++) { const up = Math.min(1, (i - a) / (0.25 * SR)), dn = Math.min(1, (z - i) / (0.3 * SR)); duck[i] = Math.min(duck[i], 1 - 0.74 * Math.min(up, dn)); }
   v.len = w.length / SR;
 }
 
 // --- mix ---
 const out = mk(); let peak = 0;
 const fadeOut = (i) => Math.min(1, (N - i) / (0.5 * SR));
-for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { const v = (music[c][i] * 0.45 * duck[i] + sfx[c][i] * 0.55 * (0.6 + 0.4 * duck[i])) * fadeOut(i) + voice[c][i] * 1.0; out[c][i] = v; peak = Math.max(peak, Math.abs(v)); }
+for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { const v = (music[c][i] * 0.42 * duck[i] + sfx[c][i] * 0.5 * (0.45 + 0.55 * duck[i])) * fadeOut(i) + voice[c][i] * 1.25; out[c][i] = v; peak = Math.max(peak, Math.abs(v)); }
 const g = 0.93 / peak, buf = Buffer.alloc(44 + N * 4);
 buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
 buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);

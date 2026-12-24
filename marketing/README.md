@@ -12,8 +12,8 @@ Everything for telling people about MalayalamLang: the plan, ready-to-post text 
 | Instagram reels, carousels and captions | [content/instagram.md](content/instagram.md) |
 | YouTube titles, descriptions, chapters, Shorts | [content/youtube.md](content/youtube.md) |
 | Reddit, Hacker News, Telegram, Facebook groups, dev.to | [content/more-channels.md](content/more-channels.md) |
-| Short video, vertical 1080x1920, 34 seconds, Malayalam voice and captions | [videos/malayalamlang-story-short-ml.mp4](videos/malayalamlang-story-short-ml.mp4) |
-| Long video, landscape 1920x1080, 92 seconds, Malayalam voice and captions | [videos/malayalamlang-story-ml.mp4](videos/malayalamlang-story-ml.mp4) |
+| Short video, vertical 1080x1920, 41 seconds, Malayalam voice and captions | [videos/malayalamlang-story-short-ml.mp4](videos/malayalamlang-story-short-ml.mp4) |
+| Long video, landscape 1920x1080, 107 seconds, Malayalam voice and captions | [videos/malayalamlang-story-ml.mp4](videos/malayalamlang-story-ml.mp4) |
 | Voiceover scripts, storyboard, how to rebuild the videos | [videos/README.md](videos/README.md) |
 
 ## Before posting

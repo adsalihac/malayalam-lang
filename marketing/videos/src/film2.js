@@ -24,7 +24,7 @@
   }
   const SP = {
     ui: { w: 15, z: 0.82 }, morph: { w: 13, z: 0.86 }, soft: { w: 9, z: 1 }, snap: { w: 26, z: 0.78 },
-    cam: { w: 4.2, z: 1 }, camFast: { w: 9, z: 1 }, cur: { w: 11, z: 0.92 }, bus: { w: 3.4, z: 0.9 }, pop: { w: 18, z: 0.6 },
+    cam: { w: 4.2, z: 1 }, camFast: { w: 9, z: 1 }, cur: { w: 11, z: 0.92 }, bus: { w: 3.4, z: 0.9 }, pop: { w: 18, z: 0.82 },
   };
   function vis(t, tin, tout, dOut = 0.12) {
     const e = stepR(t - tin, { w: 24, z: 1 });
@@ -58,6 +58,14 @@
     ['Drive the bus', C.grass, C.paint], ['Put the lines in order', C.sky, C.paint], ['What will it show?', C.board, '#eaf3ee'],
     ['Match the words', C.bus, '#ffffff'], ['Breakdown', C.deep, '#ffffff'],
   ];
+  // Drive the bus, level 2: the map and the answer from the game
+  const DRIVE_MAP = ['S#P..', '..#..', '..#E.'];
+  const DRIVE_SOL = ['മുന്നോട്ട്', 'മുന്നോട്ട്', 'വലത്തോട്ട്', 'മുന്നോട്ട്', 'മുന്നോട്ട്', 'ഇടത്തോട്ട്', 'മുന്നോട്ട്'];
+  const DRIVE_POS = [[1, 0, 0], [2, 0, 0], [2, 0, 90], [2, 1, 90], [2, 2, 90], [2, 2, 0], [3, 2, 0]];
+  // What will it show?: a question from the game, with its own wrong answers and reason
+  const GUESS = { code: 'കാണിക്കുക(2 + 3 * 4)', opts: ['20', '24', '14', '9'], answer: 2, why: 'Multiplying happens before adding: 3 * 4 is 12, plus 2.' };
+  // Match the words: Malayalam keyword to the JavaScript word
+  const WORD_L = ['എങ്കിൽ', 'എതിരായ', 'എന്ത്', 'ഫങ്ക്ഷൻ'], WORD_R = ['while', 'function', 'if', 'for'], WORD_PAIRS = [2, 3, 0, 1];
   const URL = 'MalayalamLang'; // typed into the browser bar: the name, not a web address
   const KW = 'kanikkuka', KWML = 'കാണിക്കുക';
   const STR1 = '"Namaskaram, Kerala!")';
@@ -102,10 +110,10 @@
     const L = fmt === 'L';
     const W = L ? 1920 : 1080, H = L ? 1080 : 1920;
     const S = L
-      ? { open: 0, arrive: 6, type: 13.5, run: 22, fix: 28.5, watch: 41, draw: 49.5, gal: 56, route: 60, games: 72, free: 78, end: 84.5, dur: 92 }
-      : { open: 0, arrive: 0.6, type: 4.5, run: 11.5, draw: 17, route: 22, end: 27.5, dur: 34 };
+      ? { open: 0, arrive: 6, type: 13.5, run: 22, fix: 28.5, watch: 41, draw: 49.5, gal: 56, route: 60, games: 72, drive: 76, guess: 86, words: 93, end: 100, dur: 107.5 }
+      : { open: 0, arrive: 0.6, type: 4.5, run: 11.5, draw: 17, route: 22, drive: 27.5, end: 35, dur: 41.5 };
     const has = (k) => S[k] != null;
-    const order = ['open', 'arrive', 'type', 'run', 'fix', 'watch', 'draw', 'gal', 'route', 'games', 'free', 'end'].filter(has);
+    const order = ['open', 'arrive', 'type', 'run', 'fix', 'watch', 'draw', 'gal', 'route', 'games', 'drive', 'guess', 'words', 'end'].filter(has);
     const next = (k) => { const i = order.indexOf(k); return i + 1 < order.length ? S[order[i + 1]] : S.dur + 9; };
     const roadH = L ? 130 : 200, roadY = H - roadH;
 
@@ -113,9 +121,9 @@
       ? {
           board: [1330, 480, 1010, 700], draw: [1220, 480, 1320, 700], route: [1220, 480, 1320, 700], gal: [960, 520, 330, 330],
           games: [[1260, 480, 1000, 380], [1260, 480, 1180, 320], [1260, 480, 960, 460], [1260, 480, 1060, 360], [1260, 480, 840, 440]],
-          list: [1260, 480, 980, 660], free: [960, 610, 1180, 130], end: [960, 215, 240, 240],
+          list: [1260, 480, 980, 660], drive: [1220, 480, 1320, 700], guess: [1260, 480, 1000, 640], words: [1260, 480, 1100, 640], end: [960, 215, 240, 240],
         }
-      : { board: [540, 1040, 980, 740], draw: [540, 1050, 980, 920], route: [540, 1050, 980, 920], end: [540, 600, 300, 300] };
+      : { board: [540, 1040, 980, 740], draw: [540, 1050, 980, 920], route: [540, 1050, 980, 920], drive: [540, 1080, 980, 1000], end: [540, 600, 300, 300] };
     const CAP = L
       ? { side: { x: 90, y: 330, w: 680, size: 64, align: 'left' }, narrow: { x: 50, y: 330, w: 470, size: 50, align: 'left' }, top: { x: 960, y: 150, w: 1700, size: 84, align: 'center' } }
       : { side: { x: 540, y: 420, w: 1000, size: 76, align: 'center' }, narrow: { x: 540, y: 380, w: 1000, size: 76, align: 'center' }, top: { x: 540, y: 330, w: 1000, size: 90, align: 'center' } };
@@ -189,6 +197,7 @@
       click(P.run1.click); cue(P.run1.out, 'ticket'); P.conductorIn = P.run1.click + 0.05; cue(P.conductorIn, 'pop', 1);
       P.conductorOut = S.draw - 0.4;
       say(t + 0.2, L ? 'm04' : 'n03');
+      T.zoom.to(P.run1.out - 0.1, 0.06, SP.cam); T.zoom.to((has('fix') ? S.fix : S.draw) - 0.5, 0, SP.cam);
     }
 
     // ---- fix (long only) ----
@@ -201,6 +210,7 @@
       P.fix = { move: t + 2.5, run: t + 3.0, problem: t + 3.25, kili: t + 3.75, toFix: t + 7.6, click: t + 8.5, out: t + 9.0 };
       click(P.fix.run); cue(P.fix.problem, 'error'); cue(P.fix.kili, 'chirp'); click(P.fix.click); cue(P.fix.click + 0.02, 'fix'); cue(P.fix.out, 'ticket');
       say(t + 3.4, 'm05');
+      T.zoom.to(P.fix.problem, 0.05, SP.cam); T.zoom.to(P.fix.out + 1.4, 0, SP.cam);
     }
 
     // ---- watch it run (long only): one step per click ----
@@ -222,6 +232,7 @@
       P.draw = { t0: t + 0.75, per: span / 72 };
       for (let n = 0; n < 18; n++) cue(P.draw.t0 + n * 4 * P.draw.per, 'pen', n);
       say(t + 0.3, L ? 'm07' : 'n04');
+      T.zoom.to(t + 0.6, 0.045, { w: 1.6, z: 1 }); T.zoom.to(next('draw') - 0.5, 0, SP.camFast);
     }
     // ---- gallery (long only): pull back, the kolam is one of five ----
     if (has('gal')) {
@@ -239,6 +250,7 @@
       P.route = { t0, per, u: new Track(0) };
       for (let i = 0; i < 14; i++) { const ti = t0 + i * per; if (i) P.route.u.to(ti - 0.16, i / 13, { w: 16, z: 1 }); cue(ti, 'stop', i); }
       say(t + 0.3, L ? 'm08' : 'n05');
+      T.zoom.to(t + 0.6, 0.04, { w: 1.2, z: 1 }); T.zoom.to(next('route') - 0.5, 0, SP.camFast);
     }
 
     // ---- games (long only) ----
@@ -263,6 +275,35 @@
       say(t + 0.3, 'm10');
     }
 
+    // ---- drive the bus: a real level, its real answer ----
+    if (has('drive')) {
+      const t = S.drive;
+      morph(t - LEAD, R.drive, C.board, 0); T.bg.to(t - LEAD, C.green, SP.soft); cue(t, 'open');
+      const ck = t + (L ? 3.0 : 1.5), t0 = ck + 0.5;
+      const bx = new Track(0), by = new Track(0), br = new Track(0);
+      DRIVE_POS.forEach((q, i) => { const ti = t0 + i * 0.5; bx.to(ti, q[0], SP.ui); by.to(ti, q[1], SP.ui); br.to(ti, q[2], SP.ui); cue(ti, 'stop', i + 3); });
+      P.drive = { click: ck, t0, bx, by, br, lineIn: t + 0.5, pick: t0 + 0.65, arrive: t0 + 3.25 };
+      click(ck); cue(P.drive.pick, 'ticket'); cue(P.drive.arrive, 'fix'); cue(P.drive.arrive + 0.1, 'chord');
+      say(t + 0.3, L ? 'g1' : 'n07');
+    }
+    // ---- what will it show? ----
+    if (has('guess')) {
+      const t = S.guess;
+      morph(t - LEAD, R.guess, C.board, 0); T.bg.to(t - LEAD, C.blue, SP.soft); cue(t, 'open');
+      P.guess = { opts: t + 1.0, click: t + 4.0, why: t + 4.4 };
+      [0, 1, 2, 3].forEach((i) => cue(P.guess.opts + i * 0.25, 'note', i + 2));
+      click(P.guess.click); cue(P.guess.click + 0.03, 'fix');
+      say(t + 0.3, 'g2');
+    }
+    // ---- match the words ----
+    if (has('words')) {
+      const t = S.words;
+      morph(t - LEAD, R.words, C.board, 0); T.bg.to(t - LEAD, C.yellow, SP.soft); cue(t, 'open');
+      P.words = { at: [1.5, 2.75, 4.0, 5.25].map((x) => t + x) };
+      P.words.at.forEach((x, i) => { click(x); click(x + 0.5); cue(x + 0.53, 'note', i + 4); cue(x + 0.56, 'fix'); });
+      say(t + 0.3, 'g3');
+    }
+
     // ---- end: logo, name, the whole cast ----
     {
       const t = S.end;
@@ -270,7 +311,7 @@
       P.end = { logo: t, word: t + 0.5, tag: t + 2.0, url: t + 3.0 };
       P.castAt = [0, 1, 2, 3, 4, 5, 6].map((i) => t + 1.0 + i * 0.25);
       cue(P.end.logo, 'slam', 0); cue(P.end.word, 'chord'); P.castAt.forEach((x, i) => cue(x, 'pop', i));
-      say(t + 0.6, L ? 'm11' : 'n06');
+      say(t + 0.6, 'm11');
     }
 
     // ---- cursor path (screen space) ----
@@ -287,6 +328,23 @@
         curTo(P.fix.toFix, P.fixBtn.x, P.fixBtn.y + 4);
       }
       if (has('watch')) curTo(S.watch + 1.2, P.btn.x, P.btn.y + 6);
+      P.curWin = [[P.cursorIn, P.cursorOut]];
+      if (has('drive')) {
+        const d = R.drive, dl = d[0] - d[2] / 2, dt = d[1] - d[3] / 2;
+        P.drvBtn = { x: dl + (L ? 470 : d[2]) - 120, y: dt + 56 };
+        curTo(S.drive - 0.2, dl + d[2] * 0.5, dt + d[3] * 0.7); curTo(P.drive.click - 0.8, P.drvBtn.x, P.drvBtn.y + 6);
+        P.curWin.push([S.drive + 0.5, S.end - 0.4]);
+      }
+      if (has('guess')) {
+        const g = R.guess, gl = g[0] - g[2] / 2, gt = g[1] - g[3] / 2;
+        P.optXY = [0, 1, 2, 3].map((i) => ({ x: gl + 56 + 102 + i * 228, y: gt + 395 }));
+        curTo(S.guess + 0.2, gl + g[2] * 0.7, gt + g[3] * 0.85); curTo(S.guess + 2.2, P.optXY[0].x + 20, P.optXY[0].y + 30); curTo(P.guess.click - 0.8, P.optXY[2].x + 10, P.optXY[2].y + 14);
+      }
+      if (has('words')) {
+        const w = R.words, wl = w[0] - w[2] / 2, wt = w[1] - w[3] / 2;
+        P.wordXY = (col, i) => ({ x: wl + (col ? w[2] - 60 - 215 : 60 + 215), y: wt + 130 + i * 122 + 50 });
+        WORD_PAIRS.forEach((pr, k) => { const a = P.wordXY(0, k), b = P.wordXY(1, pr); curTo(P.words.at[k] - 0.5, a.x + 40, a.y + 14); curTo(P.words.at[k] + 0.06, b.x - 40, b.y + 14); });
+      }
     }
     return P;
   }
@@ -367,14 +425,17 @@
       caption('narrow', S.draw, S.gal - 0.4, [[S.draw + 0.3, 'കോഡ് കൊണ്ട് വരയ്ക്കാം.'], [S.draw + 3.0, '<br><em>ഒരു ലൂപ്പ്, ഒരു കോലം.</em>']]);
       caption('top', S.gal, S.route - 0.4, [[S.gal + 0.2, 'ചതുരം, നക്ഷത്രം, <em>കോലം</em>, ചുരുൾ, പൂവ്.']]);
       caption('narrow', S.route, S.games - 0.4, [[S.route + 0.3, 'പാഠങ്ങൾ ഒരു ബസ് യാത്ര.'], [S.route + 5.0, '<br><em>14 ജില്ലകൾ, 14 പാഠങ്ങൾ.</em>']]);
-      caption('narrow', S.games, S.free - 0.4, [[S.games + 0.1, 'അഞ്ച് ഗെയിമുകൾ.'], [S.games + 2.2, '<br><em>കളിച്ചു പഠിക്കാം.</em>']]);
-      caption('top', S.free, S.end - 0.4, [[P.freeAt[0], 'സൗജന്യം.'], [P.freeAt[1], ' ഓപ്പൺ സോഴ്സ്.'], [P.freeAt[2], '<br><em>ബ്രൗസറിൽ തുറക്കാം.</em>']], 'lower');
+      caption('narrow', S.games, S.drive - 0.4, [[S.games + 0.1, 'അഞ്ച് ഗെയിമുകൾ.'], [S.games + 2.2, '<br><em>കളിച്ചു പഠിക്കാം.</em>']]);
+      caption('narrow', S.drive, S.guess - 0.4, [[S.drive + 0.3, 'ബസ് ഓടിക്കാൻ'], [S.drive + 1.2, ' <em>കോഡ് എഴുതൂ.</em>'], [P.drive.arrive, '<br>സ്റ്റോപ്പിൽ എത്തി!']]);
+      caption('narrow', S.guess, S.words - 0.4, [[S.guess + 0.3, 'ഈ കോഡ് എന്ത്'], [S.guess + 1.2, ' <em>കാണിക്കും?</em>']]);
+      caption('narrow', S.words, S.end - 0.4, [[S.words + 0.3, 'വാക്കുകൾ'], [S.words + 1.2, ' <em>ചേർത്തു നോക്കൂ.</em>']]);
     } else {
       caption('top', 0, S.type - 0.9, [[0.5, 'ഇനി <em>മലയാളത്തിലും</em>'], [1.5, '<br>കോഡ് എഴുതാം!']], 'onsky');
       caption('side', S.type, S.run - 0.3, [[S.type + 0.6, 'മംഗ്ലീഷിൽ ടൈപ്പ് ചെയ്യൂ.'], [S.type + 3.0, '<br><em>അത് മലയാളമായി മാറും.</em>']]);
       caption('side', S.run, S.draw - 0.3, [[S.run + 0.2, 'റൺ അമർത്തൂ.'], [S.run + 1.8, '<br><em>ഉത്തരം ടിക്കറ്റായി വരും.</em>']]);
       caption('narrow', S.draw, S.route - 0.3, [[S.draw + 0.3, 'കോഡ് കൊണ്ട്'], [S.draw + 1.0, ' <em>കോലം വരയ്ക്കാം.</em>']]);
-      caption('narrow', S.route, S.end - 0.3, [[S.route + 0.3, '14 ജില്ലകൾ,'], [S.route + 1.6, '<br><em>14 പാഠങ്ങൾ.</em>']]);
+      caption('narrow', S.route, S.drive - 0.3, [[S.route + 0.3, '14 ജില്ലകൾ,'], [S.route + 1.6, '<br><em>14 പാഠങ്ങൾ.</em>']]);
+      caption('narrow', S.drive, S.end - 0.3, [[S.drive + 0.3, 'ബസ് ഓടിക്കാൻ'], [S.drive + 1.0, ' <em>കോഡ് എഴുതൂ.</em>']]);
     }
     const placeCaps = () => caps.forEach((c) => { c.d.style.top = c.c.y - c.d.offsetHeight / 2 + (c.d.classList.contains('lower') ? 190 : 0) + 'px'; });
 
@@ -463,6 +524,34 @@
       listL.innerHTML = GAMES.map((g) => `<div class="grow"><i style="background:${g[1]}"></i><span class="painted">${g[0]}</span></div>`).join('');
       listRows = Array.from(listL.querySelectorAll('.grow'));
     }
+    // drive the bus
+    let driveL, dvRows = [], tbus, dvPas, dvFare, dvDone, dvBtn, cellPx = 0;
+    if (P.has('drive')) {
+      driveL = layer('drive', R.drive); cellPx = L ? 150 : 128;
+      let cells = '';
+      DRIVE_MAP.forEach((row, y) => row.split('').forEach((ch, x) => { if (ch !== '.') cells += `<div class="rd" style="left:${x * cellPx}px;top:${y * cellPx}px;width:${cellPx}px;height:${cellPx}px"></div>`; if (ch === 'E') cells += `<div class="stopsign painted" style="left:${x * cellPx}px;top:${y * cellPx - 46}px;width:${cellPx}px">സ്റ്റോപ്പ്</div>`; if (ch === 'P') cells += `<img class="dvpas" src="assets/passenger-kid.svg" style="left:${x * cellPx + cellPx * 0.2}px;top:${y * cellPx - cellPx * 0.42}px;height:${cellPx * 0.6}px">`; }));
+      const bw = cellPx * 0.76, bh = cellPx * 0.44;
+      driveL.innerHTML = `<div class="dvcode"><div class="bbar"><span class="tab">Drive the bus</span><span class="run"><i></i>Run</span></div><div class="dvlines">${DRIVE_SOL.map((c, i) => `<div><span class="no">${i + 1}</span><b>${c}</b>()</div>`).join('')}</div></div>
+        <div class="dvmap"><div class="dvgrid" style="width:${cellPx * 5}px;height:${cellPx * 3}px;background-size:${cellPx}px ${cellPx}px">${cells}<div class="tbus" style="left:${(cellPx - bw) / 2}px;top:${(cellPx - bh) / 2}px;width:${bw}px;height:${bh}px"><i></i></div><div class="dvfare painted">+ ₹10</div></div><div class="dvdone painted">എത്തി! · Fare ₹10</div></div>`;
+      dvRows = Array.from(driveL.querySelectorAll('.dvlines > div')); tbus = driveL.querySelector('.tbus'); dvPas = driveL.querySelector('.dvpas');
+      dvFare = driveL.querySelector('.dvfare'); dvDone = driveL.querySelector('.dvdone'); dvBtn = driveL.querySelector('.run');
+      dvFare.style.left = 2 * cellPx + cellPx * 0.55 + 'px'; dvFare.style.top = -cellPx * 0.1 + 'px';
+    }
+    // what will it show?
+    let guessL, gOpts = [], gWhy;
+    if (P.has('guess')) {
+      guessL = layer('guess', R.guess);
+      guessL.innerHTML = `<div class="bbar"><span class="tab">What will it show?</span><span class="gscore">3 / 5</span></div><div class="gcode"><span class="kw">കാണിക്കുക</span>(<span class="num">2</span> + <span class="num">3</span> * <span class="num">4</span>)</div><div class="gopts">${GUESS.opts.map((o) => `<div class="gopt">${o}</div>`).join('')}</div><div class="gwhy">${GUESS.why}</div>`;
+      gOpts = Array.from(guessL.querySelectorAll('.gopt')); gWhy = guessL.querySelector('.gwhy');
+    }
+    // match the words
+    let wordsL, wL = [], wR = [];
+    if (P.has('words')) {
+      wordsL = layer('words', R.words);
+      const tile = (col, i, txt) => `<div class="wtile ${col ? 'wr' : 'wl painted'}" style="left:${col ? R.words[2] - 60 - 430 : 60}px;top:${130 + i * 122}px">${txt}</div>`;
+      wordsL.innerHTML = `<div class="bbar"><span class="tab">Match the words</span><span class="gscore">JavaScript</span></div>` + WORD_L.map((x, i) => tile(0, i, x)).join('') + WORD_R.map((x, i) => tile(1, i, x)).join('');
+      wL = Array.from(wordsL.querySelectorAll('.wl')); wR = Array.from(wordsL.querySelectorAll('.wr'));
+    }
     let freeL, urlTxt, urlCaret;
     if (P.has('free')) { freeL = layer('free', R.free); freeL.innerHTML = `<span class="lock"></span><span class="url"></span><span class="caret"></span>`; urlTxt = freeL.querySelector('.url'); urlCaret = freeL.querySelector('.caret'); }
     // end: logo inside the shape, wordmark below, the cast along the road
@@ -538,7 +627,7 @@
         sBus.style.transform = `translate(${px(bx)},${px(-beat(t * 2) * 2)}) rotate(${clamp(v * 0.0012, -1.5, 1.5).toFixed(3)}deg)`;
         // the thought: English and worried, then Malayalam and bright
         const tb = stepR(t - (L ? 0.5 : 0.15), SP.pop), sw = P.swapThought, e = stepR(t - sw, SP.ui);
-        bub.style.transform = `scale(${(tb * (1 + 0.04 * Math.sin(t * 3))).toFixed(4)}) rotate(${(Math.sin(t * 2.2) * (1 - e) * 1.2).toFixed(3)}deg)`;
+        bub.style.transform = `scale(${tb.toFixed(4)})`;
         bub.style.opacity = clamp(tb * 3).toFixed(3);
         bub.style.background = e > 0.5 ? C.yellow : C.white;
         dots.forEach((d, i) => { const k = stepR(t - (L ? 0.2 : 0.05) - (2 - i) * 0.12, SP.pop); d.style.transform = `scale(${k.toFixed(3)})`; d.style.background = e > 0.5 ? C.yellow : C.white; });
@@ -607,13 +696,13 @@
 
       // ---- side characters: the conductor with the ticket, Kili with a hint ----
       {
-        const e = stepR(t - P.conductorIn, { w: 12, z: 0.7 }), out = clamp((t - P.conductorOut) / 0.25);
+        const e = stepR(t - P.conductorIn, { w: 12, z: 0.88 }), out = clamp((t - P.conductorOut) / 0.25);
         conductor.style.visibility = e < 0.002 || out >= 1 ? 'hidden' : 'visible';
-        conductor.style.transform = `translateY(${px((1 - e) * (condH + 40) + out * out * (condH + 40) - beat(t) * 5)}) rotate(${(Math.sin(t * Math.PI) * 1.2).toFixed(3)}deg)`;
+        conductor.style.transform = `translateY(${px((1 - e) * (condH + 40) + out * out * (condH + 40) - beat(t) * 5)})`;
         if (P.has('fix')) {
           const k = stepR(t - P.fix.kili, SP.pop), ko = clamp((t - P.fix.click - 0.9) / 0.2), hop = Math.exp(-Math.pow((t - P.fix.click - 0.25) / 0.16, 2));
           kili.style.visibility = k < 0.002 || ko >= 1 ? 'hidden' : 'visible'; kili.style.opacity = (1 - ko).toFixed(3);
-          kili.style.transform = `translateY(${px(-hop * 46 - beat(t) * 4)}) scale(${k.toFixed(4)}) rotate(${(Math.sin(t * 5) * 3 * (1 - hop)).toFixed(2)}deg)`;
+          kili.style.transform = `translateY(${px(-hop * 46 - beat(t) * 4)}) scale(${k.toFixed(4)})`;
           show(kiliSay, vis(t, P.fix.kili + 0.25, P.fix.click - 0.1));
         } else { kili.style.visibility = 'hidden'; kiliSay.style.visibility = 'hidden'; }
       }
@@ -677,8 +766,43 @@
       // ---- games ----
       if (P.has('games')) {
         gamesL.forEach((g, i) => show(g, vis(t, P.gameAt[i] - 0.02, (i < 4 ? P.gameAt[i + 1] : P.listAt) - 0.16, 0.08)));
-        show(listL, vis(t, P.listAt + 0.02, S.free - 0.3));
+        show(listL, vis(t, P.listAt + 0.02, S.drive - 0.3));
         listRows.forEach((r, i) => { const e = stepR(t - P.listAt - 0.05 - i * 0.07, SP.ui); r.style.opacity = clamp(e * 2).toFixed(3); r.style.transform = `translateX(${px((1 - e) * 60)})`; });
+      }
+      // ---- drive the bus ----
+      if (driveL) {
+        const v = vis(t, S.drive + 0.05, P.next('drive') - 0.3); show(driveL, v);
+        if (v.o > 0.004) {
+          const D = P.drive;
+          dvRows.forEach((r, i) => { const e = stepR(t - D.lineIn - i * 0.12, SP.ui), a = D.t0 + i * 0.5; r.style.opacity = clamp(e * 2).toFixed(3); r.style.transform = `translateX(${px((1 - e) * -24)})`; r.style.background = t >= a - 0.06 && t < a + 0.44 ? 'rgba(255,198,41,0.22)' : 'transparent'; });
+          tbus.style.transform = `translate(${px(D.bx.at(t) * cellPx)},${px(D.by.at(t) * cellPx)}) rotate(${D.br.at(t).toFixed(2)}deg)`;
+          const po = clamp((t - D.pick + 0.1) / 0.15); dvPas.style.opacity = (1 - po).toFixed(3); dvPas.style.transform = `translate(${px(po * 20)},${px(po * 40)}) scale(${(1 - po * 0.5).toFixed(3)})`;
+          const fv = vis(t, D.pick, D.pick + 1.3, 0.25); dvFare.style.opacity = fv.o.toFixed(3); dvFare.style.transform = `translateY(${px(fv.dy - clamp((t - D.pick) / 1.3) * 26)})`;
+          const de = stepR(t - D.arrive, SP.ui); dvDone.style.opacity = clamp(de * 2).toFixed(3); dvDone.style.transform = `translateY(${px((1 - de) * 80)})`;
+          const pr = Math.exp(-Math.pow((t - D.click) / 0.06, 2)); dvBtn.style.transform = `translateY(${px(pr * 4)})`; dvBtn.style.boxShadow = `0 ${px(4 - pr * 4)} 0 #8f1a16`;
+        }
+      }
+      // ---- what will it show? ----
+      if (guessL) {
+        const v = vis(t, S.guess + 0.05, P.next('guess') - 0.3); show(guessL, v);
+        if (v.o > 0.004) {
+          const Gs = P.guess, done = stepR(t - Gs.click, SP.snap);
+          gOpts.forEach((o, i) => { const e = stepR(t - Gs.opts - i * 0.25, SP.ui), right = i === GUESS.answer, pr = right ? Math.exp(-Math.pow((t - Gs.click) / 0.06, 2)) : 0;
+            o.style.opacity = (clamp(e * 2) * (right ? 1 : 1 - 0.6 * clamp(done))).toFixed(3); o.style.transform = `translateY(${px((1 - e) * 40 + pr * 4)}) scale(${(right ? 1 + 0.06 * clamp(done) : 1).toFixed(4)})`;
+            o.style.background = right && t >= Gs.click ? C.green : C.white; });
+          show(gWhy, vis(t, Gs.why, null));
+        }
+      }
+      // ---- match the words ----
+      if (wordsL) {
+        const v = vis(t, S.words + 0.05, P.next('words') - 0.3); show(wordsL, v);
+        if (v.o > 0.004) {
+          const cols = [C.yellow, C.pink, C.green, C.blue];
+          const paint = (elm, i, col, tSel, tDone, c) => { const e = stepR(t - S.words - 0.3 - i * 0.1, SP.ui), d = stepR(t - tDone, SP.snap), pulse = Math.exp(-Math.pow((t - tDone - 0.08) / 0.1, 2));
+            elm.style.opacity = clamp(e * 2).toFixed(3); elm.style.transform = `translateX(${px((1 - e) * (col ? 50 : -50))}) scale(${(1 + pulse * 0.05).toFixed(4)})`;
+            elm.style.background = t >= tDone ? c : C.white; elm.style.boxShadow = t >= tSel && t < tDone ? `inset 0 0 0 8px ${C.sun}` : 'none'; void d; };
+          WORD_PAIRS.forEach((pr, k) => { const a = P.words.at[k]; paint(wL[k], k, 0, a, a + 0.5, cols[k]); paint(wR[pr], pr, 1, a + 0.5, a + 0.5, cols[k]); });
+        }
       }
       // ---- free ----
       if (P.has('free')) {
@@ -688,18 +812,18 @@
       }
       // ---- end ----
       {
-        const v = vis(t, P.end.logo - 0.05, null), e = stepR(t - P.end.logo, { w: 17, z: 0.62 });
+        const v = vis(t, P.end.logo - 0.05, null), e = stepR(t - P.end.logo, { w: 17, z: 0.82 });
         endL.style.opacity = v.o.toFixed(3); endL.style.visibility = v.o < 0.004 ? 'hidden' : 'visible';
         endImg.style.transform = `scale(${lerp(0.5, 1, e).toFixed(4)}) rotate(${((1 - e) * -8).toFixed(2)}deg)`;
         show(word, vis(t, P.end.word, null), ` scale(${lerp(1.08, 1, stepR(t - P.end.word, SP.ui)).toFixed(4)})`);
         show(tag, vis(t, P.end.tag, null)); urlEnd.style.visibility = 'hidden';
-        cast.forEach((c, i) => { const k = stepR(t - P.castAt[i], { w: 14, z: 0.6 }); c.style.visibility = k < 0.002 ? 'hidden' : 'visible'; c.style.transform = `translateY(${px((1 - k) * 300 - beat(t + i * 0.13) * 6)}) rotate(${(Math.sin(t * 3 + i) * 2).toFixed(2)}deg)`; });
+        cast.forEach((c, i) => { const k = stepR(t - P.castAt[i], { w: 14, z: 0.85 }); c.style.visibility = k < 0.002 ? 'hidden' : 'visible'; c.style.transform = `translateY(${px((1 - k) * 300 - beat(t + i * 0.13) * 3)})`; });
       }
 
       // ---- cursor ----
       {
         const x = T.cx.at(t), y = T.cy.at(t), vx = (T.cx.at(t + 0.008) - T.cx.at(t - 0.008)) / 0.016;
-        const on = stepR(t - P.cursorIn, SP.ui) * (1 - clamp((t - P.cursorOut) / 0.2));
+        let on = 0; P.curWin.forEach((w) => { on = Math.max(on, stepR(t - w[0], SP.ui) * (1 - clamp((t - w[1]) / 0.2))); });
         let press = 0, ring = -1; P.clicks.forEach((c) => { press = Math.max(press, Math.exp(-Math.pow((t - c) / 0.05, 2))); if (t >= c && t < c + 0.4) ring = (t - c) / 0.4; });
         cur.style.opacity = clamp(on).toFixed(3); cur.style.visibility = on < 0.004 ? 'hidden' : 'visible';
         cur.style.transform = `translate(${px(x)},${px(y)}) scale(${(lerp(0.6, 1, clamp(on)) * (1 - 0.16 * press)).toFixed(4)})`;

@@ -73,14 +73,16 @@ Set `PLAYWRIGHT_CORE` (path to the package) and `CHROME` (path to the browser) i
 
 | File | Size | Length | What it is |
 | --- | --- | --- | --- |
-| `malayalamlang-story-ml.mp4` | 1920×1080 | 92 s | Main launch film. Malayalam voice and Malayalam captions. |
-| `malayalamlang-story-short-ml.mp4` | 1080×1920 | 34 s | Vertical cut for Reels, Shorts and WhatsApp status. |
+| `malayalamlang-story-ml.mp4` | 1920×1080 | 107 s | Main launch film. Malayalam voice and Malayalam captions. |
+| `malayalamlang-story-short-ml.mp4` | 1080×1920 | 41 s | Vertical cut for Reels, Shorts and WhatsApp status. |
 
 Scenes in the long film: bus stop and the worried thought, the bus arrives, Manglish typing, Run and
 the ticket, the missing bracket and the one-press fix, Watch it run, drawing a kolam, the five
-drawings, the 14-district route, the five games, free and open source, the ending with the cast.
+drawings, the 14-district route, the five games, then three games played (Drive the bus level 2, a What will it
+show? question, Match the words), the ending with the cast. No web address and no "free in your
+browser" line appear in the videos.
 
-Voice: `voice/ml2/` (lines `m01`–`m11` long, `n01`–`n06` short), text in `voice/lines-ml2.txt`,
+Voice: `voice/ml3/` (cleaned and brightened from the raw clips in `voice/ml2/`; lines `m01`–`m11`, `g1`–`g3` long, `n01`–`n05`, `n07` short), text in `voice/lines-ml2.txt`,
 cloned with IndicF5 from `voice/reference/conversational.wav`.
 
 Real product content: the keywords, the Manglish change, the error text and its fix button, the
@@ -93,8 +95,8 @@ Rebuild:
 
 ```bash
 cd src
-node render2.cjs L /path/to/frames 4 && ./encode2.sh L /path/to/frames ../voice/ml2 ../malayalamlang-story-ml.mp4
-node render2.cjs P /path/to/frames 4 && ./encode2.sh P /path/to/frames ../voice/ml2 ../malayalamlang-story-short-ml.mp4
+node render2.cjs L /path/to/frames 4 && ./encode2.sh L /path/to/frames ../voice/ml3 ../malayalamlang-story-ml.mp4
+node render2.cjs P /path/to/frames 4 && ./encode2.sh P /path/to/frames ../voice/ml3 ../malayalamlang-story-short-ml.mp4
 ```
 
 Source: `src/film2.js`, `src/index2.html`, `src/audio2.cjs`.

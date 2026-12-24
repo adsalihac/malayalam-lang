@@ -194,10 +194,10 @@
     {
       const t = S.run;
       P.run1 = { move: t - 0.1, click: t + 1.0, out: t + 1.3 };
-      click(P.run1.click); cue(P.run1.out, 'ticket'); P.conductorIn = P.run1.click + 0.05; cue(P.conductorIn, 'pop', 1);
-      P.conductorOut = S.draw - 0.4;
+      click(P.run1.click); cue(P.run1.out, 'ticket'); 
+      P.conductorOut = S.draw - 0.4; P.conductorIn = 1e9; // the conductor with the ticket is left out
       say(t + 0.2, L ? 'm04' : 'n03');
-      T.zoom.to(P.run1.out - 0.1, 0.06, SP.cam); T.zoom.to((has('fix') ? S.fix : S.draw) - 0.5, 0, SP.cam);
+      T.zoom.to(P.run1.out - 0.1, L ? 0.025 : 0.06, SP.cam); T.zoom.to((has('fix') ? S.fix : S.draw) - 0.5, 0, SP.cam);
     }
 
     // ---- fix (long only) ----
@@ -385,7 +385,7 @@
     [[1080, 40], [1820, 46], [760, 36], [2420, 44]].forEach((p) => put(img('flower.svg', 'sc-item', street), p[0], G + 6, p[1]));
     const shelterH = (ST.shelterW * 194) / 330;
     put(img('shelter.svg', 'sc-item', street), ST.shelterX, G + 6, shelterH).style.width = ST.shelterW + 'px';
-    const busH = (ST.busW * 312) / 1026;
+    const busH = (ST.busW * 386) / 1026; // the artwork's box is taller than the bus body, to keep the bird on the roof whole
     const sBus = put(img('bus-side.svg', 'sc-item', street), 0, G + 62, busH);
     // the thought above the shelter
     const bub = el('div', 'bubble', street, `<span class="b-en">console.log(<i>"Hello"</i>)</span><span class="b-ml"><b>കാണിക്കുക</b>(<i>"ഹലോ"</i>)</span><em class="q q1">?</em><em class="q q2">?</em><em class="q q3">?</em>`);
@@ -400,7 +400,7 @@
     const kinds = ['palm', 'house', 'palm', 'palm', 'house', 'palm'];
     const sizes = { palm: L ? 150 : 190, house: L ? 104 : 130 };
     kinds.forEach((k, i) => { const im = img(k + '.svg', 'scn', ground); im.style.height = sizes[k] + 'px'; im.style.top = P.roadY - sizes[k] + 4 + 'px'; scenery.push({ im, i }); });
-    const gBusH = L ? 118 : 150, gBusW = (gBusH * 1026) / 312;
+    const gBusH = ((L ? 118 : 150) * 386) / 312, gBusW = (gBusH * 1026) / 386;
     const gBus = img('bus-side.svg', 'bus', ground); gBus.style.height = gBusH + 'px'; gBus.style.top = P.roadY + P.roadH * 0.62 - gBusH + 'px';
 
     // ----- captions (screen space, Malayalam) -----
@@ -419,7 +419,7 @@
       caption('top', 0, S.arrive + 1.2, [[0.8, 'കോഡിംഗ് എന്നാൽ'], [2.4, ' <em>ഇംഗ്ലീഷ് മാത്രമാണോ?</em>']], 'onsky');
       caption('top', S.arrive, S.type - 0.9, [[S.arrive + 1.7, 'ഇനി <em>മലയാളത്തിലും</em>'], [S.arrive + 3.0, ' കോഡ് എഴുതാം.']], 'onsky');
       caption('side', S.type, S.run - 0.3, [[S.type + 0.6, 'മംഗ്ലീഷിൽ ടൈപ്പ് ചെയ്യൂ.'], [S.type + 3.2, '<br><em>അത് മലയാളമായി മാറും.</em>']]);
-      caption('side', S.run, S.fix - 0.3, [[S.run + 0.2, 'റൺ അമർത്തൂ.'], [S.run + 2.0, '<br><em>ഉത്തരം ടിക്കറ്റായി വരും.</em>']]);
+      caption('side', S.run, S.fix - 0.3, [[S.run + 0.2, 'റൺ അമർത്തൂ.'], [S.run + 2.0, '<br><em>ഉത്തരം ഉടനെ കാണാം.</em>']]);
       caption('side', S.fix, S.watch - 0.4, [[S.fix + 3.4, 'തെറ്റ് പറ്റിയോ?'], [S.fix + 5.2, '<br>ലളിതമായി പറഞ്ഞുതരും.'], [S.fix + 8.2, '<br><em>ഒറ്റ ക്ലിക്കിൽ ശരിയാകും.</em>']]);
       caption('side', S.watch, S.draw - 0.4, [[S.watch + 0.4, 'ഓരോ വരിയും'], [S.watch + 1.8, '<br><em>പടിപടിയായി കാണാം.</em>']]);
       caption('narrow', S.draw, S.gal - 0.4, [[S.draw + 0.3, 'കോഡ് കൊണ്ട് വരയ്ക്കാം.'], [S.draw + 3.0, '<br><em>ഒരു ലൂപ്പ്, ഒരു കോലം.</em>']]);
@@ -432,7 +432,7 @@
     } else {
       caption('top', 0, S.type - 0.9, [[0.5, 'ഇനി <em>മലയാളത്തിലും</em>'], [1.5, '<br>കോഡ് എഴുതാം!']], 'onsky');
       caption('side', S.type, S.run - 0.3, [[S.type + 0.6, 'മംഗ്ലീഷിൽ ടൈപ്പ് ചെയ്യൂ.'], [S.type + 3.0, '<br><em>അത് മലയാളമായി മാറും.</em>']]);
-      caption('side', S.run, S.draw - 0.3, [[S.run + 0.2, 'റൺ അമർത്തൂ.'], [S.run + 1.8, '<br><em>ഉത്തരം ടിക്കറ്റായി വരും.</em>']]);
+      caption('side', S.run, S.draw - 0.3, [[S.run + 0.2, 'റൺ അമർത്തൂ.'], [S.run + 1.8, '<br><em>ഉത്തരം ഉടനെ കാണാം.</em>']]);
       caption('narrow', S.draw, S.route - 0.3, [[S.draw + 0.3, 'കോഡ് കൊണ്ട്'], [S.draw + 1.0, ' <em>കോലം വരയ്ക്കാം.</em>']]);
       caption('narrow', S.route, S.drive - 0.3, [[S.route + 0.3, '14 ജില്ലകൾ,'], [S.route + 1.6, '<br><em>14 പാഠങ്ങൾ.</em>']]);
       caption('narrow', S.drive, S.end - 0.3, [[S.drive + 0.3, 'ബസ് ഓടിക്കാൻ'], [S.drive + 1.0, ' <em>കോഡ് എഴുതൂ.</em>']]);

@@ -63,6 +63,23 @@
     { bg: Y, end: true, title: 'നിങ്ങളുടെ ജില്ല ഏതാണ്?', sub: 'കമന്റിൽ പറയൂ. ലിങ്കിന് "CODE" എന്ന് കമന്റ് ചെയ്യൂ.', en: 'Which district are you from? Comment "CODE" for the link.' },
   ]);
 
+  // ---- support post (Buy Me a Coffee) ----
+  const sup = { kicker: 'MalayalamLang ഇഷ്ടപ്പെട്ടോ?', title: 'ഒരു ചായ <em>വാങ്ങിത്തരാമോ?</em>', sub: 'ഓരോ ചായയും പുതിയ പാഠങ്ങൾക്കും ഗെയിമുകൾക്കും ഇന്ധനമാണ്.', en: 'Like MalayalamLang? Buy me a chai. It keeps new lessons and games coming.', url: 'buymeacoffee.com/adsalihac' };
+  add('support/post-1080x1080', 1080, 1080, 'support', sup);
+  add('support/post-1080x1350', 1080, 1350, 'support', sup);
+  add('support/story-1080x1920', 1080, 1920, 'support', sup);
+  add('support/x-post-1600x900', 1600, 900, 'support', sup);
+  add('support/linkedin-post-1200x627', 1200, 627, 'support', sup);
+
+  // ---- cover images for posts on the Buy Me a Coffee page ----
+  const pp = (n, name, o) => add(`support/page-posts/${n}-${name}`, 1600, 840, 'feature', o);
+  pp('01', 'hello', { bg: Y, kicker: 'Post 1', title: 'Hello, and why I am building MalayalamLang', sub: 'A gentler first step into code, in the language you think in.', code: HELLO.code, out: HELLO.out });
+  pp('02', 'manglish', { bg: PY, kicker: 'Post 2', title: 'You do not need a Malayalam keyboard', sub: 'Type <u>kanikkuka</u> and it becomes <u>കാണിക്കുക</u>.', mg: 'kanikkuka', code: HELLO.code, out: HELLO.out });
+  pp('03', 'errors', { bg: PP, kicker: 'Post 3', title: 'Errors that talk like a person', sub: 'One plain sentence, and a one-press fix.', code: ['<b>കാണിക്കുക</b>(<i>"ഹലോ!"</i>)', '<b>കാണിക്കുക</b>(<n>2</n> + <n>3</n>'], problem: ['Line 2', 'A closing bracket or a comma is missing here.', 'Add the missing )'] });
+  pp('04', 'route', { bg: PG, kicker: 'Post 4', title: 'A coding course shaped like a bus trip', sub: '14 districts, 14 stops, south to north.', rows: [['തിരുവനന്തപുരം', 'show'], ['കോട്ടയം', 'if'], ['തൃശ്ശൂർ', 'while'], ['പാലക്കാട്', 'for'], ['കോഴിക്കോട്', 'functions'], ['കാസർഗോഡ്', 'the last stop']] });
+  pp('05', 'games', { bg: PB, kicker: 'Post 5', title: 'Five games, and a bus you drive with code', sub: 'Play your way through the ideas.', rows: [['Drive the bus', 'steer with code'], ['Put the lines in order', 'rebuild a program'], ['What will it show?', 'predict the output'], ['Match the words', 'Malayalam and JavaScript'], ['Breakdown', 'find the bug']] });
+  pp('06', 'thanks', { bg: Y, kicker: 'Post 6', title: 'Where your chai goes, and what is next', sub: 'നന്ദി! Thank you for the support.', code: ['<b>കാണിക്കുക</b>(<i>"നന്ദി!"</i>)'], out: ['നന്ദി!'] });
+
   const api = { items, CREAM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KIT = api;
 })(typeof window !== 'undefined' ? window : globalThis);

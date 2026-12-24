@@ -23,6 +23,7 @@ Nothing here shows a web address or the word "free"; put the link in the post te
 | YouTube channel banner | `youtube/channel-banner-2560x1440.png` | text inside the middle safe area |
 | Link preview (Open Graph) | `web/open-graph-1200x630.png` | |
 | Profile picture | `profile/avatar-800x800.png` | |
+| Support post (Buy Me a Coffee) | `support/post-1080x1080.png`, `post-1080x1350.png`, `story-1080x1920.png`, `x-post-1600x900.png`, `linkedin-post-1200x627.png` | text in `../content/buy-me-a-coffee.md` |
 | Video covers | `../videos/covers/` | long 1920x1080, YouTube 1280x720, short 1080x1920 |
 
 ## Where the words come from

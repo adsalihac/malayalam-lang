@@ -7,14 +7,14 @@ Bio: മലയാളത്തിൽ കോഡ് എഴുതാം 🚌 Type it
 
 Links in Reel captions cannot be tapped, so every Reel asks for a comment instead.
 
-- Code word: **BUS** (also accept `bus`, `Bus` and `ബസ്`).
-- Line to say in every Reel caption: `ലിങ്ക് വേണോ? "BUS" എന്ന് കമന്റ് ചെയ്യൂ, DM-ൽ അയക്കാം. 🚌`
-- Pinned comment on every Reel: `"BUS" എന്ന് കമന്റ് ചെയ്താൽ ലിങ്ക് DM-ൽ വരും. Comment "BUS" and the link comes to your DM.`
+- Code word: **CODE** (also accept `code`, `Code` and `കോഡ്`).
+- Line to say in every Reel caption: `ലിങ്ക് വേണോ? "CODE" എന്ന് കമന്റ് ചെയ്യൂ, DM-ൽ അയക്കാം. 💻`
+- Pinned comment on every Reel: `"CODE" എന്ന് കമന്റ് ചെയ്താൽ ലിങ്ക് DM-ൽ വരും. Comment "CODE" and the link comes to your DM.`
 - Public reply to each comment: `അയച്ചിട്ടുണ്ട്! DM നോക്കൂ 🚌`
 - DM to send:
 
   ```
-  ഹായ്! ഇതാ ലിങ്ക് 🚌
+  ഹായ്! ഇതാ ലിങ്ക് 
   https://malayalam-lang.adsalihac.dev?ref=ig-dm
 
   kanikkuka("ഹലോ") എന്ന് ടൈപ്പ് ചെയ്ത് Run അമർത്തി നോക്കൂ. സൗജന്യമാണ്, ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യേണ്ട.
@@ -36,10 +36,10 @@ Caption:
 
 14 ജില്ലകൾ, 14 പാഠങ്ങൾ, 5 ഗെയിമുകൾ. സൗജന്യം.
 
-ലിങ്ക് വേണോ? "BUS" എന്ന് കമന്റ് ചെയ്യൂ, DM-ൽ അയക്കാം. 🚌
+ലിങ്ക് വേണോ? "CODE" എന്ന് കമന്റ് ചെയ്യൂ, DM-ൽ അയക്കാം. 💻
 
 Write code in Malayalam. Type it the way you text it. Free, in your browser.
-Comment "BUS" and I will DM you the link.
+Comment "CODE" and I will DM you the link.
 
 #MalayalamLang #മലയാളം #CodeInMalayalam #Kerala #Malayalam #LearnToCode #KeralaStudents #Coding #Programming #OpenSource
 
@@ -54,7 +54,7 @@ Comment "BUS" and I will DM you the link.
 | 6. Route | Scroll the lesson route south to north | "തിരുവനന്തപുരം → കാസർഗോഡ്" | 14 districts, 14 ideas. |
 | 7. Breakdown | Fix one broken program in the Breakdown game | "ബസ് കേടായി. കോഡ് ശരിയാക്കൂ" | Find the bug, fix the bus. |
 
-End every one of these captions with the comment line: `ലിങ്ക് വേണോ? "BUS" എന്ന് കമന്റ് ചെയ്യൂ.`
+End every one of these captions with the comment line: `ലിങ്ക് വേണോ? "CODE" എന്ന് കമന്റ് ചെയ്യൂ.`
 
 Recording tips: phone-sized browser window, the light theme, slow and deliberate typing, no cursor wandering. Reuse the music from the short video by cutting to its beat (120 beats a minute, so cut every half second or every second).
 
@@ -67,7 +67,7 @@ Recording tips: phone-sized browser window, the light theme, slow and deliberate
 4. എതിരായ: for
 5. എന്ത്: while
 6. ഫങ്ക്ഷൻ: function
-7. Try them: comment "BUS" for the link, or use the link in bio.
+7. Try them: comment "CODE" for the link, or use the link in bio.
 
 **B. Your first program in three steps** (5 slides)
 1. Your first program, in Malayalam, in one minute.

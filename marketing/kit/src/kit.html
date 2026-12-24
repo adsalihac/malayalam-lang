@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- Draws one graphic of the marketing kit: kit.html?id=<id from kit-spec.js>. Exported to PNG by kit.cjs. -->
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Anek; src: url(../../videos/src/assets/anek-ml.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832; }
+@font-face { font-family: Anek; src: url(../../videos/src/assets/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: Plex; src: url(../../videos/src/assets/plex-400.woff2) format('woff2'); font-weight: 400; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Plex; src: url(../../videos/src/assets/plex-600.woff2) format('woff2'); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #ffc629; }
+body { font-family: Anek, sans-serif; color: #10231e; -webkit-font-smoothing: antialiased; }
+#c { position: absolute; left: 0; top: 0; overflow: hidden; background: #ffc629; transform-origin: 0 0; }
+.painted { font-weight: 800; font-stretch: 88%; line-height: 1.1; }
+.brand { display: flex; align-items: center; gap: 20px; white-space: nowrap; }
+.brand img { width: 88px; height: 88px; } .brand span { font-size: 58px; }
+h1 em { font-style: normal; color: #cf2620; display: block; }
+.tag { display: inline-block; background: #cf2620; color: #fff; padding: 12px 28px 6px; white-space: nowrap; }
+.tag.en { font-weight: 700; font-stretch: 92%; }
+u { text-decoration: none; background: rgba(16,35,30,.12); padding: 0 .2em; font-family: Plex, Anek, monospace; font-weight: 600; font-size: .92em; }
+.board { background: #0f2924; color: #eaf3ee; font-family: Plex, Anek, monospace; position: relative; overflow: hidden; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 0 34px; height: 90px; border-bottom: 3px solid #233e39; font-size: 26px; color: #9ab3aa; }
+.run { display: flex; align-items: center; gap: 12px; background: #cf2620; color: #fff; font-family: Anek; font-weight: 800; font-stretch: 88%; font-size: 30px; padding: 8px 26px 6px 20px; border-radius: 10px; box-shadow: 0 4px 0 #8f1a16; }
+.run i { border-left: 17px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+.mg { padding: 26px 34px 0; font-size: .7em; color: #9ab3aa; } .mg s { text-decoration: none; color: #ff8a80; padding: 0 12px; }
+.code { padding: 20px 34px 26px; white-space: pre; line-height: 1.55; }
+.code b { font-family: Anek; font-weight: 600; color: #ffcf45; } .code i { font-style: normal; color: #8fdfae; } .code n { color: #f0a9a0; }
+.out { background: #fff4c2; color: #10231e; padding: 16px 34px 20px; font-weight: 600; line-height: 1.3; }
+.out small { display: block; font-family: Anek; font-weight: 800; font-stretch: 88%; font-size: 22px; letter-spacing: .06em; color: #6b5a12; }
+.out span { margin-right: .7em; }
+.problem { background: #fde5e2; color: #7a1310; padding: 18px 34px 22px; font-family: Anek; font-weight: 600; font-size: 30px; line-height: 1.25; }
+.problem small { display: block; font-family: Plex; font-size: 22px; } .problem em { display: inline-block; font-style: normal; margin-top: 12px; background: #cf2620; color: #fff; font-weight: 800; font-stretch: 88%; padding: 8px 22px 4px; border-radius: 10px; }
+.paper { background: #fff; display: flex; align-items: center; justify-content: center; }
+.road { position: absolute; left: 0; right: 0; bottom: 0; background: #233e39; }
+.road::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #86bf6d; }
+.road::after { content: ''; position: absolute; left: 0; right: 0; top: 62%; height: 10px; background-image: linear-gradient(90deg, #ffc629 0 110px, transparent 110px 200px); background-size: 200px 10px; }
+.art { position: absolute; }
+.rows { display: flex; flex-direction: column; }
+.rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; background: #fff; padding: 20px 30px 14px; }
+.rows > div + div { margin-top: 14px; }
+.rows b { font-weight: 800; font-stretch: 88%; white-space: nowrap; } .rows span { font-weight: 500; color: #233e39; text-align: right; }
+
+/* hero: wide pictures, drawn 1080 high */
+.hero .brand { position: absolute; left: 90px; top: 70px; }
+.hero h1 { position: absolute; left: 90px; top: 240px; white-space: nowrap; }
+.hero .tag { position: absolute; left: 90px; }
+.hero .board { position: absolute; right: 90px; top: 130px; width: 700px; font-size: 52px; }
+.hero .road { height: 190px; }
+.hero .bus { right: 110px; bottom: 60px; height: 330px; }
+.hero .p1 { bottom: 182px; height: 300px; } .hero .p2 { right: 20px; bottom: 182px; height: 250px; } .hero .h1 { left: 90px; bottom: 182px; height: 140px; }
+
+/* stack: square and tall pictures, drawn 1080 wide */
+.stack { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stack .brand { margin-top: 70px; }
+.stack h1 { font-size: 118px; white-space: nowrap; }
+.stack .board { width: 820px; font-size: 54px; text-align: left; }
+.stack .road { height: 210px; }
+.stack .bus { left: 190px; bottom: 70px; height: 250px; }
+.stack .p1 { left: 10px; bottom: 200px; height: 230px; } .stack .p2 { right: 0; bottom: 200px; height: 200px; }
+
+.sq .brand { margin-top: 50px; } .sq .brand img { width: 64px; height: 64px; } .sq .brand span { font-size: 44px; }
+.sq h1 { font-size: 104px; } .sq .tag { font-size: 40px !important; }
+.sq .board { width: 760px; font-size: 44px; } .sq .bar { height: 76px; }
+.sq .road { height: 150px; } .sq .bus { left: 260px; bottom: 50px; height: 200px; } .sq .p1 { bottom: 144px; height: 170px; } .sq .p2 { bottom: 144px; height: 150px; }
+
+/* banner: profile headers, drawn 400 high */
+.banner .txt { position: absolute; top: 0; bottom: 70px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: flex-start; }
+.banner .brand img { width: 60px; height: 60px; } .banner .brand span { font-size: 40px; }
+.banner h1 { font-size: 78px; white-space: nowrap; line-height: 1.05; } .banner h1 em { display: inline; }
+.banner .tag { font-size: 28px; padding: 8px 18px 4px; }
+.banner .road { height: 70px; } .banner .road::before { height: 6px; } .banner .road::after { height: 5px; background-size: 110px 5px; background-image: linear-gradient(90deg, #ffc629 0 60px, transparent 60px 110px); }
+.banner .bus { bottom: 22px; height: 200px; }
+.banner .p1 { bottom: 66px; height: 170px; }
+
+.flip .txt { left: auto !important; right: 60px; } .flip h1 { font-size: 60px !important; } .flip .tag { font-size: 22px; } .flip .bus { height: 140px; } .flip .p1 { right: auto !important; left: 150px; height: 150px; }
+
+/* centre: the YouTube banner, whose safe area is the middle 1546x423 */
+.centre .safe { position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.centre h1 { font-size: 120px; white-space: nowrap; } .centre h1 em { display: inline; }
+.centre .tag { font-size: 38px; }
+.centre .road { height: 250px; } .centre .bus { right: 300px; bottom: 90px; height: 330px; } .centre .p1 { left: 200px; bottom: 240px; height: 320px; } .centre .p2 { right: 80px; bottom: 240px; height: 260px; }
+
+.logo { display: flex; align-items: center; justify-content: center; } .logo img { width: 68%; height: 68%; }
+
+/* feature: Product Hunt gallery, 1270x760 */
+.feature .left { position: absolute; left: 64px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.feature .kicker, .slide .kicker { font-family: Plex, monospace; font-weight: 600; font-size: 24px; letter-spacing: .02em; color: #233e39; }
+.feature h1 { font-size: 62px; } .feature .sub { font-size: 30px; font-weight: 500; line-height: 1.3; }
+.feature .brand { position: absolute; left: 64px; top: 44px; } .feature .brand img { width: 48px; height: 48px; } .feature .brand span { font-size: 32px; }
+.feature .right { position: absolute; left: 640px; right: 64px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.feature .board { font-size: 34px; } .feature .bar { height: 72px; } .feature .rows { font-size: 30px; } .feature .rows span { font-size: 24px; }
+.feature .split { display: flex; } .feature .split .code { flex: 1; font-size: 25px; padding: 20px 20px; } .feature .split .paper { width: 250px; }
+
+/* slide: Instagram carousel, 1080x1350 */
+.slide { padding: 90px 80px 0; }
+.slide .kicker { font-size: 36px; }
+.slide h1 { font-size: 124px; margin-top: 12px; }
+.slide .sub { font-size: 44px; font-weight: 500; line-height: 1.3; margin-top: 18px; }
+.slide .board { margin-top: 50px; font-size: 52px; } .slide .out { font-size: 56px; }
+.slide .rows { margin-top: 50px; font-size: 54px; } .slide .rows span { font-size: 34px; }
+.slide .foot { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; align-items: center; justify-content: space-between; }
+.slide .foot .brand img { width: 56px; height: 56px; } .slide .foot .brand span { font-size: 38px; }
+.slide .pg { font-family: Plex, monospace; font-weight: 600; font-size: 32px; }
+.slide.cover h1, .slide.end h1 { font-size: 136px; margin-top: 150px; } .slide.cover h1 em, .slide.end h1 em { display: inline; }
+.slide.cover .sub, .slide.end .sub { font-size: 56px; font-weight: 700; color: #cf2620; }
+.slide .en { font-size: 36px; font-weight: 500; margin-top: 26px; color: #233e39; }
+.slide .swipe { display: inline-block; margin-top: 50px; background: #10231e; color: #ffc629; font-size: 40px; padding: 14px 32px 8px; }
+.slide.cover .road, .slide.end .road { height: 250px; } .slide.cover .foot, .slide.end .foot { display: none; }
+.slide .bus { left: 180px; bottom: 90px; height: 270px; } .slide .p1 { left: 20px; bottom: 240px; height: 240px; } .slide .p2 { right: 10px; bottom: 240px; height: 200px; }
+</style>
+</head>
+<body>
+<div id="c"></div>
+<script src="kit-spec.js"></script>
+<script>
+const A = '../../videos/src/assets/';
+const id = new URLSearchParams(location.search).get('id');
+const it = KIT.items.find((x) => x.id === id) || KIT.items[0];
+const c = document.getElementById('c');
+const brand = `<div class="brand"><img src="${A}logo.svg"><span class="painted">MalayalamLang</span></div>`;
+const head = `<h1 class="painted">മലയാളത്തിൽ <em>കോഡ് എഴുതാം</em></h1>`;
+const tag = (t) => (t ? `<div class="tag painted ${/[a-z]/.test(t) ? 'en' : ''}">${t}</div>` : '');
+const scenery = `<img class="art p1" src="${A}palm.svg"><img class="art p2" src="${A}palm.svg"><div class="road"></div><img class="art bus" src="${A}bus-side.svg">`;
+function kolam() {
+  const cols = ['#cf2620', '#f08a24', '#f5b800', '#2e8b57', '#1f6fa8', '#7a4bb5']; let x = 0, y = 0, h = 0, s = '';
+  for (let n = 0; n < 18; n++) { for (let i = 0; i < 4; i++) { const r = (h * Math.PI) / 180, nx = x + Math.sin(r) * 110, ny = y - Math.cos(r) * 110; s += `<line x1="${x}" y1="${y}" x2="${nx}" y2="${ny}" stroke="${cols[n % 6]}" stroke-width="5" stroke-linecap="round"/>`; x = nx; y = ny; h += 90; } h += 20; }
+  return `<svg viewBox="-190 -190 380 380" width="92%" height="92%">${s}</svg>`;
+}
+function board(o, title) {
+  let h = `<div class="board"><div class="bar"><span>${title || 'hello.ml'}</span><span class="run"><i></i>Run</span></div>`;
+  if (o.mg) h += `<div class="mg">${o.mg}<s>&rarr;</s>കാണിക്കുക</div>`;
+  if (o.kolam) h += `<div class="split"><div class="code">${o.code.join('\n')}</div><div class="paper">${kolam()}</div></div>`;
+  else h += `<div class="code">${o.blank ? '<span style="display:inline-block;width:.08em;height:1.1em;background:#ffc629;vertical-align:-.18em"></span>' : o.code.join('\n')}</div>`;
+  if (o.out) h += `<div class="out"><small>OUTPUT</small>${o.out.map((x) => `<span>${x}</span>`).join('')}</div>`;
+  if (o.problem) h += `<div class="problem"><small>${o.problem[0]}</small>${o.problem[1]}<br><em>${o.problem[2]}</em></div>`;
+  return h + '</div>';
+}
+const rows = (r) => `<div class="rows">${r.map((x) => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const HELLO = { mg: 'kanikkuka', code: ['<b>കാണിക്കുക</b>(<i>"ഹലോ!"</i>)'], out: ['ഹലോ!'] };
+
+let vw = it.w, vh = it.h, html = '';
+if (it.layout === 'hero') {
+  vh = 1080; vw = Math.round((it.w / it.h) * 1080);
+  const fs = Math.min(132, (vw - 90 - 700 - 90 - 60) / 7.5), ts = Math.min(46, fs * 0.36);
+  html = `${brand}<h1 class="painted" style="font-size:${fs}px">മലയാളത്തിൽ<em>കോഡ് എഴുതാം</em></h1><div class="tag painted ${/[a-z]/.test(it.tag) ? 'en' : ''}" style="top:${240 + fs * 2.2 + 40}px;font-size:${ts}px">${it.tag}</div>${board(HELLO)}<img class="art h1" src="${A}house.svg"><img class="art p1" src="${A}palm.svg" style="left:330px;height:230px">${scenery.replace(/<img class="art p1"[^>]*>/, '')}`;
+} else if (it.layout === 'stack') {
+  vw = 1080; vh = Math.round((it.h / it.w) * 1080);
+  const tall = vh >= 1300, vtall = vh >= 1800; if (!tall) c.classList.add('sq');
+  html = `${brand}<div style="height:${vtall ? 240 : tall ? 40 : 30}px"></div><h1 class="painted">മലയാളത്തിൽ<em>കോഡ് എഴുതാം</em></h1><div style="height:${tall ? 40 : 22}px"></div>${tag(it.tag).replace('class="tag', 'style="font-size:46px" class="tag')}<div style="height:${vtall ? 110 : tall ? 36 : 30}px"></div>${board(vtall ? HELLO : { code: HELLO.code, out: HELLO.out })}${scenery}`;
+} else if (it.layout === 'banner') {
+  vh = 400; vw = Math.round((it.w / it.h) * 400);
+  const two = vw < 1800, left = Math.round(vw * (two ? 0.2 : 0.06)), flip = !!it.flip; if (flip) c.classList.add('flip');
+  html = `<div class="txt" style="left:${left}px">${brand}<h1 class="painted" style="${two ? 'font-size:66px' : ''}">മലയാളത്തിൽ${two ? '<br>' : ' '}<em>കോഡ് എഴുതാം</em></h1>${tag(it.tag)}</div><img class="art p1" src="${A}palm.svg" style="right:10px"><div class="road"></div><img class="art bus" src="${A}bus-side.svg" style="${flip ? 'left:' + Math.round(vw * 0.18) : 'right:' + (Math.round(vw * 0.04) + 30)}px">`;
+} else if (it.layout === 'centre') {
+  html = `<div class="safe">${brand}${head}${tag(it.tag)}</div>${scenery}`;
+} else if (it.layout === 'logo') {
+  c.style.background = '#ffc629'; html = `<img src="${A}logo.svg">`;
+} else if (it.layout === 'feature') {
+  c.style.background = it.bg;
+  html = `${brand}<div class="left"><div class="kicker">${it.kicker}</div><h1 class="painted">${it.title}</h1><div class="sub">${it.sub}</div></div><div class="right">${it.rows ? rows(it.rows) : board(it)}</div>`;
+} else if (it.layout === 'slide') {
+  c.style.background = it.bg;
+  const foot = `<div class="foot">${brand}<span class="pg">${it.n} / ${it.of}</span></div>`;
+  if (it.cover || it.end) html = `${brand}<h1 class="painted">${it.title}</h1><div class="sub">${it.sub}</div><div class="en">${it.en}</div>${it.cover ? '<div class="swipe painted">Swipe &rarr;</div>' : ''}${scenery}`;
+  else html = `<div class="kicker">${it.kicker}</div><h1 class="painted">${it.title}</h1>${it.sub ? `<div class="sub">${it.sub}</div>` : ''}${it.rows ? rows(it.rows) : board(it)}${foot}`;
+}
+c.className = it.layout + (it.cover ? ' cover' : '') + (it.end ? ' end' : '') + (c.classList.contains('sq') ? ' sq' : '') + (c.classList.contains('flip') ? ' flip' : '');
+c.style.width = vw + 'px'; c.style.height = vh + 'px'; c.style.transform = `scale(${it.w / vw})`;
+c.innerHTML = html;
+// shrink a heading or code block that is wider than its room
+function fit(el, room) { if (!el) return; let fs = parseFloat(getComputedStyle(el).fontSize); if (!el.classList.contains('code')) el.style.whiteSpace = 'nowrap'; const w = () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width / (it.w / vw); }; while (w() > room && fs > 14) { fs -= 1; el.style.fontSize = fs + 'px'; } }
+document.fonts.load('800 40px Anek', 'കാണിക്കുക A').then(() => document.fonts.load('600 40px Plex', 'A')).then(() => document.fonts.ready).then(() => {
+  if (it.layout === 'slide') { fit(c.querySelector('h1'), vw - 160); c.querySelectorAll('.code').forEach((e) => fit(e, vw - 160 - 68)); }
+  if (it.layout === 'feature') { c.querySelectorAll('.code').forEach((e) => fit(e, e.parentElement.classList.contains('split') ? 300 : 500)); c.querySelector('h1').style.whiteSpace = 'normal'; }
+  window.READY = true;
+});
+</script>
+</body>
+</html>

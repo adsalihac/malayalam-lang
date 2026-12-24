@@ -80,6 +80,10 @@
   pp('05', 'games', { bg: PB, kicker: 'Post 5', title: 'Five games, and a bus you drive with code', sub: 'Play your way through the ideas.', rows: [['Drive the bus', 'steer with code'], ['Put the lines in order', 'rebuild a program'], ['What will it show?', 'predict the output'], ['Match the words', 'Malayalam and JavaScript'], ['Breakdown', 'find the bug']] });
   pp('06', 'thanks', { bg: Y, kicker: 'Post 6', title: 'Where your chai goes, and what is next', sub: 'നന്ദി! Thank you for the support.', code: ['<b>കാണിക്കുക</b>(<i>"നന്ദി!"</i>)'], out: ['നന്ദി!'] });
 
+  // ---- Medium article cover ----
+  const md = (n, name, o) => add(`medium/articles/${n}-${name}`, 1500, 750, 'feature', o);
+  md('01', 'why', { bg: Y, kicker: 'The story', title: 'Why I built a language with Malayalam keywords', sub: 'The first hour of coding should not be an English exam.', code: ['<b>എങ്കിൽ</b> (പ്രായം &gt;= <n>18</n>) {', '  <b>കാണിക്കുക</b>(<i>"വോട്ട് ചെയ്യാം"</i>)', '}'] });
+
   const api = { items, CREAM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KIT = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -17,6 +17,7 @@ Nothing here shows a web address or the word "free"; put the link in the post te
 | LinkedIn profile banner | `linkedin/profile-banner-1584x396.png` | |
 | LinkedIn page cover | `linkedin/page-cover-1128x191.png` | |
 | Medium story image | `medium/story-image-1500x750.png` | |
+| Medium article cover | `medium/articles/01-why.png` | 1500x750; text in `../content/medium.md` |
 | Medium publication header | `medium/publication-header-1500x375.png` | |
 | Product Hunt thumbnail | `product-hunt/thumbnail-240x240.png` | |
 | Product Hunt gallery (5 pictures, in order) | `product-hunt/gallery-1..5-*.png` | 1270x760 |

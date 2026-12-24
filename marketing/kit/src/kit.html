@@ -4,10 +4,10 @@
 <head>
 <meta charset="utf-8">
 <style>
-@font-face { font-family: Anek; src: url(../../videos/src/assets/anek-ml.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832; }
-@font-face { font-family: Anek; src: url(../../videos/src/assets/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
-@font-face { font-family: Plex; src: url(../../videos/src/assets/plex-400.woff2) format('woff2'); font-weight: 400; unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: Plex; src: url(../../videos/src/assets/plex-600.woff2) format('woff2'); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Anek; src: url(assets/anek-ml.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832; }
+@font-face { font-family: Anek; src: url(assets/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: Plex; src: url(assets/plex-400.woff2) format('woff2'); font-weight: 400; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Plex; src: url(assets/plex-600.woff2) format('woff2'); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow: hidden; background: #ffc629; }
 body { font-family: Anek, sans-serif; color: #10231e; -webkit-font-smoothing: antialiased; }
@@ -131,7 +131,7 @@ u { text-decoration: none; background: rgba(16,35,30,.12); padding: 0 .2em; font
 <div id="c"></div>
 <script src="kit-spec.js"></script>
 <script>
-const A = '../../videos/src/assets/';
+const A = 'assets/';
 const id = new URLSearchParams(location.search).get('id');
 const it = KIT.items.find((x) => x.id === id) || KIT.items[0];
 const c = document.getElementById('c');
